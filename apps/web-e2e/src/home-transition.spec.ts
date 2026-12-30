@@ -31,7 +31,7 @@ const takeSamples = (page: Page) =>
   page.evaluate(() => (window as unknown as { homeSamples: Sample[] }).homeSamples.splice(0));
 
 const isSorted = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]);
-const play = (page: Page) => page.getByRole('link', { name: 'Jogar Bandeiras' });
+const play = (page: Page) => page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
 
 test.beforeEach(async ({ page }) => {
   await storeGameConfig(page);
@@ -57,8 +57,8 @@ test('os elementos sobem ao abrir, o título antes dos cartões, sem criar rolag
 });
 
 for (const [name, url] of [
-  ['Jogar Bandeiras', /\/jogos\/bandeiras$/],
-  ['Configurar Bandeiras', /\/jogos\/bandeiras\/configurar$/],
+  ['Jogar Bandeiras do mundo', /\/jogos\/bandeiras$/],
+  ['Configurar Bandeiras do mundo', /\/jogos\/bandeiras\/configurar$/],
 ] as const) {
   test(`"${name}": tudo desce antes de a outra página abrir`, async ({ page }) => {
     await takeSamples(page);

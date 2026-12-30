@@ -76,7 +76,7 @@ escolha fica no `localStorage`, na chave `countries:theme`. A lógica está em `
 export const games: GameEntry[] = [
   {
     slug: 'bandeiras',
-    title: 'Bandeiras',
+    title: 'Bandeiras do mundo',
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
@@ -101,7 +101,8 @@ vazia. Importe de `@countries/flag-quiz/difficulty`, e não de `@countries/flag-
 jogo e o catálogo para a página inicial.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
 dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
-`getGame(slug)` fornece título e descrição aos metadados da rota.
+`getGame(slug)` fornece título e descrição aos metadados da rota. O cartão só mostra a descrição dos
+jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustrationSize`, em `page.tsx`).
 
 ## Como adicionar um jogo
 

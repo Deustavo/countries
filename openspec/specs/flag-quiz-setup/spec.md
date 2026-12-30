@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Tela de configuração exibida antes de cada rodada do jogo Bandeiras: permite escolher quais bandeiras entram no jogo (por continente, por soberania e por exclusão individual) e o tamanho da rodada, e lembra a última configuração usada.
+Tela de configuração exibida antes de cada rodada do jogo Bandeiras do mundo: permite escolher quais bandeiras entram no jogo (por continente, por soberania e por exclusão individual) e o tamanho da rodada, e lembra a última configuração usada.
 
 ## Requirements
 

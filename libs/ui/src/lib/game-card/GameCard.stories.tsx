@@ -40,6 +40,17 @@ const crest = (
 export const ComBrasao: Story = { args: { illustration: crest } };
 export const ComIlustracao: Story = { args: { illustration: flags } };
 export const SemIlustracao: Story = {};
+export const SemDescricao: Story = {
+  args: {
+    description: undefined,
+    illustration: (
+      <div className="relative grid size-[calc(100cqw-7.5rem)] place-items-center">
+        <Guilloche variant="crest" className="absolute inset-0 size-full" />
+        <div className="relative">{flags}</div>
+      </div>
+    ),
+  },
+};
 export const Inativo: Story = {
   args: {
     title: 'Outro jogo',

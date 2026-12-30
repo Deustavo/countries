@@ -1,7 +1,7 @@
 # Devorador de países
 
 Jogos curtos, no estilo Duolingo, para aprender sobre os países do mundo. O primeiro
-é **Bandeiras**: rodadas que misturam escolher o país, escolher a bandeira, escrever o
+é **Bandeiras do mundo**: rodadas que misturam escolher o país, escolher a bandeira, escrever o
 nome e ligar os pares, com feedback na hora. O catálogo tem 241 países, territórios
 e as nações do Reino Unido, com nomes em português do Brasil.
 

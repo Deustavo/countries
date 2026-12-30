@@ -153,7 +153,7 @@ test.describe('confirmação ao sair da rodada', () => {
   test('"Abandonar rodada" volta à página inicial', async ({ page }) => {
     await page.getByRole('button', { name: 'Abandonar rodada' }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Bandeiras' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bandeiras do mundo' })).toBeVisible();
   });
 
   test('cabe em 320 px', async ({ page }) => {

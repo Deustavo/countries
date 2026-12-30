@@ -52,19 +52,27 @@ export default function HomePage() {
   );
 }
 
+/**
+ * Sem descrição, a ilustração ocupa o que sobra do quadrado: a largura do cartão (`cqw`) menos a
+ * altura do título, dos botões e dos espaços.
+ */
+function illustrationSize(game: GameEntry) {
+  return game.comingSoon ? 'size-28 sm:size-24 min-[56rem]:size-36' : 'size-[calc(100cqw-7.5rem)]';
+}
+
 function GameListCard({ game }: { game: GameEntry }) {
   return (
     <GameCard
       title={game.title}
-      description={game.description}
+      description={game.comingSoon ? game.description : undefined}
       inactive={game.comingSoon}
       illustration={
-        <div className="relative grid size-28 place-items-center sm:size-24 min-[56rem]:size-36">
+        <div className={cx('relative grid place-items-center', illustrationSize(game))}>
           <Guilloche variant="crest" className="absolute inset-0 size-full" />
           {game.comingSoon ? (
-            <MapIcon className="relative size-14 sm:size-12 min-[56rem]:size-18" />
+            <MapIcon className="relative size-1/2" />
           ) : (
-            <div className="relative grid w-19 grid-cols-2 gap-1 sm:w-16 min-[56rem]:w-24">
+            <div className="relative grid w-2/3 grid-cols-2 gap-1">
               {game.previewFlags.map((code) => (
                 // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno
                 <img

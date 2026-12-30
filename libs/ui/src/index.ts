@@ -11,8 +11,11 @@ export type {
 } from './lib/button/Button';
 export { ConfirmDialog } from './lib/confirm-dialog/ConfirmDialog';
 export type { ConfirmDialogProps } from './lib/confirm-dialog/ConfirmDialog';
+export { StepsDialog } from './lib/steps-dialog/StepsDialog';
+export type { DialogStep, StepsDialogProps } from './lib/steps-dialog/StepsDialog';
 export { CloseIcon } from './lib/icons/CloseIcon';
 export { GearIcon } from './lib/icons/GearIcon';
+export { HelpIcon } from './lib/icons/HelpIcon';
 export { MapIcon } from './lib/icons/MapIcon';
 export { Paper } from './lib/paper/Paper';
 export type { PaperProps } from './lib/paper/Paper';
@@ -40,6 +43,8 @@ export { ResultSummary, resultHeadline } from './lib/result-summary/ResultSummar
 export type { ResultSummaryProps, ResultMistake } from './lib/result-summary/ResultSummary';
 export { Disclosure } from './lib/disclosure/Disclosure';
 export type { DisclosureProps } from './lib/disclosure/Disclosure';
+export { ScrollHint } from './lib/scroll-hint/ScrollHint';
+export type { ScrollHintProps } from './lib/scroll-hint/ScrollHint';
 export { ToggleChip } from './lib/toggle-chip/ToggleChip';
 export type { ToggleChipProps } from './lib/toggle-chip/ToggleChip';
 export { Switch } from './lib/switch/Switch';

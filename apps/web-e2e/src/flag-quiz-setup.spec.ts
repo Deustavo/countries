@@ -212,8 +212,8 @@ test.describe('configuração do jogo de bandeiras', () => {
   });
 
   test('o endereço e o título acompanham a tela, também ao recarregar', async ({ page }) => {
-    const roundTitle = /^Bandeiras —/;
-    const setupTitle = /^Configurar Bandeiras —/;
+    const roundTitle = /^Bandeiras do mundo —/;
+    const setupTitle = /^Configurar Bandeiras do mundo —/;
     const progress = page.getByRole('progressbar');
     await select(sizeRadio(page, '5'));
     await expect(page).toHaveTitle(setupTitle);
@@ -290,7 +290,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
     await page.getByRole('button', { name: 'Sair da rodada' }).click();
     await page.getByRole('button', { name: 'Abandonar rodada' }).click();
-    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
     await expect(startButton(page)).toHaveCount(0);
@@ -307,7 +307,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await page.getByRole('link', { name: 'Sair do jogo' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Configurar Bandeiras do mundo' }).click();
     await expect(sizeRadio(page, '10')).toBeChecked();
     await page.goto('/jogos/bandeiras');
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
@@ -398,11 +398,11 @@ function toggleAndSample(page: Page, { reverse = false } = {}) {
   );
 }
 
-/** Espera o título da lista parar junto ao topo da tela. */
+/** Espera o título da lista parar no topo da tela, logo abaixo do aviso de rolagem (48 px). */
 async function expectListAtTop(page: Page) {
   const top = () => listToggle(page).evaluate((button) => button.getBoundingClientRect().top);
-  await expect.poll(top).toBeLessThan(24);
-  expect(await top()).toBeGreaterThanOrEqual(0);
+  await expect.poll(top).toBeLessThan(64);
+  expect(await top()).toBeGreaterThanOrEqual(48);
 }
 
 const isSorted = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]);
@@ -529,6 +529,67 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
       expect(new Set(opening.heights).size).toBe(1);
       const closing = await toggleAndSample(page);
       expect(new Set(closing.heights)).toEqual(new Set([0]));
+    });
+  });
+});
+
+test.describe('aviso de mais conteúdo para rolar', () => {
+  const hint = (page: Page, edge: 'top' | 'bottom') => page.locator(`[data-scroll-hint="${edge}"]`);
+
+  async function expectHints(page: Page, { top, bottom }: { top: boolean; bottom: boolean }) {
+    await expect(hint(page, 'top')).toHaveAttribute('data-visible', String(top));
+    await expect(hint(page, 'bottom')).toHaveAttribute('data-visible', String(bottom));
+  }
+
+  const scrollTo = (page: Page, position: 'middle' | 'end') =>
+    page.evaluate((to) => {
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo(0, to === 'end' ? end : end / 2);
+    }, position);
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/jogos/bandeiras/configurar');
+    await expect(startButton(page)).toBeVisible();
+    await sheetOpened(page);
+  });
+
+  test.describe('em tela baixa', () => {
+    test.use({ viewport: { width: 880, height: 560 } });
+
+    test('mostra as direções em que ainda há itens', async ({ page }) => {
+      await expectHints(page, { top: false, bottom: true });
+      await scrollTo(page, 'middle');
+      await expectHints(page, { top: true, bottom: true });
+      await scrollTo(page, 'end');
+      await expectHints(page, { top: true, bottom: false });
+    });
+
+    test('não cobre o controle com foco do teclado', async ({ page }) => {
+      await openList(page);
+      await expectHints(page, { top: true, bottom: true });
+      await listToggle(page).focus();
+      for (const key of [...Array(20).fill('Tab'), ...Array(20).fill('Shift+Tab')]) {
+        await page.keyboard.press(key);
+        const covered = await page.evaluate(() => {
+          const focused = document.activeElement;
+          if (!focused || focused.closest('footer')) return [];
+          const item = (focused.closest('label') ?? focused).getBoundingClientRect();
+          return [...document.querySelectorAll('[data-scroll-hint][data-visible="true"]')]
+            .map((element) => element.firstElementChild?.getBoundingClientRect())
+            .filter((fade) => fade && item.top < fade.bottom - 1 && item.bottom > fade.top + 1);
+        });
+        expect(covered, key).toEqual([]);
+      }
+    });
+  });
+
+  test.describe('em tela alta', () => {
+    test.use({ viewport: { width: 1000, height: 1000 } });
+
+    test('só aparece quando a lista aberta passa da tela', async ({ page }) => {
+      await expectHints(page, { top: false, bottom: false });
+      await openList(page);
+      await expect(hint(page, 'bottom')).toHaveAttribute('data-visible', 'true');
     });
   });
 });

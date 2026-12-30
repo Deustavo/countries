@@ -11,10 +11,10 @@ A página inicial SHALL ter a aparência de uma capa de passaporte, com o cartã
 
 #### Scenario: Primeira visita
 - **WHEN** um usuário sem tema guardado abre a página inicial
-- **THEN** ele vê o fundo azul-marinho, os textos dourados e o cartão "Bandeiras" com moldura, brasão e as bandeiras de exemplo
+- **THEN** ele vê o fundo azul-marinho, os textos dourados e o cartão "Bandeiras do mundo" com moldura, brasão e as bandeiras de exemplo
 
 ### Requirement: Lista de jogos na página inicial
-A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um cartão quadrado por jogo e, de cima para baixo, a ilustração, o texto e os botões. Quando o conteúdo não couber no quadrado, o cartão MUST crescer na altura, sem cortar nada. O cabeçalho MUST ter o título, com o nome do site, e o botão de tema, e seguir as mesmas margens laterais do conteúdo.
+A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um cartão quadrado por jogo e, de cima para baixo, a ilustração, o texto e os botões. Nos jogos disponíveis, que não têm descrição, a ilustração MUST ocupar a altura que sobra do quadrado. Quando o conteúdo não couber no quadrado, o cartão MUST crescer na altura, sem cortar nada. O cabeçalho MUST ter o título, com o nome do site, e o botão de tema, e seguir as mesmas margens laterais do conteúdo.
 
 #### Scenario: Página inicial no desktop
 - **WHEN** a página inicial é exibida em uma tela de 1280 px de largura

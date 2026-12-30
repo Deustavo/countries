@@ -6,6 +6,7 @@ type GameInfo = {
   /** Segmento da rota: /jogos/<slug> */
   slug: string;
   title: string;
+  /** Usada nos metadados da página do jogo. O cartão só a mostra nos jogos com `comingSoon`. */
   description: string;
 };
 
@@ -27,7 +28,7 @@ export type GameEntry = PlayableGame | ComingSoonGame;
 export const games: GameEntry[] = [
   {
     slug: 'bandeiras',
-    title: 'Bandeiras',
+    title: 'Bandeiras do mundo',
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],

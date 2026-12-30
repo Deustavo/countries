@@ -7,25 +7,26 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                       | O que é                                                                                                                               | Depende de React/DOM?    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                         | não                      |
-| `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                  | não                      |
-| `src/lib/round.ts` (infinita) | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                   | não                      |
-| `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                     | não                      |
-| `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                              | não                      |
-| `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                             | não                      |
-| `src/lib/attempts-hint.ts`    | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                             | não                      |
-| `src/lib/config.ts`           | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts` | não                      |
-| `src/lib/difficulty.ts`       | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`            | não                      |
-| `src/lib/search.ts`           | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                   | não                      |
-| `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                         | não (recebe o `storage`) |
-| `src/difficulty.ts`           | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                             | não                      |
-| `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                               | sim                      |
-| `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                     | sim                      |
-| `src/lib/EndlessHeader.tsx`   | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                | sim                      |
-| `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                  | sim                      |
-| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                 | sim                      |
+| Arquivo                         | O que é                                                                                                                               | Depende de React/DOM?    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `src/lib/rng.ts`                | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                         | não                      |
+| `src/lib/round.ts`              | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                  | não                      |
+| `src/lib/round.ts` (infinita)   | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                   | não                      |
+| `src/lib/round-state.ts`        | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                     | não                      |
+| `src/lib/answer-text.ts`        | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                              | não                      |
+| `src/lib/feedback-message.ts`   | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                             | não                      |
+| `src/lib/attempts-hint.ts`      | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                             | não                      |
+| `src/lib/config.ts`             | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts` | não                      |
+| `src/lib/difficulty.ts`         | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`            | não                      |
+| `src/lib/search.ts`             | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                   | não                      |
+| `src/lib/config-storage.ts`     | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                         | não (recebe o `storage`) |
+| `src/difficulty.ts`             | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                             | não                      |
+| `src/lib/FlagQuizSetup.tsx`     | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                               | sim                      |
+| `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                  | sim                      |
+| `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                     | sim                      |
+| `src/lib/EndlessHeader.tsx`     | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                | sim                      |
+| `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                  | sim                      |
+| `src/lib/GameSheet.tsx`         | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                 | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
@@ -99,7 +100,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
    à união `Question` e o sorteio em `createQuestion`.
 2. Em `round-state.ts`, trate a ação dele no `roundReducer`, terminando em `respond()`, e, se
    tiver atalhos, em `shortcutAction`.
-3. Escreva a mensagem em `feedback-message.ts` e o nome em `QUESTION_TYPE_LABELS` (`config.ts`).
+3. Escreva a mensagem em `feedback-message.ts`, o nome em `QUESTION_TYPE_LABELS` (`config.ts`) e a
+   explicação e o exemplo da ajuda em `QuestionTypesHelp.tsx`.
 4. Crie a tela em `src/lib/questions/`, com `QuestionTitle` e as células de `layout.tsx`, e
    ligue-a em `renderQuestion`, no `FlagQuizGame`.
 5. Teste em `questions/questions.spec.tsx`, faça as stories em `questions/questions.stories.tsx`
@@ -135,8 +137,10 @@ para baixo.
   entre as duas páginas. Mude só ali.
 - **Resultado** (`spread`): `ResultSummary`, que já se divide em duas colunas.
 - **Configuração**: página única e mais estreita. O rodapé `sticky` tem fundo liso, porque o
-  conteúdo rola por baixo dele. O `scroll-mb` dos itens do `main` acompanha a altura dele,
-  para não cobrir o foco do teclado: mudou o rodapé, confira.
+  conteúdo rola por baixo dele. Dois `ScrollHint` avisam que há mais conteúdo acima (título cortado)
+  ou abaixo (última seção cortada): acrescentou uma seção no fim? Mova o `lastItemRef` para ela.
+  O `scroll-mt` e o `scroll-mb` dos itens do `main` somam o rodapé e esses avisos, para não
+  cobrirem o foco do teclado nem o título da lista ao abrir: mudou o rodapé, confira.
 - **Progresso:** `results` vem de `answers`; `current={index}` impede que a pergunta seguinte
   seja destacada durante o feedback. Até 10 perguntas, uma marca por pergunta; acima disso,
   barra contínua. A posição tem "Pergunta" em `sr-only`, para não se confundir com o total

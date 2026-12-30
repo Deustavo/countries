@@ -15,6 +15,11 @@ describe('GameCard', () => {
     expect(screen.getByRole('link', { name: 'Jogar' })).toHaveAttribute('href', '/jogos/bandeiras');
   });
 
+  it('sem descrição, não deixa um parágrafo vazio', () => {
+    render(<GameCard title="Bandeiras" action={<a href="/jogos/bandeiras">Jogar</a>} />);
+    expect(screen.queryByRole('paragraph')).not.toBeInTheDocument();
+  });
+
   it('inativo: mostra o texto no lugar da ação, com a moldura discreta', () => {
     render(<GameCard title="Mapa" description="x" action={<p>Em breve</p>} inactive />);
     const card = screen.getByRole('article');

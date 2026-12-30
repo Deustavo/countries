@@ -96,7 +96,7 @@ test.describe('rodada infinita', () => {
     await expect(sizeRadio(page, 'Infinita')).toBeChecked();
 
     await page.goto('/');
-    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(question(page, 1)).toBeVisible();
     await expect(finish(page)).toBeVisible();

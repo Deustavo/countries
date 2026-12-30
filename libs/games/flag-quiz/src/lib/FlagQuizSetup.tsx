@@ -4,13 +4,14 @@ import { flagUrl, type Region } from '@countries/countries';
 import {
   Button,
   Disclosure,
+  ScrollHint,
   SearchField,
   SegmentedControl,
   SelectableTile,
   Switch,
   ToggleChip,
 } from '@countries/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_CONFIG,
   effectiveRoundSize,
@@ -29,6 +30,7 @@ import {
 } from './config';
 import { DIFFICULTIES, type Difficulty, DIFFICULTY_LABELS } from './difficulty';
 import { ExitLink } from './GameSheet';
+import { QuestionTypesHelp } from './QuestionTypesHelp';
 import { QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 import { matchesSearch } from './search';
 
@@ -110,7 +112,9 @@ export function FlagQuizSetup({
   const [query, setQuery] = useState('');
   /** Se foi uma edição que mudou a dificuldade: ela é anunciada, por mudar longe do foco. */
   const [customizedByEdit, setCustomizedByEdit] = useState(false);
+  const typesId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const lastItemRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (focusHeadingOnMount) headingRef.current?.focus({ preventScroll: true });
@@ -172,6 +176,7 @@ export function FlagQuizSetup({
 
   return (
     <>
+      <ScrollHint edge="top" targetRef={headingRef} />
       <header className="flex items-center gap-3 px-4 pt-3 md:px-10 md:pt-7">
         <ExitLink href={exitHref} label="Sair do jogo" onExit={onExit} />
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
@@ -179,9 +184,9 @@ export function FlagQuizSetup({
         </h1>
       </header>
 
-      {/* A margem de rolagem tem a altura do rodapé fixo: o item que recebe o foco pelo teclado
-          para acima dele, e não por baixo. */}
-      <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mb-40 sm:**:scroll-mb-26 md:gap-6 md:px-10 md:pt-5">
+      {/* A margem de rolagem cobre o rodapé fixo e os avisos de rolagem: o item que recebe o foco
+          pelo teclado, ou a lista ao abrir, para na parte livre da tela. */}
+      <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mt-14 **:scroll-mb-50 sm:**:scroll-mb-36 md:gap-6 md:px-10 md:pt-5">
         <div>
           <SegmentedControl
             legend="Dificuldade"
@@ -194,8 +199,15 @@ export function FlagQuizSetup({
           </p>
         </div>
 
-        <fieldset className="flex min-w-0 flex-col">
-          <legend className="mb-3 text-base font-bold">Tipos de pergunta</legend>
+        {/* Não é um `<fieldset>`: dentro de `<legend>`, o "?" entraria no nome do grupo. */}
+        <div role="group" aria-labelledby={typesId} className="flex min-w-0 flex-col">
+          {/* A margem negativa compensa a área de clique do "?", mais alta que o título. */}
+          <div className="-mt-2.5 mb-0.5 flex items-center gap-1">
+            <span id={typesId} className="text-base font-bold">
+              Tipos de pergunta
+            </span>
+            <QuestionTypesHelp />
+          </div>
           <div className="flex flex-wrap gap-x-2 gap-y-3">
             {QUESTION_TYPES.map((type) => (
               <ToggleChip
@@ -206,7 +218,7 @@ export function FlagQuizSetup({
               />
             ))}
           </div>
-        </fieldset>
+        </div>
 
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Continentes</legend>
@@ -245,56 +257,62 @@ export function FlagQuizSetup({
           />
         </div>
 
-        <Disclosure title={`Escolher bandeiras (${poolSize} de ${candidates.length})`} scrollOnOpen>
-          <div className="flex flex-col gap-4">
-            <SearchField
-              label="Buscar bandeira"
-              placeholder="Ex.: Brasil"
-              value={query}
-              onChange={setQuery}
-            />
-            <div className="flex flex-wrap gap-x-2 gap-y-3">
-              <Button
-                variant="secondary"
-                disabled={visibleCodes.length === 0}
-                onClick={() => setExcluded(visibleCodes, false)}
-              >
-                Incluir todas
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={visibleCodes.length === 0}
-                onClick={() => setExcluded(visibleCodes, true)}
-              >
-                Excluir todas
-              </Button>
-            </div>
+        <div ref={lastItemRef}>
+          <Disclosure
+            title={`Escolher bandeiras (${poolSize} de ${candidates.length})`}
+            scrollOnOpen
+          >
+            <div className="flex flex-col gap-4">
+              <SearchField
+                label="Buscar bandeira"
+                placeholder="Ex.: Brasil"
+                value={query}
+                onChange={setQuery}
+              />
+              <div className="flex flex-wrap gap-x-2 gap-y-3">
+                <Button
+                  variant="secondary"
+                  disabled={visibleCodes.length === 0}
+                  onClick={() => setExcluded(visibleCodes, false)}
+                >
+                  Incluir todas
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={visibleCodes.length === 0}
+                  onClick={() => setExcluded(visibleCodes, true)}
+                >
+                  Excluir todas
+                </Button>
+              </div>
 
-            <div role="group" aria-label="Bandeiras" className="flex flex-col gap-6">
-              {groups.length === 0 && <p className="text-muted">Nenhuma bandeira encontrada.</p>}
-              {groups.map(({ region, items }) => (
-                <fieldset key={region} className="min-w-0">
-                  <legend className="mb-3 text-base font-bold text-muted">{region}</legend>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {items.map((country) => (
-                      <SelectableTile
-                        key={country.code}
-                        label={country.name}
-                        imageSrc={flagUrl(country.code)}
-                        checked={!excluded.has(country.code)}
-                        onChange={(checked) => setExcluded([country.code], !checked)}
-                      />
-                    ))}
-                  </div>
-                </fieldset>
-              ))}
+              <div role="group" aria-label="Bandeiras" className="flex flex-col gap-6">
+                {groups.length === 0 && <p className="text-muted">Nenhuma bandeira encontrada.</p>}
+                {groups.map(({ region, items }) => (
+                  <fieldset key={region} className="min-w-0">
+                    <legend className="mb-3 text-base font-bold text-muted">{region}</legend>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {items.map((country) => (
+                        <SelectableTile
+                          key={country.code}
+                          label={country.name}
+                          imageSrc={flagUrl(country.code)}
+                          checked={!excluded.has(country.code)}
+                          onChange={(checked) => setExcluded([country.code], !checked)}
+                        />
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
             </div>
-          </div>
-        </Disclosure>
+          </Disclosure>
+        </div>
       </main>
 
       {/* Fundo liso: o conteúdo da folha rola por baixo dele. */}
       <footer className="sticky bottom-0 rounded-b-card border-t border-line bg-canvas">
+        <ScrollHint edge="bottom" targetRef={lastItemRef} />
         <div className="flex flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
           {/* `aria-atomic`: o leitor de tela anuncia as frases inteiras, e não só o número que mudou. */}
           <p aria-live="polite" aria-atomic="true" className="text-base">

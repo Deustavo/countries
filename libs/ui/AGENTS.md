@@ -86,9 +86,15 @@ src/
   comum tem 52) e menos margem lateral.
 - Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em
   todas as páginas. Não compense a largura da barra com `100vw` ou padding.
+- Mais conteúdo fora da tela: use `ScrollHint`, um por borda. O `top` vem antes de todo o conteúdo, e o
+  `bottom`, dentro da barra `sticky` do rodapé. `targetRef` é o primeiro ou o último item. Ele cobre
+  48 px do conteúdo: some essa altura ao `scroll-mt`/`scroll-mb` dos itens que recebem foco.
 - Confirmação antes de descartar algo: use `ConfirmDialog` (`<dialog>` modal nativo), controlado
   por `open`. O foco começa em cancelar, e Esc cancela. Deixe-o montado e mude só `open`: é o
   fechamento que devolve o foco. O jsdom não tem `showModal`; `src/test-setup.ts` o simula.
+- Explicação em etapas: use `StepsDialog`, também um `<dialog>` controlado por `open`. Abre sempre na
+  primeira etapa e reserva a altura da maior. `illustration` é decorativa: o que ela mostra precisa
+  estar em `description`.
 - Opções de resposta: `OptionButton` (texto) e `ImageOptionButton` (imagem) dividem estados, cores
   e textos em `option-button/option-status.ts`. Selecionar e ligar é com `MatchTile`.
 - Essas três opções têm forma de bilhete, desenhada pelo `Ticket` (interno, não exportado) e por

@@ -1,7 +1,7 @@
 # Devorador de países — site de jogos educativos sobre países
 
 Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
-mundo. O primeiro jogo é **Bandeiras**: rodadas que misturam escolher o país, escolher a
+mundo. O primeiro jogo é **Bandeiras do mundo**: rodadas que misturam escolher o país, escolher a
 bandeira, escrever o nome e ligar os pares.
 
 Este arquivo é a fonte das convenções para agentes e pessoas. Cada projeto tem o

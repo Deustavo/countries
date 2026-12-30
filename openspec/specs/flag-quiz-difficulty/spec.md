@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Níveis de dificuldade do jogo Bandeiras: configurações prontas que escolhem as bandeiras e a quantidade de tentativas, para o usuário jogar sem ajustar cada opção.
+Níveis de dificuldade do jogo Bandeiras do mundo: configurações prontas que escolhem as bandeiras e a quantidade de tentativas, para o usuário jogar sem ajustar cada opção.
 
 ## Requirements
 

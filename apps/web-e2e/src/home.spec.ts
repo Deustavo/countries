@@ -11,7 +11,7 @@ test.describe('página inicial', () => {
   // As medidas são da página parada; a subida e a descida estão em home-transition.spec.ts.
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('lista o jogo "Bandeiras" com descrição e botão Jogar', async ({ page }) => {
+  test('lista o jogo "Bandeiras do mundo" com botão Jogar e sem descrição', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
     await expect(page).toHaveTitle('Devorador de países');
@@ -19,9 +19,9 @@ test.describe('página inicial', () => {
 
     const card = page
       .getByRole('article')
-      .filter({ has: page.getByRole('heading', { name: 'Bandeiras' }) });
+      .filter({ has: page.getByRole('heading', { name: 'Bandeiras do mundo' }) });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Reconheça bandeiras, escreva nomes e ligue os pares');
+    await expect(card.getByRole('paragraph')).toHaveCount(0);
     await expect(card.getByRole('link', { name: /Jogar/ })).toContainText('Jogar');
   });
 
@@ -48,9 +48,9 @@ test.describe('página inicial', () => {
   test('"Jogar" abre direto a primeira pergunta de uma rodada', async ({ page }) => {
     await storeGameConfig(page);
     await page.goto('/');
-    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
-    await expect(page).toHaveTitle('Bandeiras — Devorador de países');
+    await expect(page).toHaveTitle('Bandeiras do mundo — Devorador de países');
     await expect(
       page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeFocused();
@@ -65,7 +65,7 @@ test.describe('página inicial', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
     await expect(page.getByText('1 de 10')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
     await expect(page.getByRole('button', { name: 'Começar' })).toHaveCount(0);
@@ -73,7 +73,7 @@ test.describe('página inicial', () => {
 
   test('na primeira visita, a dificuldade dentro do botão "Jogar" é "Fácil"', async ({ page }) => {
     await page.goto('/');
-    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
     await expect(play).toHaveAccessibleDescription('Dificuldade: Fácil');
 
     const caption = play.getByText('Fácil');
@@ -91,7 +91,7 @@ test.describe('página inicial', () => {
     await storeGameConfig(page);
     await page.goto('/');
     await expect(page.getByText('Customizado')).toBeVisible();
-    const loaded = await box(page.getByRole('link', { name: 'Jogar Bandeiras' }));
+    const loaded = await box(page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }));
 
     const context = await browser.newContext({
       javaScriptEnabled: false,
@@ -100,7 +100,9 @@ test.describe('página inicial', () => {
     });
     const still = await context.newPage();
     await still.goto('/');
-    expect(await box(still.getByRole('link', { name: 'Jogar Bandeiras' }))).toEqual(loaded);
+    expect(await box(still.getByRole('link', { name: 'Jogar Bandeiras do mundo' }))).toEqual(
+      loaded,
+    );
     await context.close();
   });
 
@@ -118,9 +120,9 @@ test.describe('página inicial', () => {
 
   test('a engrenagem abre a configuração da rodada', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Configurar Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras\/configurar$/);
-    await expect(page).toHaveTitle('Configurar Bandeiras — Devorador de países');
+    await expect(page).toHaveTitle('Configurar Bandeiras do mundo — Devorador de países');
     await expect(page.getByRole('heading', { name: 'Configure sua rodada' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Opções de resposta' })).toHaveCount(0);
@@ -128,8 +130,8 @@ test.describe('página inicial', () => {
 
   test('"Jogar" e a engrenagem ficam lado a lado, com a mesma altura', async ({ page }) => {
     await page.goto('/');
-    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
-    const settings = page.getByRole('link', { name: 'Configurar Bandeiras' });
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
+    const settings = page.getByRole('link', { name: 'Configurar Bandeiras do mundo' });
     await expect(settings).toHaveText('');
 
     const playBox = await box(play);
@@ -162,8 +164,9 @@ test.describe('página inicial', () => {
     await page.goto('/');
     const intro = page.getByText('Joguinhos para te ajudar a decorar');
     const cards = page.getByRole('listitem').getByRole('article');
-    const description = cards.first().getByText('Reconheça bandeiras');
-    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    const title = cards.first().getByRole('heading');
+    const illustration = cards.first().locator('svg').first();
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
 
     for (const [width, columns] of [
       [1280, 2],
@@ -181,7 +184,15 @@ test.describe('página inicial', () => {
       if (columns === 2) expect(second.y).toBeCloseTo(first.y, 0);
       else expect(second.y).toBeGreaterThan(first.y + first.height);
 
-      const [textBox, playBox] = [await box(description), await box(play)];
+      const [logoBox, textBox, playBox] = [
+        await box(illustration),
+        await box(title),
+        await box(play),
+      ];
+      // Sem descrição, o brasão ocupa quase toda a altura que sobra.
+      expect(logoBox.height).toBeGreaterThan(first.height * 0.45);
+      expect(logoBox.y).toBeGreaterThan(first.y);
+      expect(logoBox.y + logoBox.height).toBeLessThanOrEqual(textBox.y);
       expect(playBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
     }
   });
@@ -189,7 +200,7 @@ test.describe('página inicial', () => {
   test('em telas estreitas, os botões continuam dentro do cartão', async ({ page }) => {
     await page.goto('/');
     const card = page.getByRole('article').first();
-    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
     for (const width of [640, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const [cardBox, playBox] = [await box(card), await box(play)];

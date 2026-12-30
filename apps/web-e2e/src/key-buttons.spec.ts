@@ -48,7 +48,7 @@ for (const edge of ['top', 'bottom'] as const) {
     await page.goto('/');
     await homeOpened(page);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await pressAndRelease(page, page.getByRole('link', { name: 'Jogar Bandeiras' }), edge);
+    await pressAndRelease(page, page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }), edge);
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await sheetOpened(page);
 

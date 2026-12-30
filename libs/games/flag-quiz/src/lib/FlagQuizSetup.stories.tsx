@@ -61,6 +61,17 @@ export const EditarViraCustomizado: Story = {
   },
 };
 
+export const AjudaDosTipos: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Entenda os tipos de pergunta' }));
+    const dialog = await canvas.findByRole('dialog', { name: 'Tipos de pergunta' });
+    await expect(within(dialog).getByRole('heading', { level: 3 })).toHaveTextContent(
+      'Escolher o país',
+    );
+  },
+};
+
 export const SoEuropaSoberanos: Story = {
   args: { config: { ...DEFAULT_CONFIG, regions: ['Europa'], sovereignOnly: true, size: 5 } },
 };

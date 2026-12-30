@@ -89,7 +89,7 @@ test.describe('tema do site', () => {
     await expect(html(page)).toHaveCSS('background-color', LIGHT);
 
     // Pelo link (navegação no cliente) e recarregando a própria página do jogo.
-    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(html(page)).toHaveCSS('background-color', LIGHT);
