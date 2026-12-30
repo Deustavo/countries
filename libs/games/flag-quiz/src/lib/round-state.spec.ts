@@ -8,6 +8,7 @@ import {
 } from './round';
 import {
   answeredCount,
+  attemptsLeft,
   correctCount,
   currentAnswer,
   currentQuestion,
@@ -31,7 +32,7 @@ function run(actions: RoundAction[], state: RoundState = initialRoundState): Rou
   return actions.reduce(roundReducer, state);
 }
 
-const start: RoundAction = { type: 'restart', questions };
+const start: RoundAction = { type: 'restart', questions, maxAttempts: 3 };
 
 describe('roundReducer', () => {
   it('começa em loading e restart inicia a rodada em answering', () => {
@@ -106,7 +107,7 @@ describe('roundReducer', () => {
     const state = run([
       start,
       { type: 'select', code: wrongCode(0) },
-      { type: 'restart', questions: other },
+      { type: 'restart', questions: other, maxAttempts: 3 },
     ]);
     expect(state.status).toBe('answering');
     expect(currentQuestion(state)).toBe(other[0]);
@@ -129,7 +130,9 @@ const pairsQuestion: PairsQuestion = {
   names: [NL, JP, KE, GH],
 };
 const choice: ChoiceQuestion = { type: 'name-to-flag', answer: KE, options: [GH, KE, JP, NL] };
-const startWith = (...list: Question[]): RoundState => run([{ type: 'restart', questions: list }]);
+const startWithLimit = (maxAttempts: number, ...list: Question[]): RoundState =>
+  run([{ type: 'restart', questions: list, maxAttempts }]);
+const startWith = (...list: Question[]): RoundState => startWithLimit(3, ...list);
 
 describe('escrever o nome', () => {
   const state = startWith(textQuestion(NL), textQuestion(JP));
@@ -141,8 +144,78 @@ describe('escrever o nome', () => {
       response: { text: 'holanda' },
       review: [],
     });
-    const wrong = roundReducer(state, { type: 'submit-text', text: 'China' });
-    expect(currentAnswer(wrong)).toMatchObject({ correct: false, review: [NL] });
+  });
+
+  const submit = (...texts: string[]): RoundAction[] =>
+    texts.map((text) => ({ type: 'submit-text', text }));
+
+  it('nome errado com tentativas restantes: a pergunta continua aberta', () => {
+    const next = run(submit(' China '), state);
+    expect(next).toMatchObject({ status: 'answering', index: 0, misses: ['China'] });
+    expect(attemptsLeft(state)).toBe(3);
+    expect(attemptsLeft(next)).toBe(2);
+    expect(currentAnswer(next)).toBeUndefined();
+    expect(answeredCount(next)).toBe(0);
+    expect(wrongAnswers(next)).toEqual([]);
+  });
+
+  it('acerto na 2ª tentativa conta como acerto', () => {
+    const next = run(submit('China', 'Holanda'), state);
+    expect(currentAnswer(next)).toMatchObject({
+      correct: true,
+      response: { text: 'Holanda' },
+      review: [],
+    });
+    expect(correctCount(next)).toBe(1);
+    expect(wrongAnswers(next)).toEqual([]);
+  });
+
+  it('esgotar as tentativas conta como um erro só, com o último texto', () => {
+    expect(run(submit('China', 'Peru'), state).status).toBe('answering');
+    const next = run(submit('China', 'Peru', 'Chile'), state);
+    expect(currentAnswer(next)).toMatchObject({ correct: false, response: { text: 'Chile' } });
+    expect(answeredCount(next)).toBe(1);
+    expect(wrongAnswers(next)).toEqual([NL]);
+  });
+
+  it('com o limite em 1, o primeiro nome errado encerra a pergunta', () => {
+    const next = run(submit('China'), startWithLimit(1, textQuestion(NL)));
+    expect(currentAnswer(next)).toMatchObject({ correct: false, review: [NL] });
+  });
+
+  it('nome já tentado, mesmo com outra grafia, não gasta tentativa', () => {
+    const missed = run(submit('São Tomé'), state);
+    for (const text of ['São Tomé', 'sao  tome', ' SAO-TOMÉ ']) {
+      expect(roundReducer(missed, { type: 'submit-text', text })).toBe(missed);
+    }
+  });
+
+  it('"Não sei" depois de errar conta como erro, mesmo com tentativas restantes', () => {
+    const next = run([...submit('China'), { type: 'give-up' }], state);
+    expect(currentAnswer(next)).toMatchObject({ correct: false, response: { text: '' } });
+    expect(wrongAnswers(next)).toEqual([NL]);
+  });
+
+  it('a pergunta seguinte começa com todas as tentativas, e aceita os nomes já tentados', () => {
+    const next = run(
+      [...submit('China', 'Peru', 'Holanda'), { type: 'continue' }, ...submit('China')],
+      state,
+    );
+    expect(next).toMatchObject({ status: 'answering', index: 1, misses: ['China'] });
+    expect(attemptsLeft(next)).toBe(2);
+  });
+
+  it('uma rodada nova zera os erros e usa o limite novo', () => {
+    const next = run(
+      [...submit('China'), { type: 'restart', questions: [textQuestion(NL)], maxAttempts: 5 }],
+      state,
+    );
+    expect(attemptsLeft(next)).toBe(5);
+  });
+
+  it('o limite não vale para as perguntas de escolher', () => {
+    const next = run([{ type: 'select', code: 'GH' }], startWithLimit(5, choice));
+    expect(currentAnswer(next)?.correct).toBe(false);
   });
 
   it('texto vazio ou só com espaços não é avaliado', () => {

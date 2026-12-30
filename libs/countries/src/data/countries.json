@@ -13,7 +13,9 @@
     "subregion": "Ásia Ocidental",
     "sovereign": true,
     "aliases": [
-      "Emirados"
+      "Emirados",
+      "United Arab Emirates",
+      "UAE"
     ]
   },
   {
@@ -21,21 +23,30 @@
     "name": "Afeganistão",
     "region": "Ásia",
     "subregion": "Ásia Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Afghanistan"
+    ]
   },
   {
     "code": "AG",
     "name": "Antígua e Barbuda",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Antigua and Barbuda"
+    ]
   },
   {
     "code": "AI",
     "name": "Anguila",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Anguilla"
+    ]
   },
   {
     "code": "AL",
@@ -63,7 +74,10 @@
     "name": "Antártida",
     "region": "Antártida",
     "subregion": "",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Antarctica"
+    ]
   },
   {
     "code": "AR",
@@ -77,7 +91,10 @@
     "name": "Samoa Americana",
     "region": "Oceania",
     "subregion": "Polinésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "American Samoa"
+    ]
   },
   {
     "code": "AT",
@@ -105,14 +122,20 @@
     "name": "Ilhas Åland",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Åland Islands"
+    ]
   },
   {
     "code": "AZ",
     "name": "Azerbaijão",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Azerbaijan"
+    ]
   },
   {
     "code": "BA",
@@ -121,7 +144,8 @@
     "subregion": "Sudeste Europeu",
     "sovereign": true,
     "aliases": [
-      "Bósnia"
+      "Bósnia",
+      "Bosnia and Herzegovina"
     ]
   },
   {
@@ -143,7 +167,10 @@
     "name": "Bélgica",
     "region": "Europa",
     "subregion": "Europa Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Belgium"
+    ]
   },
   {
     "code": "BF",
@@ -164,7 +191,10 @@
     "name": "Bahrein",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Bahrain"
+    ]
   },
   {
     "code": "BI",
@@ -185,7 +215,10 @@
     "name": "Bermudas",
     "region": "Américas",
     "subregion": "América do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Bermuda"
+    ]
   },
   {
     "code": "BN",
@@ -206,21 +239,30 @@
     "name": "Brasil",
     "region": "Américas",
     "subregion": "América do Sul",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Brazil"
+    ]
   },
   {
     "code": "BS",
     "name": "Bahamas",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "The Bahamas"
+    ]
   },
   {
     "code": "BT",
     "name": "Butão",
     "region": "Ásia",
     "subregion": "Ásia Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Bhutan"
+    ]
   },
   {
     "code": "BW",
@@ -263,7 +305,9 @@
     "subregion": "Austrália e Nova Zelândia",
     "sovereign": false,
     "aliases": [
-      "Ilhas Cocos"
+      "Ilhas Cocos",
+      "Cocos (Keeling) Islands",
+      "Cocos Islands"
     ]
   },
   {
@@ -275,7 +319,9 @@
     "aliases": [
       "RD Congo",
       "RDC",
-      "Congo-Kinshasa"
+      "Congo-Kinshasa",
+      "DR Congo",
+      "Democratic Republic of the Congo"
     ]
   },
   {
@@ -283,7 +329,10 @@
     "name": "República Centro-Africana",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Central African Republic"
+    ]
   },
   {
     "code": "CG",
@@ -292,7 +341,8 @@
     "subregion": "África Central",
     "sovereign": true,
     "aliases": [
-      "Congo-Brazzaville"
+      "Congo-Brazzaville",
+      "Republic of the Congo"
     ]
   },
   {
@@ -300,21 +350,30 @@
     "name": "Suíça",
     "region": "Europa",
     "subregion": "Europa Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Switzerland"
+    ]
   },
   {
     "code": "CI",
     "name": "Costa do Marfim",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ivory Coast"
+    ]
   },
   {
     "code": "CK",
     "name": "Ilhas Cook",
     "region": "Oceania",
     "subregion": "Polinésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Cook Islands"
+    ]
   },
   {
     "code": "CL",
@@ -328,7 +387,10 @@
     "name": "Camarões",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Cameroon"
+    ]
   },
   {
     "code": "CN",
@@ -363,7 +425,10 @@
     "name": "Cabo Verde",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Cape Verde"
+    ]
   },
   {
     "code": "CW",
@@ -379,7 +444,8 @@
     "subregion": "Austrália e Nova Zelândia",
     "sovereign": false,
     "aliases": [
-      "Ilha Christmas"
+      "Ilha Christmas",
+      "Christmas Island"
     ]
   },
   {
@@ -387,7 +453,10 @@
     "name": "Chipre",
     "region": "Europa",
     "subregion": "Europa Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Cyprus"
+    ]
   },
   {
     "code": "CZ",
@@ -396,7 +465,9 @@
     "subregion": "Europa Central",
     "sovereign": true,
     "aliases": [
-      "República Tcheca"
+      "República Tcheca",
+      "Czechia",
+      "Czech Republic"
     ]
   },
   {
@@ -404,21 +475,30 @@
     "name": "Alemanha",
     "region": "Europa",
     "subregion": "Europa Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Germany"
+    ]
   },
   {
     "code": "DJ",
     "name": "Djibuti",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Djibouti"
+    ]
   },
   {
     "code": "DK",
     "name": "Dinamarca",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Denmark"
+    ]
   },
   {
     "code": "DM",
@@ -432,21 +512,30 @@
     "name": "República Dominicana",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Dominican Republic"
+    ]
   },
   {
     "code": "DZ",
     "name": "Argélia",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Algeria"
+    ]
   },
   {
     "code": "EC",
     "name": "Equador",
     "region": "Américas",
     "subregion": "América do Sul",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ecuador"
+    ]
   },
   {
     "code": "EE",
@@ -460,42 +549,60 @@
     "name": "Egito",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Egypt"
+    ]
   },
   {
     "code": "EH",
     "name": "Saara Ocidental",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Western Sahara"
+    ]
   },
   {
     "code": "ER",
     "name": "Eritreia",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Eritrea"
+    ]
   },
   {
     "code": "ES",
     "name": "Espanha",
     "region": "Europa",
     "subregion": "Europa Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Spain"
+    ]
   },
   {
     "code": "ET",
     "name": "Etiópia",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ethiopia"
+    ]
   },
   {
     "code": "FI",
     "name": "Finlândia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Finland"
+    ]
   },
   {
     "code": "FJ",
@@ -512,7 +619,8 @@
     "sovereign": false,
     "aliases": [
       "Ilhas Falkland",
-      "Falkland"
+      "Falkland",
+      "Falkland Islands"
     ]
   },
   {
@@ -527,21 +635,30 @@
     "name": "Ilhas Faroé",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Faroe Islands"
+    ]
   },
   {
     "code": "FR",
     "name": "França",
     "region": "Europa",
     "subregion": "Europa Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "France"
+    ]
   },
   {
     "code": "GA",
     "name": "Gabão",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Gabon"
+    ]
   },
   {
     "code": "GB",
@@ -550,7 +667,10 @@
     "subregion": "Europa do Norte",
     "sovereign": true,
     "aliases": [
-      "Grã-Bretanha"
+      "Grã-Bretanha",
+      "United Kingdom",
+      "UK",
+      "Great Britain"
     ]
   },
   {
@@ -558,35 +678,50 @@
     "name": "Inglaterra",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "England"
+    ]
   },
   {
     "code": "GB-NIR",
     "name": "Irlanda do Norte",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Northern Ireland"
+    ]
   },
   {
     "code": "GB-SCT",
     "name": "Escócia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Scotland"
+    ]
   },
   {
     "code": "GB-WLS",
     "name": "País de Gales",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Wales"
+    ]
   },
   {
     "code": "GD",
     "name": "Granada",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Grenada"
+    ]
   },
   {
     "code": "GE",
@@ -607,7 +742,10 @@
     "name": "Gana",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ghana"
+    ]
   },
   {
     "code": "GI",
@@ -621,42 +759,61 @@
     "name": "Groenlândia",
     "region": "Américas",
     "subregion": "América do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Greenland"
+    ]
   },
   {
     "code": "GM",
     "name": "Gâmbia",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "The Gambia"
+    ]
   },
   {
     "code": "GN",
     "name": "Guiné",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Guinea"
+    ]
   },
   {
     "code": "GQ",
     "name": "Guiné Equatorial",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Equatorial Guinea"
+    ]
   },
   {
     "code": "GR",
     "name": "Grécia",
     "region": "Europa",
     "subregion": "Europa Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Greece"
+    ]
   },
   {
     "code": "GS",
     "name": "Ilhas Geórgia do Sul e Sandwich do Sul",
     "region": "Antártida",
     "subregion": "",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "South Georgia",
+      "South Georgia and the South Sandwich Islands"
+    ]
   },
   {
     "code": "GT",
@@ -677,14 +834,20 @@
     "name": "Guiné-Bissau",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Guinea-Bissau"
+    ]
   },
   {
     "code": "GY",
     "name": "Guiana",
     "region": "Américas",
     "subregion": "América do Sul",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Guyana"
+    ]
   },
   {
     "code": "HK",
@@ -705,7 +868,10 @@
     "name": "Croácia",
     "region": "Europa",
     "subregion": "Sudeste Europeu",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Croatia"
+    ]
   },
   {
     "code": "HT",
@@ -719,7 +885,10 @@
     "name": "Hungria",
     "region": "Europa",
     "subregion": "Europa Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Hungary"
+    ]
   },
   {
     "code": "ID",
@@ -733,7 +902,10 @@
     "name": "Irlanda",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ireland"
+    ]
   },
   {
     "code": "IL",
@@ -747,7 +919,10 @@
     "name": "Ilha de Man",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Isle of Man"
+    ]
   },
   {
     "code": "IN",
@@ -761,35 +936,50 @@
     "name": "Território Britânico do Oceano Índico",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "British Indian Ocean Territory"
+    ]
   },
   {
     "code": "IQ",
     "name": "Iraque",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Iraq"
+    ]
   },
   {
     "code": "IR",
     "name": "Irã",
     "region": "Ásia",
     "subregion": "Ásia Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Iran"
+    ]
   },
   {
     "code": "IS",
     "name": "Islândia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Iceland"
+    ]
   },
   {
     "code": "IT",
     "name": "Itália",
     "region": "Europa",
     "subregion": "Europa Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Italy"
+    ]
   },
   {
     "code": "JE",
@@ -810,35 +1000,50 @@
     "name": "Jordânia",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Jordan"
+    ]
   },
   {
     "code": "JP",
     "name": "Japão",
     "region": "Ásia",
     "subregion": "Ásia Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Japan"
+    ]
   },
   {
     "code": "KE",
     "name": "Quênia",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Kenya"
+    ]
   },
   {
     "code": "KG",
     "name": "Quirguistão",
     "region": "Ásia",
     "subregion": "Ásia Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Kyrgyzstan"
+    ]
   },
   {
     "code": "KH",
     "name": "Camboja",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Cambodia"
+    ]
   },
   {
     "code": "KI",
@@ -855,28 +1060,41 @@
     "name": "Comores",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Comoros"
+    ]
   },
   {
     "code": "KN",
     "name": "São Cristóvão e Névis",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Saint Kitts and Nevis",
+      "St Kitts and Nevis"
+    ]
   },
   {
     "code": "KP",
     "name": "Coreia do Norte",
     "region": "Ásia",
     "subregion": "Ásia Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "North Korea"
+    ]
   },
   {
     "code": "KR",
     "name": "Coreia do Sul",
     "region": "Ásia",
     "subregion": "Ásia Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "South Korea"
+    ]
   },
   {
     "code": "KW",
@@ -890,14 +1108,20 @@
     "name": "Ilhas Cayman",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Cayman Islands"
+    ]
   },
   {
     "code": "KZ",
     "name": "Cazaquistão",
     "region": "Ásia",
     "subregion": "Ásia Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Kazakhstan"
+    ]
   },
   {
     "code": "LA",
@@ -911,14 +1135,21 @@
     "name": "Líbano",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Lebanon"
+    ]
   },
   {
     "code": "LC",
     "name": "Santa Lúcia",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Saint Lucia",
+      "St Lucia"
+    ]
   },
   {
     "code": "LI",
@@ -946,42 +1177,60 @@
     "name": "Lesoto",
     "region": "África",
     "subregion": "África Austral",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Lesotho"
+    ]
   },
   {
     "code": "LT",
     "name": "Lituânia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Lithuania"
+    ]
   },
   {
     "code": "LU",
     "name": "Luxemburgo",
     "region": "Europa",
     "subregion": "Europa Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Luxembourg"
+    ]
   },
   {
     "code": "LV",
     "name": "Letônia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Latvia"
+    ]
   },
   {
     "code": "LY",
     "name": "Líbia",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Libya"
+    ]
   },
   {
     "code": "MA",
     "name": "Marrocos",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Morocco"
+    ]
   },
   {
     "code": "MC",
@@ -1019,7 +1268,10 @@
     "name": "Ilhas Marshall",
     "region": "Oceania",
     "subregion": "Micronésia",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Marshall Islands"
+    ]
   },
   {
     "code": "MK",
@@ -1028,7 +1280,8 @@
     "subregion": "Sudeste Europeu",
     "sovereign": true,
     "aliases": [
-      "Macedônia"
+      "Macedônia",
+      "North Macedonia"
     ]
   },
   {
@@ -1046,7 +1299,8 @@
     "sovereign": true,
     "aliases": [
       "Birmânia",
-      "Myanmar"
+      "Myanmar",
+      "Burma"
     ]
   },
   {
@@ -1068,14 +1322,20 @@
     "name": "Ilhas Marianas do Norte",
     "region": "Oceania",
     "subregion": "Micronésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Northern Mariana Islands"
+    ]
   },
   {
     "code": "MQ",
     "name": "Martinica",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Martinique"
+    ]
   },
   {
     "code": "MR",
@@ -1103,14 +1363,20 @@
     "name": "Maurício",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Mauritius"
+    ]
   },
   {
     "code": "MV",
     "name": "Maldivas",
     "region": "Ásia",
     "subregion": "Ásia Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Maldives"
+    ]
   },
   {
     "code": "MW",
@@ -1134,14 +1400,20 @@
     "name": "Malásia",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Malaysia"
+    ]
   },
   {
     "code": "MZ",
     "name": "Moçambique",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Mozambique"
+    ]
   },
   {
     "code": "NA",
@@ -1155,7 +1427,10 @@
     "name": "Nova Caledônia",
     "region": "Oceania",
     "subregion": "Melanésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "New Caledonia"
+    ]
   },
   {
     "code": "NE",
@@ -1169,7 +1444,10 @@
     "name": "Ilha Norfolk",
     "region": "Oceania",
     "subregion": "Austrália e Nova Zelândia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Norfolk Island"
+    ]
   },
   {
     "code": "NG",
@@ -1192,7 +1470,10 @@
     "subregion": "Europa Ocidental",
     "sovereign": true,
     "aliases": [
-      "Holanda"
+      "Holanda",
+      "Netherlands",
+      "Holland",
+      "The Netherlands"
     ]
   },
   {
@@ -1200,7 +1481,10 @@
     "name": "Noruega",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Norway"
+    ]
   },
   {
     "code": "NP",
@@ -1228,14 +1512,20 @@
     "name": "Nova Zelândia",
     "region": "Oceania",
     "subregion": "Austrália e Nova Zelândia",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "New Zealand"
+    ]
   },
   {
     "code": "OM",
     "name": "Omã",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Oman"
+    ]
   },
   {
     "code": "PA",
@@ -1256,56 +1546,80 @@
     "name": "Polinésia Francesa",
     "region": "Oceania",
     "subregion": "Polinésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "French Polynesia"
+    ]
   },
   {
     "code": "PG",
     "name": "Papua-Nova Guiné",
     "region": "Oceania",
     "subregion": "Melanésia",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Papua New Guinea"
+    ]
   },
   {
     "code": "PH",
     "name": "Filipinas",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Philippines"
+    ]
   },
   {
     "code": "PK",
     "name": "Paquistão",
     "region": "Ásia",
     "subregion": "Ásia Meridional",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Pakistan"
+    ]
   },
   {
     "code": "PL",
     "name": "Polônia",
     "region": "Europa",
     "subregion": "Europa Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Poland"
+    ]
   },
   {
     "code": "PN",
     "name": "Ilhas Pitcairn",
     "region": "Oceania",
     "subregion": "Polinésia",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Pitcairn Islands"
+    ]
   },
   {
     "code": "PR",
     "name": "Porto Rico",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Puerto Rico"
+    ]
   },
   {
     "code": "PS",
     "name": "Palestina",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Palestine"
+    ]
   },
   {
     "code": "PT",
@@ -1326,28 +1640,40 @@
     "name": "Paraguai",
     "region": "Américas",
     "subregion": "América do Sul",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Paraguay"
+    ]
   },
   {
     "code": "QA",
     "name": "Catar",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Qatar"
+    ]
   },
   {
     "code": "RO",
     "name": "Romênia",
     "region": "Europa",
     "subregion": "Sudeste Europeu",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Romania"
+    ]
   },
   {
     "code": "RS",
     "name": "Sérvia",
     "region": "Europa",
     "subregion": "Sudeste Europeu",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Serbia"
+    ]
   },
   {
     "code": "RU",
@@ -1361,42 +1687,60 @@
     "name": "Ruanda",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Rwanda"
+    ]
   },
   {
     "code": "SA",
     "name": "Arábia Saudita",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Saudi Arabia"
+    ]
   },
   {
     "code": "SB",
     "name": "Ilhas Salomão",
     "region": "Oceania",
     "subregion": "Melanésia",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Solomon Islands"
+    ]
   },
   {
     "code": "SC",
     "name": "Seicheles",
     "region": "África",
     "subregion": "África Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Seychelles"
+    ]
   },
   {
     "code": "SD",
     "name": "Sudão",
     "region": "África",
     "subregion": "África do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Sudan"
+    ]
   },
   {
     "code": "SE",
     "name": "Suécia",
     "region": "Europa",
     "subregion": "Europa do Norte",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Sweden"
+    ]
   },
   {
     "code": "SG",
@@ -1405,7 +1749,8 @@
     "subregion": "Sudeste Asiático",
     "sovereign": true,
     "aliases": [
-      "Cingapura"
+      "Cingapura",
+      "Singapore"
     ]
   },
   {
@@ -1413,28 +1758,42 @@
     "name": "Santa Helena",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Saint Helena, Ascension and Tristan da Cunha",
+      "Saint Helena",
+      "St Helena"
+    ]
   },
   {
     "code": "SI",
     "name": "Eslovênia",
     "region": "Europa",
     "subregion": "Europa Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Slovenia"
+    ]
   },
   {
     "code": "SK",
     "name": "Eslováquia",
     "region": "Europa",
     "subregion": "Europa Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Slovakia"
+    ]
   },
   {
     "code": "SL",
     "name": "Serra Leoa",
     "region": "África",
     "subregion": "África Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Sierra Leone"
+    ]
   },
   {
     "code": "SM",
@@ -1469,14 +1828,20 @@
     "name": "Sudão do Sul",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "South Sudan"
+    ]
   },
   {
     "code": "ST",
     "name": "São Tomé e Príncipe",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "São Tomé and Príncipe"
+    ]
   },
   {
     "code": "SV",
@@ -1497,7 +1862,10 @@
     "name": "Síria",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Syria"
+    ]
   },
   {
     "code": "SZ",
@@ -1507,7 +1875,8 @@
     "sovereign": true,
     "aliases": [
       "Suazilândia",
-      "Eswatini"
+      "Eswatini",
+      "Swaziland"
     ]
   },
   {
@@ -1515,21 +1884,31 @@
     "name": "Ilhas Turcas e Caicos",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "Turks and Caicos Islands"
+    ]
   },
   {
     "code": "TD",
     "name": "Chade",
     "region": "África",
     "subregion": "África Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Chad"
+    ]
   },
   {
     "code": "TF",
     "name": "Territórios Franceses do Sul",
     "region": "Antártida",
     "subregion": "",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "French Southern and Antarctic Lands",
+      "French Southern Territories"
+    ]
   },
   {
     "code": "TG",
@@ -1543,14 +1922,20 @@
     "name": "Tailândia",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Thailand"
+    ]
   },
   {
     "code": "TJ",
     "name": "Tadjiquistão",
     "region": "Ásia",
     "subregion": "Ásia Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Tajikistan"
+    ]
   },
   {
     "code": "TK",
@@ -1564,7 +1949,10 @@
     "name": "Timor-Leste",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "East Timor"
+    ]
   },
   {
     "code": "TM",
@@ -1573,7 +1961,8 @@
     "subregion": "Ásia Central",
     "sovereign": true,
     "aliases": [
-      "Turquemenistão"
+      "Turquemenistão",
+      "Turkmenistan"
     ]
   },
   {
@@ -1595,14 +1984,20 @@
     "name": "Turquia",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Türkiye"
+    ]
   },
   {
     "code": "TT",
     "name": "Trinidad e Tobago",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Trinidad and Tobago"
+    ]
   },
   {
     "code": "TV",
@@ -1630,7 +2025,10 @@
     "name": "Ucrânia",
     "region": "Europa",
     "subregion": "Europa Oriental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Ukraine"
+    ]
   },
   {
     "code": "UG",
@@ -1647,7 +2045,10 @@
     "sovereign": true,
     "aliases": [
       "EUA",
-      "Estados Unidos da América"
+      "Estados Unidos da América",
+      "United States",
+      "USA",
+      "United States of America"
     ]
   },
   {
@@ -1655,14 +2056,20 @@
     "name": "Uruguai",
     "region": "Américas",
     "subregion": "América do Sul",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Uruguay"
+    ]
   },
   {
     "code": "UZ",
     "name": "Uzbequistão",
     "region": "Ásia",
     "subregion": "Ásia Central",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Uzbekistan"
+    ]
   },
   {
     "code": "VA",
@@ -1671,7 +2078,10 @@
     "subregion": "Europa Meridional",
     "sovereign": true,
     "aliases": [
-      "Cidade do Vaticano"
+      "Cidade do Vaticano",
+      "Vatican City",
+      "Vatican",
+      "Holy See"
     ]
   },
   {
@@ -1679,7 +2089,11 @@
     "name": "São Vicente e Granadinas",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Saint Vincent and the Grenadines",
+      "St Vincent and the Grenadines"
+    ]
   },
   {
     "code": "VE",
@@ -1693,21 +2107,31 @@
     "name": "Ilhas Virgens Britânicas",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "British Virgin Islands"
+    ]
   },
   {
     "code": "VI",
     "name": "Ilhas Virgens Americanas",
     "region": "Américas",
     "subregion": "Caribe",
-    "sovereign": false
+    "sovereign": false,
+    "aliases": [
+      "United States Virgin Islands",
+      "US Virgin Islands"
+    ]
   },
   {
     "code": "VN",
     "name": "Vietnã",
     "region": "Ásia",
     "subregion": "Sudeste Asiático",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Vietnam"
+    ]
   },
   {
     "code": "VU",
@@ -1735,14 +2159,20 @@
     "name": "Iêmen",
     "region": "Ásia",
     "subregion": "Ásia Ocidental",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "Yemen"
+    ]
   },
   {
     "code": "ZA",
     "name": "África do Sul",
     "region": "África",
     "subregion": "África Austral",
-    "sovereign": true
+    "sovereign": true,
+    "aliases": [
+      "South Africa"
+    ]
   },
   {
     "code": "ZM",

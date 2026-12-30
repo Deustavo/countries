@@ -22,6 +22,11 @@ export const Preenchido: Story = { args: { value: 'Japão' } };
 export const SomenteLeitura: Story = { args: { value: 'Japão', readOnly: true } };
 export const Certo: Story = { args: { value: 'Japão', status: 'success', readOnly: true } };
 export const Errado: Story = { args: { value: 'China', status: 'error', readOnly: true } };
+export const ComApoio: Story = { args: { hint: 'Você tem 3 tentativas' } };
+export const ErradoComApoio: Story = {
+  args: { value: 'China', status: 'error', hint: 'Nome errado. Restam 2 tentativas' },
+};
 export const PreenchidoNaCapa: Story = { ...Preenchido, parameters: { surface: 'cover' } };
 export const CertoNaCapa: Story = { ...Certo, parameters: { surface: 'cover' } };
 export const ErradoNaCapa: Story = { ...Errado, parameters: { surface: 'cover' } };
+export const ErradoComApoioNaCapa: Story = { ...ErradoComApoio, parameters: { surface: 'cover' } };

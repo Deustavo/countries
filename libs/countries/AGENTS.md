@@ -47,8 +47,15 @@ Regenere e rode os testes. O script falha se dois nomes ficarem iguais.
 
 ## Como acrescentar um outro nome
 
-`aliases` traz outros nomes comuns em português ("Holanda" para Países Baixos), aceitos quando
-o jogador escreve o nome. Acrescente o nome ao código em `tools/scripts/name-aliases.ts`:
+`aliases` traz outros nomes comuns, em português ou em inglês ("Holanda" e "Netherlands" para
+Países Baixos), aceitos quando o jogador escreve o nome. O gerador junta três fontes:
+
+1. `tools/scripts/name-aliases.ts`: outros nomes em português;
+2. `name.common` do `world-countries`: o nome em inglês de cada entrada, automático;
+3. `tools/scripts/english-names.ts`: outros nomes em inglês ("USA") e os das entradas que o
+   `world-countries` não tem (nações do Reino Unido).
+
+Para acrescentar um, ponha o nome no código dele, no arquivo do idioma:
 
 ```ts
 export const nameAliases: Record<string, string[]> = {
@@ -56,10 +63,17 @@ export const nameAliases: Record<string, string[]> = {
 };
 ```
 
+```ts
+export const englishNames: Record<string, string[]> = {
+  NL: ['Holland', 'The Netherlands'], // "Netherlands" já vem do world-countries
+};
+```
+
 Regenere e rode os testes. Variações de acento, maiúsculas e pontuação já são aceitas: não as
 liste. O script falha, com o nome e as duas entradas, se um outro nome repetir qualquer nome do
-catálogo (ex.: "Irlanda" em `GB-NIR`), e também se o código não existir. Um nome que serve a
-dois países, como "Congo", não entra.
+catálogo (ex.: "Irlanda" em `GB-NIR`), se o código não existir ou se uma entrada ficar sem nome em
+inglês. Só o nome automático que a própria entrada já aceita ("Argentina") é ignorado, sem falhar.
+Um nome que serve a dois países, como "Congo", não entra.
 
 ## Como adicionar uma entrada sem código ISO 3166-1
 
@@ -69,7 +83,8 @@ Exemplo: as nações do Reino Unido (`GB-ENG`, `GB-SCT`, `GB-WLS`, `GB-NIR`).
 2. Adicione um item em `extraEntries` em `tools/scripts/generate-countries.ts`, com
    `cca2` (código ISO 3166-2), `flag` (nome do arquivo sem `.svg`), `independent`,
    `region` e `subregion` (em inglês, como no `world-countries`).
-3. Adicione o nome pt-BR em `name-overrides.ts`, porque o `Intl` não cobre subdivisões.
+3. Adicione o nome pt-BR em `name-overrides.ts`, porque o `Intl` não cobre subdivisões, e o nome
+   em inglês em `english-names.ts`.
 4. Regenere e acrescente a entrada ao teste em `src/lib/countries.spec.ts`.
 
 Se o `flag-icons` usar para um código uma imagem que não é a bandeira dele,
@@ -102,5 +117,5 @@ parte do desafio.
 
 - [`flag-icons`](https://github.com/lipis/flag-icons) — MIT. Os SVGs são copiados para o site.
 - [`world-countries`](https://github.com/mledoze/countries) — ODbL. Usado só na
-  geração (códigos, região, independência). A atribuição está no `README.md` da raiz.
+  geração (códigos, região, independência, nomes em inglês). A atribuição está no `README.md` da raiz.
 - Nomes: dados CLDR via ICU do Node (`Intl.DisplayNames`) — licença Unicode.

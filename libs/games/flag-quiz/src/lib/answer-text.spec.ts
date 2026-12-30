@@ -15,6 +15,8 @@ describe('isAcceptedName', () => {
     ['espaços a mais', 'CR', '  costa   rica ', true],
     ['outro nome comum', 'NL', 'Holanda', true],
     ['outro nome sem acento', 'CZ', 'republica tcheca', true],
+    ['nome em inglês', 'DE', 'germany', true],
+    ['nome igual nos dois idiomas', 'AR', 'Argentina', true],
     ['nome incompleto', 'GW', 'Guiné', false],
     ['erro de digitação', 'BR', 'Brasl', false],
     ['nome de outro país', 'JP', 'China', false],

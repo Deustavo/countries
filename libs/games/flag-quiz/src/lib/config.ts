@@ -2,6 +2,7 @@ import { foldAccents, type Region } from '@countries/countries';
 import { OPTIONS_PER_QUESTION, QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
 export type RoundSizeOption = 5 | 10 | 20 | 'all';
+export type MaxAttemptsOption = 1 | 2 | 3 | 4 | 5;
 
 /** Configuração de uma rodada: tipos de pergunta, de onde vêm as bandeiras e quantas perguntas. */
 export type QuizConfig = {
@@ -14,6 +15,8 @@ export type QuizConfig = {
   /** Códigos excluídos individualmente; independem dos filtros acima. */
   excluded: string[];
   size: RoundSizeOption;
+  /** Quantos nomes cada pergunta "Escrever o nome" aceita antes de contar como erro. */
+  maxAttempts: MaxAttemptsOption;
 };
 
 /** Nomes dos tipos de pergunta na interface. */
@@ -36,12 +39,15 @@ export const REGIONS: readonly Region[] = [
 
 export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'all'];
 
+export const MAX_ATTEMPTS_OPTIONS: readonly MaxAttemptsOption[] = [1, 2, 3, 4, 5];
+
 export const DEFAULT_CONFIG: QuizConfig = {
   questionTypes: [...QUESTION_TYPES],
   regions: [...REGIONS],
   sovereignOnly: false,
   excluded: [],
   size: 10,
+  maxAttempts: 3,
 };
 
 /** Menor conjunto com que a rodada pode começar: uma pergunta precisa de 4 opções distintas. */

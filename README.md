@@ -51,7 +51,7 @@ Convenções, arquitetura e o passo a passo para criar um novo jogo estão em
   `apps/web/public/flags/`.
 - **Metadados dos países:** [world-countries](https://github.com/mledoze/countries),
   de Mohammed Le Doze, sob a [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-  Usado na geração do catálogo (códigos, região, independência).
+  Usado na geração do catálogo (códigos, região, independência, nomes em inglês).
 - **Nomes em português:** dados [Unicode CLDR](https://cldr.unicode.org/), via
   `Intl.DisplayNames`, sob a [licença Unicode](https://www.unicode.org/license.txt),
   com correções manuais.

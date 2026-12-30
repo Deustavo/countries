@@ -76,7 +76,8 @@ src/
 - Opções de resposta: `OptionButton` (texto) e `ImageOptionButton` (imagem) dividem estados, cores
   e textos em `option-button/option-status.ts`. Selecionar e ligar é com `MatchTile`.
 - Nada pode mudar de tamanho com o estado: borda mais grossa é `inset-ring`, e textos e ícones de
-  resultado têm espaço reservado (ex.: `TextField`, `MatchTile`).
+  resultado têm espaço reservado (ex.: `TextField`, `MatchTile`). O `hint` do `TextField` reserva a
+  linha mesmo vazio (`''`); sem a prop, ela não existe.
 - Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão
   (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
   com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.

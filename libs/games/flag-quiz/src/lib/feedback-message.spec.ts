@@ -35,6 +35,13 @@ describe('feedbackMessage', () => {
     expect(message(question, false, { text: '' })).toBe('Resposta correta: Países Baixos');
   });
 
+  it('escrever em inglês: mostra o nome do jogo, menos quando é igual nos dois idiomas', () => {
+    const typed = (code: string, text: string) =>
+      message({ type: 'type-name', answer: country(code) }, true, { text });
+    expect(typed('DE', 'germany')).toBe('No jogo: Alemanha');
+    expect(typed('AR', 'Argentina')).toBeUndefined();
+  });
+
   it('pares: conta os erros no singular e no plural', () => {
     const question: Question = { type: 'match-pairs', answer: RO, flags: options, names: options };
     expect(message(question, true, { mistakes: 0 })).toBeUndefined();

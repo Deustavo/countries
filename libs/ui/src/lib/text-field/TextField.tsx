@@ -14,6 +14,11 @@ export type TextFieldProps = Omit<
   onChange?: (value: string) => void;
   /** Resultado da validação do texto. */
   status?: TextFieldStatus;
+  /**
+   * Texto de apoio sob o campo, anunciado a leitores de tela quando muda. Passe `''` para só
+   * reservar a linha: sem a prop, ela não existe.
+   */
+  hint?: string;
   /** Classes do bloco com rótulo e campo; as demais props vão para o `<input>`. */
   className?: string;
 };
@@ -28,17 +33,21 @@ const statusIcons: Record<TextFieldStatus, string> = { idle: '', success: '✓',
 
 /**
  * Campo de texto com rótulo visível e estado de validação. O ícone do estado tem espaço
- * reservado: a altura e a largura do texto não mudam quando ele aparece.
+ * reservado: a altura e a largura do texto não mudam quando ele aparece. A linha do texto de apoio
+ * também tem altura própria, mesmo vazia.
  */
 export function TextField({
   label,
   value,
   onChange,
   status = 'idle',
+  hint,
   className,
+  'aria-describedby': describedBy,
   ...props
 }: TextFieldProps) {
   const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div className={cx('flex flex-col gap-1', className)}>
       <label htmlFor={id} className="text-sm font-bold text-muted">
@@ -51,6 +60,7 @@ export function TextField({
           type="text"
           value={value}
           aria-invalid={status === 'error' ? true : undefined}
+          aria-describedby={hint === undefined ? describedBy : cx(describedBy, hintId)}
           onChange={(event) => onChange?.(event.target.value)}
           className={cx(
             'min-h-14 w-full rounded-button border py-2 pr-11 pl-4 text-[1.3125rem] font-semibold short:min-h-12',
@@ -68,6 +78,20 @@ export function TextField({
           {statusIcons[status]}
         </span>
       </div>
+      {hint !== undefined && (
+        // O erro muda só o tom: o vermelho não tem contraste garantido sobre o degradê do papel.
+        <p
+          id={hintId}
+          role="status"
+          className={cx(
+            // A margem deixa espaço para o contorno de foco do campo.
+            'mt-1 min-h-5 text-sm leading-5 font-bold',
+            status === 'error' ? 'text-ink' : 'text-muted',
+          )}
+        >
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

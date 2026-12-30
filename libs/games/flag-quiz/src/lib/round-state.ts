@@ -1,3 +1,4 @@
+import { normalizeName } from '@countries/countries';
 import { isAcceptedName } from './answer-text';
 import type { Question, QuizCountry } from './round';
 
@@ -36,6 +37,10 @@ type OpenRound = {
   index: number;
   answers: AnswerRecord[];
   pairs: PairsProgress;
+  /** Quantos nomes cada pergunta "Escrever o nome" aceita antes de contar como erro. */
+  maxAttempts: number;
+  /** Nomes errados já tentados na pergunta atual de "Escrever o nome". */
+  misses: string[];
 };
 
 export type RoundState =
@@ -53,7 +58,9 @@ export type AnswerAction =
   | { type: 'pick'; side: PairSide; code: string };
 
 export type RoundAction =
-  AnswerAction | { type: 'continue' } | { type: 'restart'; questions: Question[] };
+  | AnswerAction
+  | { type: 'continue' }
+  | { type: 'restart'; questions: Question[]; maxAttempts: number };
 
 export const initialRoundState: RoundState = { status: 'loading' };
 
@@ -122,6 +129,22 @@ function pick(state: AnsweringState, side: PairSide, code: string): RoundState {
 }
 
 /**
+ * Avalia o nome escrito. Um nome errado só encerra a pergunta na última tentativa; vazio ou já
+ * tentado, com qualquer grafia, não gasta nenhuma.
+ */
+function submitText(state: AnsweringState, input: string): RoundState {
+  const question = state.questions[state.index];
+  const text = input.trim();
+  if (question.type !== 'type-name' || text === '') return state;
+  if (isAcceptedName(question.answer, text)) return respond(state, true, { text });
+
+  const typed = normalizeName(text);
+  if (state.misses.some((miss) => normalizeName(miss) === typed)) return state;
+  const next = { ...state, misses: [...state.misses, text] };
+  return attemptsLeft(next) > 0 ? next : respond(next, false, { text });
+}
+
+/**
  * Máquina de estados da rodada: `answering` → `feedback` → (`answering` | `finished`).
  * `restart` começa uma rodada nova a partir de qualquer estado. Ações fora do estado
  * esperado, ou que não combinam com o tipo da pergunta, retornam o mesmo estado.
@@ -134,6 +157,8 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
       index: 0,
       answers: [],
       pairs: emptyPairs,
+      maxAttempts: action.maxAttempts,
+      misses: [],
     };
   }
 
@@ -143,7 +168,7 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
     if (next >= state.questions.length) {
       return { status: 'finished', questions: state.questions, answers: state.answers };
     }
-    return { ...state, status: 'answering', index: next, pairs: emptyPairs };
+    return { ...state, status: 'answering', index: next, pairs: emptyPairs, misses: [] };
   }
 
   if (state.status !== 'answering') return state;
@@ -155,11 +180,8 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
       if (!question.options.some((o) => o.code === action.code)) return state;
       return respond(state, action.code === question.answer.code, { selectedCode: action.code });
 
-    case 'submit-text': {
-      const text = action.text.trim();
-      if (question.type !== 'type-name' || text === '') return state;
-      return respond(state, isAcceptedName(question.answer, text), { text });
-    }
+    case 'submit-text':
+      return submitText(state, action.text);
 
     case 'give-up':
       return question.type === 'type-name' ? respond(state, false, { text: '' }) : state;
@@ -196,6 +218,13 @@ export function currentQuestion(state: RoundState): Question | undefined {
 /** Resposta da pergunta atual, quando já respondida. */
 export function currentAnswer(state: RoundState): AnswerRecord | undefined {
   return state.status === 'feedback' ? state.answers[state.index] : undefined;
+}
+
+/** Quantas tentativas restam na pergunta atual, se ela for "Escrever o nome". */
+export function attemptsLeft(state: RoundState): number {
+  return state.status === 'answering' || state.status === 'feedback'
+    ? state.maxAttempts - state.misses.length
+    : 0;
 }
 
 export function answeredCount(state: RoundState): number {

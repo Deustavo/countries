@@ -9,9 +9,15 @@ import type { QuestionType } from '../round';
 const catalog = getCountries();
 
 /** Configuração em memória só com um tipo de pergunta e, se for o caso, só alguns países. */
-function onlyType(type: QuestionType, only?: string[]): ConfigStorage {
+function onlyType(type: QuestionType, only?: string[], maxAttempts = 3): ConfigStorage {
   const excluded = only ? catalog.map((c) => c.code).filter((c) => !only.includes(c)) : [];
-  const config = JSON.stringify({ version: 2, questionTypes: [type], excluded, size: 5 });
+  const config = JSON.stringify({
+    version: 3,
+    questionTypes: [type],
+    excluded,
+    size: 5,
+    maxAttempts,
+  });
   return {
     getItem: (key) => (key === CONFIG_STORAGE_KEY ? config : null),
     setItem: () => undefined,
@@ -44,6 +50,10 @@ function flagName(element: Element): string {
   return getCountry((src ?? '').replace('/flags/', '').replace('.svg', ''))?.name ?? '';
 }
 
+/** Texto do painel de resultado; o aviso das tentativas também tem o papel `status`. */
+const feedback = (canvas: Canvas) =>
+  within(canvas.getByRole('region', { name: 'Resultado da resposta' })).getByRole('status');
+
 const group = async (canvas: Canvas, name: string) =>
   within(await canvas.findByRole('group', { name })).getAllByRole('button');
 
@@ -73,7 +83,7 @@ export const EscolherBandeiraErro: Story = {
     const wrong = options.find((b) => !canvas.queryByText(flagName(b)));
     if (!wrong) throw new Error('opção não encontrada');
     await userEvent.click(wrong);
-    await expect(canvas.getByRole('status')).toHaveTextContent('Você escolheu:');
+    await expect(feedback(canvas)).toHaveTextContent('Você escolheu:');
     await expect(canvas.getByText(/^Visto negado/)).toBeInTheDocument();
   },
 };
@@ -99,16 +109,28 @@ export const EscreverNomeOutroNome: Story = {
     const name = flagName(await canvas.findByRole('img', { name: 'Bandeira a identificar' }));
     const alias = catalog.find((c) => c.name === name)?.aliases?.[0] ?? '';
     await userEvent.type(canvas.getByRole('textbox'), `${alias}{Enter}`);
-    await expect(canvas.getByRole('status')).toHaveTextContent(`No jogo: ${name}`);
+    await expect(feedback(canvas)).toHaveTextContent(`No jogo: ${name}`);
+  },
+};
+
+/** Um nome errado, com tentativas restantes: a pergunta continua aberta. */
+export const EscreverNomeDepoisDeErrar: Story = {
+  args: { storage: onlyType('type-name') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = await canvas.findByRole('textbox');
+    await userEvent.type(field, 'Atlântida{Enter}');
+    await expect(canvas.getByText('Nome errado. Restam 2 tentativas')).toBeVisible();
+    await expect(field).toHaveFocus();
   },
 };
 
 export const EscreverNomeErro: Story = {
-  args: { storage: onlyType('type-name') },
+  args: { storage: onlyType('type-name', undefined, 1) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(await canvas.findByRole('textbox'), 'Atlântida{Enter}');
-    await expect(canvas.getByRole('status')).toHaveTextContent('Resposta correta:');
+    await expect(feedback(canvas)).toHaveTextContent('Resposta correta:');
   },
 };
 
@@ -146,6 +168,6 @@ export const LigarParesFimNomesLongos: Story = {
     const canvas = within(canvasElement);
     await link(canvas, 0, false);
     for (let i = 0; i < 4; i++) await link(canvas, i);
-    await expect(canvas.getByRole('status')).toHaveTextContent('Você errou 1 ligação');
+    await expect(feedback(canvas)).toHaveTextContent('Você errou 1 ligação');
   },
 };

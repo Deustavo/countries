@@ -1,5 +1,6 @@
-import { Button, cx, TextField } from '@countries/ui';
-import { type FormEvent, type Ref, useRef, useState } from 'react';
+import { Button, cx, TextField, type TextFieldStatus } from '@countries/ui';
+import { type FormEvent, type Ref, useEffect, useRef, useState } from 'react';
+import { attemptsHint } from '../attempts-hint';
 import type { TextQuestion } from '../round';
 import type { AnswerRecord } from '../round-state';
 import { ANSWER_CELL, FlagPrompt, QuestionTitle } from './layout';
@@ -7,6 +8,10 @@ import { ANSWER_CELL, FlagPrompt, QuestionTitle } from './layout';
 export type TypeNameQuestionProps = {
   question: TextQuestion;
   answer?: AnswerRecord;
+  /** Tentativas que ainda restam. */
+  attemptsLeft: number;
+  /** Se já houve algum nome errado nesta pergunta. */
+  missed: boolean;
   /** Recebe o foco a cada pergunta, no lugar do título. */
   fieldRef?: Ref<HTMLInputElement>;
   onSubmit: (text: string) => void;
@@ -17,20 +22,38 @@ export type TypeNameQuestionProps = {
 export function TypeNameQuestion({
   question,
   answer,
+  attemptsLeft,
+  missed,
   fieldRef,
   onSubmit,
   onGiveUp,
 }: TypeNameQuestionProps) {
   const [text, setText] = useState('');
+  /** Se o texto mudou desde o último envio. */
+  const [edited, setEdited] = useState(false);
+  const [submissions, setSubmissions] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const answered = answer !== undefined;
+  const rejected = missed && !edited;
+
+  // Se o envio não encerrou a pergunta, o foco volta ao campo, para corrigir o texto. Sem rolar:
+  // nada na tela pode sair do lugar.
+  useEffect(() => {
+    if (submissions > 0 && !answered)
+      formRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [submissions, answered]);
+
+  let fieldStatus: TextFieldStatus = rejected ? 'error' : 'idle';
+  if (answer) fieldStatus = answer.correct ? 'success' : 'error';
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (answered) return;
-    if (text.trim()) onSubmit(text);
-    // Sem texto não há o que avaliar: o foco volta ao campo.
-    else formRef.current?.querySelector('input')?.focus();
+    setSubmissions((count) => count + 1);
+    // Sem texto não há o que avaliar.
+    if (!text.trim()) return;
+    setEdited(false);
+    onSubmit(text);
   };
 
   return (
@@ -42,8 +65,12 @@ export function TypeNameQuestion({
           ref={fieldRef}
           label="Nome do país da bandeira"
           value={text}
-          onChange={setText}
-          status={!answer ? 'idle' : answer.correct ? 'success' : 'error'}
+          onChange={(value) => {
+            setText(value);
+            setEdited(true);
+          }}
+          status={fieldStatus}
+          hint={attemptsHint({ left: attemptsLeft, missed, rejected, answered })}
           readOnly={answered}
           // O navegador não pode sugerir nem corrigir a resposta.
           autoComplete="off"

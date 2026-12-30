@@ -7,23 +7,25 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                       | O que é                                                                                                                        | Depende de React/DOM?    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                  | não                      |
-| `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas           | não                      |
-| `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `correctCount`…)                                              | não                      |
-| `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                       | não                      |
-| `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                      | não                      |
-| `src/lib/config.ts`           | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts`, `matchesSearch` | não                      |
-| `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                          | não (recebe o `storage`) |
-| `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                             | sim                      |
-| `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                              | sim                      |
-| `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                           | sim                      |
-| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                          | sim                      |
+| Arquivo                       | O que é                                                                                                                                                | Depende de React/DOM?    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                          | não                      |
+| `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                                   | não                      |
+| `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                                      | não                      |
+| `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                               | não                      |
+| `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                                              | não                      |
+| `src/lib/attempts-hint.ts`    | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                                              | não                      |
+| `src/lib/config.ts`           | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts`, `matchesSearch` | não                      |
+| `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                                                  | não (recebe o `storage`) |
+| `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                                                     | sim                      |
+| `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                                      | sim                      |
+| `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                                   | sim                      |
+| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                                  | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
-  `config-storage.spec.ts`, `answer-text.spec.ts`, `feedback-message.spec.ts`). O componente
+  `config-storage.spec.ts`, `answer-text.spec.ts`, `feedback-message.spec.ts`,
+  `attempts-hint.spec.ts`). O componente
   só liga estado a UI: mapeia o estado para props (`optionState()`), despacha ações e cuida de
   teclado e foco.
 - **Fases do jogo** (`useState` em `FlagQuizGame`, separado do reducer):
@@ -39,7 +41,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 - **Estado da rodada:** `loading` → `answering` → `feedback` → (`answering` |
   `finished`), igual para todos os tipos. Ações: `select` (os dois tipos de escolher),
-  `submit-text`, `give-up`, `pick` (ligar os pares), `continue` e `restart`. Ação fora do
+  `submit-text`, `give-up`, `pick` (ligar os pares), `continue` e `restart`, que recebe as
+  perguntas e `maxAttempts`. Ação fora do
   estado esperado, ou que não combina com o tipo da pergunta, devolve o **mesmo** objeto de
   estado (o reducer ignora).
 - **Visual vem de `@countries/ui`.** Se faltar um componente, crie-o lá (genérico,
@@ -62,8 +65,17 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
   nome de cada tentativa errada), e `wrongAnswers` tira os repetidos.
 - **Pares:** o andamento fica em `pairs` (`PairsProgress`), zerado a cada pergunta. O vermelho do
   par errado fica até a próxima ação, sem timer (`showLastError`).
-- **Texto:** `isAcceptedName` usa `normalizeName` e os `aliases` do catálogo. Falta um nome
-  comum? Acrescente-o no catálogo (veja `libs/countries/AGENTS.md`), não aqui.
+- **Tentativas:** em `type-name`, um nome errado entra em `misses` e a pergunta continua em
+  `answering`; ela só termina em erro quando `misses` chega a `maxAttempts`, ou com "Não sei".
+  Acertar em qualquer tentativa é acerto normal, e o `AnswerRecord` guarda só o último texto.
+  Texto vazio ou já tentado, com qualquer grafia, devolve o mesmo estado: é o que impede o Enter
+  mantido pressionado de gastar várias. `misses` é zerado a cada pergunta.
+- **Aviso das tentativas:** é o `hint` do `TextField`, com o texto de `attemptsHint`. O campo fica
+  marcado como errado até o texto mudar (`edited`, em `TypeNameQuestion`), e o foco volta a ele. Por
+  ser também um `role="status"`, nos testes procure o do feedback dentro da região "Resultado da
+  resposta".
+- **Texto:** `isAcceptedName` usa `normalizeName` e os `aliases` do catálogo, que trazem nomes em
+  português e em inglês. O acerto com outro nome mostra "No jogo: X". Falta um nome comum? Acrescente-o no catálogo (veja `libs/countries/AGENTS.md`), não aqui.
 - **Nomes acessíveis:** antes da resposta, as bandeiras se chamam "Bandeira 1" a "Bandeira 4";
   depois, o nome do país.
 
@@ -129,8 +141,10 @@ para baixo.
 
 ## Configuração da rodada
 
-- `QuizConfig = { questionTypes, regions, sovereignOnly, excluded, size }`, com `size` em
-  `5 | 10 | 20 | 'all'`. Padrão: todos os tipos, os 6 continentes, sem filtro, sem exclusões, 10.
+- `QuizConfig = { questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`, com `size`
+  em `5 | 10 | 20 | 'all'` e `maxAttempts` de 1 a 5. Padrão: todos os tipos, os 6 continentes, sem
+  filtro, sem exclusões, 10 perguntas e 3 tentativas.
+- `maxAttempts` só vale para "Escrever o nome"; o controle fica sempre ativo, mesmo sem esse tipo.
 - `filterCandidates` aplica continente + soberania (é o que a lista mostra);
   `selectPool` tira também os `excluded`. As exclusões são códigos guardados à
   parte dos filtros, por isso desmarcar e remarcar um continente não as perde.
@@ -145,13 +159,14 @@ rng, { size: effectiveRoundSize(config, pool.length), types: config.questionType
 ### `localStorage`
 
 - Chave `countries:flag-quiz:config` (`CONFIG_STORAGE_KEY`), valor JSON
-  `{ "version": 2, "questionTypes": [...], "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10 }`.
+  `{ "version": 3, "questionTypes": [...], "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10, "maxAttempts": 3 }`.
 - Só é gravada ao acionar "Começar": nem o início direto nem sair pelo "×" gravam.
   `parseStoredConfig` valida campo a campo: o
   campo inválido volta ao padrão; continentes e códigos desconhecidos são
   descartados; `regions` ou `questionTypes` vazio volta ao padrão; JSON corrompido ou
-  `version` desconhecida → padrão inteiro. A versão 1, sem `questionTypes`, ainda é lida: fica
-  com todos os tipos e só é regravada na 2 ao "Começar". `loadConfig`/`saveConfig` nunca lançam.
+  `version` desconhecida → padrão inteiro. As versões 1 (sem `questionTypes` nem
+  `maxAttempts`) e 2 (sem `maxAttempts`) ainda são lidas: o que falta fica com o padrão, e elas só
+  são regravadas na 3 ao "Começar". `loadConfig`/`saveConfig` nunca lançam.
 - `FlagQuizGame` recebe `storage?` (padrão `window.localStorage`, resolvido no
   `useEffect`). Testes e stories injetam um armazenamento em memória. **Mudou o
   formato?** Suba a `version` e trate a anterior em `parseStoredConfig`.
@@ -193,7 +208,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   Erro: escolha em vermelho com `shake`, correta em verde com `bounce-reveal` (ou
   anel estático com movimento reduzido) + "Resposta correta: X".
   Os dois também carimbam a pergunta, e o carimbo some ao continuar.
-- Ao escrever: Enter ou "Verificar" avaliam; texto vazio não; "Não sei" é erro. O navegador não
+- Ao escrever: Enter ou "Verificar" avaliam; texto vazio não; "Não sei" é erro. Antes da última
+  tentativa, o erro não mostra o nome do país, o carimbo nem "Continuar", e nada muda de lugar. O navegador não
   sugere nem corrige o texto.
 - Teclado: `1`–`4` escolhem; nos pares, `1`–`4` são as bandeiras e `5`–`8`, os nomes; no campo de
   texto, números são texto. `Enter` continua, mas não se já vinha pressionado da resposta. Ao começar (também no início direto) e a cada pergunta, o foco

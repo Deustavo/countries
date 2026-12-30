@@ -11,7 +11,7 @@ const catalog = getCountries();
 /** Guarda uma configuração, que por padrão só tem perguntas "Escolher o país". */
 function memoryStorage(initial?: Partial<QuizConfig>) {
   const data = new Map<string, string>();
-  const config = { version: 2, questionTypes: ['flag-to-name'], ...initial };
+  const config = { version: 3, questionTypes: ['flag-to-name'], ...initial };
   data.set(CONFIG_STORAGE_KEY, JSON.stringify(config));
   return {
     data,
@@ -20,6 +20,8 @@ function memoryStorage(initial?: Partial<QuizConfig>) {
   };
 }
 
+const sizeRadio = (name: string) =>
+  within(screen.getByRole('group', { name: 'Tamanho da rodada' })).getByRole('radio', { name });
 /** Nada guardado: vale a configuração padrão, com todos os tipos de pergunta. */
 function emptyStorage() {
   const storage = memoryStorage();
@@ -377,25 +379,26 @@ describe('FlagQuizGame', () => {
       expect(progress()).toHaveAttribute('aria-valuenow', '0');
       expect(screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' })).toHaveFocus();
       expect(stored(storage)).toEqual({
-        version: 2,
+        version: 3,
         questionTypes: ['flag-to-name'],
         regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
         sovereignOnly: false,
         excluded: [],
         size: 10,
+        maxAttempts: 3,
       });
     });
 
     it('mudar a configuração sem começar não grava nada', async () => {
       const storage = emptyStorage();
       const user = await renderSetup(1, storage);
-      await user.click(screen.getByRole('radio', { name: '5' }));
+      await user.click(sizeRadio('5'));
       expect(storage.data.size).toBe(0);
     });
 
     it('rodada de 5: o progresso mostra 2 de 5 e o resultado "N de 5 acertos"', async () => {
       const user = await renderSetup(3);
-      await user.click(screen.getByRole('radio', { name: '5' }));
+      await user.click(sizeRadio('5'));
       await user.click(screen.getByRole('button', { name: 'Começar' }));
       expect(progress()).toHaveAttribute('aria-valuemax', '5');
       for (let i = 0; i < 5; i++) {
@@ -438,7 +441,7 @@ describe('FlagQuizGame', () => {
         .filter((c) => (c as HTMLInputElement).checked);
       expect(checked).toHaveLength(1);
       expect(checked[0]).toHaveAccessibleName(/^Ásia/);
-      expect(screen.getByRole('radio', { name: '20' })).toBeChecked();
+      expect(sizeRadio('20')).toBeChecked();
       await user.click(screen.getByRole('button', { name: /^Escolher bandeiras/ }));
       expect(
         within(screen.getByRole('group', { name: 'Bandeiras' })).getByRole('checkbox', {
@@ -463,7 +466,7 @@ describe('FlagQuizGame', () => {
         'aria-checked',
         'true',
       );
-      expect(screen.getByRole('radio', { name: '5' })).toBeChecked();
+      expect(sizeRadio('5')).toBeChecked();
       expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
         '14 bandeiras selecionadas · Rodada de 5 perguntas',
       );
@@ -519,7 +522,7 @@ describe('FlagQuizGame', () => {
       expect(screen.getByText(/de 5 acertos/)).toHaveTextContent('5 de 5 acertos');
 
       await user.click(screen.getByRole('button', { name: 'Mudar configuração' }));
-      expect(screen.getByRole('radio', { name: '5' })).toBeChecked();
+      expect(sizeRadio('5')).toBeChecked();
     });
 
     it('sem nada guardado, usa a configuração padrão e não grava', async () => {

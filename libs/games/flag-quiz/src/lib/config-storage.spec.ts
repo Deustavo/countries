@@ -19,7 +19,7 @@ function memoryStorage(): ConfigStorage & { data: Map<string, string> } {
   };
 }
 
-const stored = (value: unknown) => JSON.stringify({ version: 2, ...(value as object) });
+const stored = (value: unknown) => JSON.stringify({ version: 3, ...(value as object) });
 
 const asia: QuizConfig = {
   questionTypes: ['match-pairs'],
@@ -27,13 +27,14 @@ const asia: QuizConfig = {
   sovereignOnly: true,
   excluded: ['JP'],
   size: 20,
+  maxAttempts: 5,
 };
 
 describe('armazenamento da configuração', () => {
   it('ida e volta: o que é salvo volta igual', () => {
     const storage = memoryStorage();
     saveConfig(storage, asia);
-    expect(JSON.parse(storage.data.get(CONFIG_STORAGE_KEY)!)).toEqual({ version: 2, ...asia });
+    expect(JSON.parse(storage.data.get(CONFIG_STORAGE_KEY)!)).toEqual({ version: 3, ...asia });
     expect(loadConfig(storage, knownCodes)).toEqual(asia);
   });
 
@@ -54,18 +55,39 @@ describe('armazenamento da configuração', () => {
   });
 
   it('versão desconhecida usa o padrão inteiro', () => {
-    const raw = JSON.stringify({ ...asia, version: 3 });
+    const raw = JSON.stringify({ ...asia, version: 4 });
     expect(parseStoredConfig(raw, knownCodes)).toEqual(DEFAULT_CONFIG);
     expect(parseStoredConfig(JSON.stringify(asia), knownCodes)).toEqual(DEFAULT_CONFIG);
   });
 
   it('versão 1, sem tipos de pergunta: mantém o resto e marca todos os tipos', () => {
-    const { questionTypes: _, ...old } = asia;
+    const { questionTypes: _, maxAttempts: __, ...old } = asia;
     const raw = JSON.stringify({ version: 1, ...old });
     expect(parseStoredConfig(raw, knownCodes)).toEqual({
       ...asia,
       questionTypes: DEFAULT_CONFIG.questionTypes,
+      maxAttempts: 3,
     });
+  });
+
+  it('versão 2, sem tentativas: mantém o resto e usa 3', () => {
+    const { maxAttempts: _, ...old } = asia;
+    const raw = JSON.stringify({ version: 2, ...old });
+    expect(parseStoredConfig(raw, knownCodes)).toEqual({ ...asia, maxAttempts: 3 });
+  });
+
+  it('tentativas ausentes ou inválidas viram 3, sem perder os outros campos', () => {
+    for (const maxAttempts of [undefined, null, 0, 6, 2.5, '3', '5']) {
+      const config = parseStoredConfig(stored({ ...asia, maxAttempts }), knownCodes);
+      expect(config, String(maxAttempts)).toEqual({ ...asia, maxAttempts: 3 });
+    }
+  });
+
+  it('tentativas de 1 a 5 voltam como foram guardadas', () => {
+    for (const maxAttempts of [1, 2, 3, 4, 5]) {
+      const config = parseStoredConfig(stored({ ...asia, maxAttempts }), knownCodes);
+      expect(config.maxAttempts).toBe(maxAttempts);
+    }
   });
 
   it('tipos de pergunta: descarta os desconhecidos; sem nenhum válido, marca todos', () => {

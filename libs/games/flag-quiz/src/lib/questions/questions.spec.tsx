@@ -2,6 +2,7 @@ import { getCountries, getCountry } from '@countries/countries';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CONFIG_STORAGE_KEY, type ConfigStorage } from '../config-storage';
+import type { MaxAttemptsOption } from '../config';
 import { FlagQuizGame } from '../FlagQuizGame';
 import { seededRng } from '../rng';
 import type { QuestionType } from '../round';
@@ -9,10 +10,20 @@ import type { QuestionType } from '../round';
 const catalog = getCountries();
 
 /** Começa direto uma rodada só com o tipo pedido e, se for o caso, só com alguns países. */
-async function renderRound(type: QuestionType, only?: string[]) {
+async function renderRound(
+  type: QuestionType,
+  only?: string[],
+  maxAttempts: MaxAttemptsOption = 3,
+) {
   const user = userEvent.setup();
   const excluded = only ? catalog.map((c) => c.code).filter((c) => !only.includes(c)) : [];
-  const config = JSON.stringify({ version: 2, questionTypes: [type], excluded, size: 5 });
+  const config = JSON.stringify({
+    version: 3,
+    questionTypes: [type],
+    excluded,
+    size: 5,
+    maxAttempts,
+  });
   const storage: ConfigStorage = {
     getItem: (key) => (key === CONFIG_STORAGE_KEY ? config : null),
     setItem: () => undefined,
@@ -32,7 +43,9 @@ function countryOf(element: HTMLElement) {
 }
 
 const title = () => screen.getByRole('heading', { level: 1 });
-const status = () => screen.getByRole('status');
+const feedback = () => screen.queryByRole('region', { name: 'Resultado da resposta' });
+const status = () =>
+  within(screen.getByRole('region', { name: 'Resultado da resposta' })).getByRole('status');
 const stamp = () => screen.queryByText(/^Visto (concedido|negado)/);
 const buttons = (group: string) =>
   within(screen.getByRole('group', { name: group })).getAllByRole('button');
@@ -95,7 +108,10 @@ describe('Escrever o nome', () => {
   const field = () => screen.getByRole('textbox', { name: 'Nome do país da bandeira' });
   const flagName = () =>
     countryOf(screen.getByRole('img', { name: 'Bandeira a identificar' })).name;
-  const answered = () => screen.queryByRole('status') !== null;
+  const answered = () => feedback() !== null;
+  /** Aviso das tentativas, junto ao campo. */
+  const hint = () => document.getElementById(field().getAttribute('aria-describedby') ?? '')!;
+  const verify = () => screen.getByRole('button', { name: 'Verificar' });
 
   it('o campo começa com o foco e não sugere nem corrige nomes', async () => {
     const user = await renderRound('type-name');
@@ -120,7 +136,7 @@ describe('Escrever o nome', () => {
   });
 
   it('com o foco no campo já respondido, Enter continua, e o próximo campo vem vazio', async () => {
-    const user = await renderRound('type-name');
+    const user = await renderRound('type-name', undefined, 1);
     await user.keyboard('Atlântida{Enter}');
     await user.click(field());
     await user.keyboard('{Enter}');
@@ -130,14 +146,95 @@ describe('Escrever o nome', () => {
     expect(field()).toHaveFocus();
   });
 
-  it('"Verificar" com texto errado: marca o campo e mostra o nome correto', async () => {
-    const user = await renderRound('type-name');
+  it('"Verificar" com texto errado na única tentativa: marca o campo e mostra o nome correto', async () => {
+    const user = await renderRound('type-name', undefined, 1);
     const name = flagName();
     await user.type(field(), 'Atlântida');
     await user.click(screen.getByRole('button', { name: 'Verificar' }));
     expect(field()).toHaveAttribute('aria-invalid', 'true');
     expect(status()).toHaveTextContent(`Resposta correta: ${name}`);
     expect(stamp()).toHaveTextContent(`Visto negado${name}`);
+    expect(hint()).toBeEmptyDOMElement();
+  });
+
+  it('antes da primeira tentativa, informa quantas há', async () => {
+    await renderRound('type-name');
+    expect(hint()).toHaveTextContent(/^Você tem 3 tentativas$/);
+    expect(hint()).toHaveAttribute('role', 'status');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('tentativa errada: marca o campo, avisa quantas restam e não revela a resposta', async () => {
+    const user = await renderRound('type-name');
+    const name = flagName();
+    await user.keyboard('Atlântida{Enter}');
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
+    expect(field()).toHaveValue('Atlântida');
+    expect(field()).not.toHaveAttribute('readonly');
+    expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
+    expect(answered()).toBe(false);
+    expect(stamp()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain(name);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('"Verificar" com o mouse e um nome errado devolve o foco ao campo', async () => {
+    const user = await renderRound('type-name');
+    await user.type(field(), 'Atlântida');
+    await user.click(verify());
+    expect(field()).toHaveFocus();
+    expect(field()).toHaveValue('Atlântida');
+  });
+
+  it('mudar o texto tira a marca de erro e mantém a contagem', async () => {
+    const user = await renderRound('type-name');
+    await user.keyboard('Atlântida{Enter}{Backspace}');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+    expect(hint()).toHaveTextContent(/^Restam 2 tentativas$/);
+  });
+
+  it('o mesmo nome, com outra grafia, não gasta tentativa e volta a mostrar o erro', async () => {
+    const user = await renderRound('type-name');
+    await user.keyboard('Atlântida{Enter}{Enter}');
+    expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
+    await user.clear(field());
+    await user.keyboard('atlantida{Enter}');
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
+    expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
+  });
+
+  it('acerto na 2ª tentativa é acerto', async () => {
+    const user = await renderRound('type-name');
+    const name = flagName();
+    await user.keyboard('Atlântida{Enter}');
+    await user.clear(field());
+    await user.keyboard(`${name}{Enter}`);
+    expect(status()).toHaveTextContent('Mandou bem!');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+    expect(continueButton()).toHaveFocus();
+  });
+
+  it('esgotar as tentativas é erro, e a pergunta seguinte volta a ter 3', async () => {
+    const user = await renderRound('type-name');
+    const name = flagName();
+    for (const wrong of ['Atlântida', 'Lemúria', 'Eldorado']) {
+      expect(answered()).toBe(false);
+      await user.clear(field());
+      await user.keyboard(`${wrong}{Enter}`);
+    }
+    expect(status()).toHaveTextContent(`Resposta correta: ${name}`);
+    expect(continueButton()).toHaveFocus();
+    await user.click(continueButton());
+    expect(hint()).toHaveTextContent(/^Você tem 3 tentativas$/);
+    expect(field()).toHaveValue('');
+  });
+
+  it('"Não sei" depois de errar encerra a pergunta', async () => {
+    const user = await renderRound('type-name');
+    await user.keyboard('Atlântida{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Não sei' }));
+    expect(status()).toHaveTextContent('Não foi dessa vez');
   });
 
   it('"Verificar" sem texto não avalia e devolve o foco ao campo', async () => {
@@ -247,7 +344,7 @@ describe('Ligar os pares', () => {
   it('completar sem erros é acerto, sem carimbo', async () => {
     const user = await renderRound('match-pairs');
     for (const flag of flags()) {
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(feedback()).not.toBeInTheDocument();
       await user.click(flag);
       await user.click(nameOf(flag));
     }

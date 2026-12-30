@@ -16,6 +16,14 @@ const QUESTION_TYPES = [
 ];
 const typeChip = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Tipos de pergunta' }).getByRole('checkbox', { name });
+const sizeRadio = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Tamanho da rodada' }).getByRole('radio', { name, exact: true });
+const attemptsRadio = (page: Page, name: string) =>
+  page
+    .getByRole('group', { name: 'Tentativas para escrever o nome' })
+    .getByRole('radio', { name, exact: true });
+/** Aviso das tentativas, em "Escrever o nome". */
+const attemptsHint = (page: Page) => page.locator('main form').getByRole('status');
 const flagList = (page: Page) => page.getByRole('group', { name: 'Bandeiras' });
 const listToggle = (page: Page) => page.getByRole('button', { name: /^Escolher bandeiras/ });
 const startButton = (page: Page) => page.getByRole('button', { name: 'Começar' });
@@ -89,7 +97,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
   test('só Europa e tamanho 5: 5 perguntas europeias e "N de 5 acertos"', async ({ page }) => {
     await keepOnly(page, ['Europa']);
-    await select(page.getByRole('radio', { name: '5' }));
+    await select(sizeRadio(page, '5'));
     await expect(summary(page)).toHaveText('56 bandeiras selecionadas · Rodada de 5 perguntas');
     await startButton(page).click();
 
@@ -107,7 +115,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await keepOnly(page, ['Américas']);
     await openList(page);
     await unselect(flagList(page).getByRole('checkbox', { name: 'Brasil' }));
-    await select(page.getByRole('radio', { name: 'Todas' }));
+    await select(sizeRadio(page, 'Todas'));
     await expect(summary(page)).toHaveText('48 bandeiras selecionadas · Rodada de 48 perguntas');
     await startButton(page).click();
 
@@ -132,7 +140,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
   test('a configuração usada é lembrada depois de recarregar', async ({ page }) => {
     await keepOnly(page, ['Ásia']);
-    await select(page.getByRole('radio', { name: '20' }));
+    await select(sizeRadio(page, '20'));
     await openList(page);
     await unselect(flagList(page).getByRole('checkbox', { name: 'Japão' }));
     await select(typeChip(page, 'Ligar os pares'));
@@ -146,7 +154,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     for (const region of REGIONS.filter((r) => r !== 'Ásia')) {
       await expect(chip(page, region)).not.toBeChecked();
     }
-    await expect(page.getByRole('radio', { name: '20' })).toBeChecked();
+    await expect(sizeRadio(page, '20')).toBeChecked();
     await expect(typeChip(page, 'Ligar os pares')).toBeChecked();
     for (const type of QUESTION_TYPES.filter((t) => t !== 'Ligar os pares')) {
       await expect(typeChip(page, type)).not.toBeChecked();
@@ -156,10 +164,34 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(summary(page)).toHaveText('49 bandeiras selecionadas · Rodada de 20 perguntas');
   });
 
+  test('2 tentativas: valem na rodada, ao recarregar e na rodada direta', async ({ page }) => {
+    await expect(attemptsRadio(page, '3')).toBeChecked();
+    await select(attemptsRadio(page, '2'));
+    await select(typeChip(page, 'Escrever o nome'));
+    await unselect(typeChip(page, 'Escolher o país'));
+    await startButton(page).click();
+    await expect(attemptsHint(page)).toHaveText('Você tem 2 tentativas');
+
+    await page.reload();
+    await expect(attemptsRadio(page, '2')).toBeChecked();
+
+    await page.goto('/jogos/bandeiras');
+    await expect(attemptsHint(page)).toHaveText('Você tem 2 tentativas');
+    const field = page.getByRole('textbox', { name: 'Nome do país da bandeira' });
+    await field.fill('Atlântida');
+    await field.press('Enter');
+    await expect(attemptsHint(page)).toHaveText('Nome errado. Resta 1 tentativa');
+    await field.fill('Lemúria');
+    await field.press('Enter');
+    await expect(page.getByRole('region', { name: 'Resultado da resposta' })).toContainText(
+      'Não foi dessa vez',
+    );
+  });
+
   test('"Mudar configuração" volta à configuração preenchida', async ({ page }) => {
     await keepOnly(page, ['Oceania']);
     await page.getByRole('switch', { name: 'Só países soberanos' }).click();
-    await select(page.getByRole('radio', { name: '5' }));
+    await select(sizeRadio(page, '5'));
     await startButton(page).click();
     for (let i = 0; i < 5; i++) {
       const { code } = await currentQuestion(page);
@@ -174,7 +206,7 @@ test.describe('configuração do jogo de bandeiras', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByRole('radio', { name: '5' })).toBeChecked();
+    await expect(sizeRadio(page, '5')).toBeChecked();
     await expect(summary(page)).toHaveText('14 bandeiras selecionadas · Rodada de 5 perguntas');
   });
 
@@ -195,9 +227,13 @@ test.describe('configuração do jogo de bandeiras', () => {
     await page.keyboard.press('Space');
     await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
 
-    await tabTo(page, page.getByRole('radio', { name: '10' }));
+    await tabTo(page, sizeRadio(page, '10'));
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('radio', { name: '20' })).toBeChecked();
+    await expect(sizeRadio(page, '20')).toBeChecked();
+
+    await tabTo(page, attemptsRadio(page, '3'));
+    await page.keyboard.press('ArrowRight');
+    await expect(attemptsRadio(page, '4')).toBeChecked();
 
     await tabTo(page, listToggle(page));
     await page.keyboard.press('Enter');
@@ -219,7 +255,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     page,
   }) => {
     await keepOnly(page, ['Europa']);
-    await select(page.getByRole('radio', { name: '5' }));
+    await select(sizeRadio(page, '5'));
     await startButton(page).click();
     await expect(options(page)).toHaveCount(4);
 
@@ -238,12 +274,12 @@ test.describe('configuração do jogo de bandeiras', () => {
   });
 
   test('sair pelo "×" não salva as mudanças', async ({ page }) => {
-    await select(page.getByRole('radio', { name: '5' }));
+    await select(sizeRadio(page, '5'));
     await page.getByRole('link', { name: 'Sair do jogo' }).click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
-    await expect(page.getByRole('radio', { name: '10' })).toBeChecked();
+    await expect(sizeRadio(page, '10')).toBeChecked();
     await page.goto('/jogos/bandeiras');
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
   });
@@ -273,6 +309,24 @@ test.describe('tipos de pergunta na configuração', () => {
     await expect(chip(page, 'Europa')).toBeChecked();
     await expect(chip(page, 'Ásia')).not.toBeChecked();
     for (const type of QUESTION_TYPES) await expect(typeChip(page, type)).toBeChecked();
+  });
+
+  test('uma configuração da versão 2 continua valendo, com 3 tentativas', async ({ page }) => {
+    await storeGameConfig(page, {
+      version: 2,
+      questionTypes: ['type-name'],
+      regions: ['Europa'],
+      size: 5,
+    });
+    await page.goto('/jogos/bandeiras/configurar');
+    await expect(summary(page)).toHaveText('56 bandeiras selecionadas · Rodada de 5 perguntas');
+    for (const region of REGIONS) {
+      await expect(chip(page, region)).toBeChecked({ checked: region === 'Europa' });
+    }
+    for (const type of QUESTION_TYPES) {
+      await expect(typeChip(page, type)).toBeChecked({ checked: type === 'Escrever o nome' });
+    }
+    await expect(attemptsRadio(page, '3')).toBeChecked();
   });
 });
 

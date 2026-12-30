@@ -5,6 +5,7 @@ type StoredConfig = {
   regions?: string[];
   excluded?: string[];
   size?: number | 'all';
+  maxAttempts?: number;
   version?: number;
 };
 
@@ -20,6 +21,6 @@ export async function storeGameConfig(page: Page, config: StoredConfig = {}) {
       sessionStorage.setItem('config-stored', 'yes');
       localStorage.setItem('countries:flag-quiz:config', value);
     },
-    JSON.stringify({ version: 2, questionTypes: ['flag-to-name'], ...config }),
+    JSON.stringify({ version: 3, questionTypes: ['flag-to-name'], ...config }),
   );
 }

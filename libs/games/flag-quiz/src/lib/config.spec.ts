@@ -27,6 +27,7 @@ describe('configuração da rodada', () => {
       sovereignOnly: false,
       excluded: [],
       size: 10,
+      maxAttempts: 3,
     });
     expect(REGIONS).toEqual(DEFAULT_CONFIG.regions);
   });

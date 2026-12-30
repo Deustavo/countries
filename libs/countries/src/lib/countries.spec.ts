@@ -67,8 +67,18 @@ describe('catálogo de países', () => {
     expect(getCountry('NL')?.aliases).toContain('Holanda');
     expect(getCountry('US')?.aliases).toContain('EUA');
     expect(getCountry('CZ')?.aliases).toContain('República Tcheca');
-    expect(getCountry('BR')).toBeDefined();
-    expect(getCountry('BR')).not.toHaveProperty('aliases');
+    expect(getCountry('AR')).toBeDefined();
+    expect(getCountry('AR')).not.toHaveProperty('aliases');
+  });
+
+  it.each([
+    ['DE', ['Germany']],
+    ['BR', ['Brazil']],
+    ['GB-SCT', ['Scotland']],
+    ['US', ['United States', 'USA']],
+    ['CZ', ['Czechia', 'Czech Republic']],
+  ])('aceita os nomes em inglês de %s', (code, english) => {
+    expect(getCountry(code)?.aliases).toEqual(expect.arrayContaining(english));
   });
 
   it('nenhum nome, principal ou não, serve a duas entradas', () => {

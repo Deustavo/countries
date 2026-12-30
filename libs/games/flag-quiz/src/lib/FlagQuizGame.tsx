@@ -45,6 +45,7 @@ import { TypeNameQuestion } from './questions/TypeNameQuestion';
 import { createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
+  attemptsLeft,
   correctCount,
   currentAnswer,
   currentQuestion,
@@ -136,6 +137,7 @@ export function FlagQuizGame({
           size: effectiveRoundSize(roundConfig, pool.length),
           types: roundConfig.questionTypes,
         }),
+        maxAttempts: roundConfig.maxAttempts,
       });
     },
     [catalog, rng],
@@ -349,6 +351,8 @@ export function FlagQuizGame({
             key={index}
             question={current}
             answer={answer}
+            attemptsLeft={attemptsLeft(state)}
+            missed={(open?.misses.length ?? 0) > 0}
             fieldRef={fieldRef}
             onSubmit={(text) => dispatch({ type: 'submit-text', text })}
             onGiveUp={() => dispatch({ type: 'give-up' })}

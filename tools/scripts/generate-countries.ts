@@ -4,9 +4,11 @@
  *   npx nx run countries:generate
  *
  * Fontes (somente em tempo de geração):
- * - world-countries (ODbL): lista de códigos, região, sub-região, independência;
+ * - world-countries (ODbL): lista de códigos, região, sub-região, independência e nome comum
+ *   em inglês;
  * - Intl.DisplayNames('pt-BR') + name-overrides.ts: nomes em português do Brasil;
- * - name-aliases.ts: outros nomes aceitos para cada entrada;
+ * - name-aliases.ts: outros nomes em português aceitos para cada entrada;
+ * - english-names.ts: nomes em inglês que o world-countries não traz;
  * - flag-icons (MIT): SVGs 4x3 das bandeiras.
  *
  * Saídas (versionadas):
@@ -22,6 +24,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeName } from '../../libs/countries/src/lib/normalize-name.ts';
+import { englishNames } from './english-names.ts';
 import { nameAliases } from './name-aliases.ts';
 import { nameOverrides } from './name-overrides.ts';
 
@@ -30,6 +33,8 @@ const { Resvg } = require('@resvg/resvg-js') as typeof import('@resvg/resvg-js')
 
 type SourceCountry = {
   cca2: string;
+  /** Nomes em inglês; ausente em `extraEntries`. */
+  name?: { common: string };
   independent: boolean | null;
   region: string;
   subregion: string;
@@ -146,28 +151,48 @@ function sameImage(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 /**
- * Acrescenta os outros nomes às entradas. Falha se um código não existir ou se, sem contar
- * maiúsculas, acentos e pontuação, um outro nome repetir qualquer nome do catálogo.
+ * Acrescenta os outros nomes às entradas, nesta ordem: `name-aliases.ts`, o nome em inglês da
+ * fonte (`sourceNames`, por código) e `english-names.ts`.
+ *
+ * Falha se um código não existir, se uma entrada ficar sem nome em inglês ou se, sem contar
+ * maiúsculas, acentos e pontuação, um outro nome repetir qualquer nome do catálogo. A exceção é o
+ * nome da fonte que a própria entrada já aceita ("Argentina"): ele só é ignorado.
  */
-function addAliases(countries: Country[]) {
+function addAliases(countries: Country[], sourceNames: ReadonlyMap<string, string>) {
   const byCode = new Map(countries.map((c) => [c.code, c]));
   const owners = new Map(countries.map((c) => [normalizeName(c.name), c]));
-  for (const [code, aliases] of Object.entries(nameAliases)) {
-    const country = byCode.get(code);
-    if (!country) throw new Error(`Código inexistente em name-aliases.ts: ${code}`);
-    for (const alias of aliases) {
-      const key = normalizeName(alias);
-      if (!key) throw new Error(`Outro nome vazio em name-aliases.ts: ${code}`);
-      const owner = owners.get(key);
-      if (owner) {
-        throw new Error(
-          `Outro nome em conflito: "${alias}" de ${code} (${country.name}) já é um nome de ${owner.code} (${owner.name})`,
-        );
-      }
-      owners.set(key, country);
+
+  const add = (country: Country, alias: string) => {
+    const key = normalizeName(alias);
+    if (!key) throw new Error(`Outro nome vazio: ${country.code}`);
+    const owner = owners.get(key);
+    if (owner) {
+      throw new Error(
+        `Outro nome em conflito: "${alias}" de ${country.code} (${country.name}) já é um nome de ${owner.code} (${owner.name})`,
+      );
     }
-    if (aliases.length > 0) country.aliases = aliases;
+    owners.set(key, country);
+    (country.aliases ??= []).push(alias);
+  };
+
+  const addManual = (file: string, names: Record<string, string[]>) => {
+    for (const [code, aliases] of Object.entries(names)) {
+      const country = byCode.get(code);
+      if (!country) throw new Error(`Código inexistente em ${file}: ${code}`);
+      for (const alias of aliases) add(country, alias);
+    }
+  };
+
+  addManual('name-aliases.ts', nameAliases);
+  for (const country of countries) {
+    const name = sourceNames.get(country.code);
+    if (name) {
+      if (owners.get(normalizeName(name)) !== country) add(country, name);
+    } else if (!englishNames[country.code]?.length) {
+      throw new Error(`Sem nome em inglês para ${country.code}; adicione em english-names.ts`);
+    }
   }
+  addManual('english-names.ts', englishNames);
 }
 
 function main() {
@@ -213,7 +238,10 @@ function main() {
     if (names.has(country.name)) throw new Error(`Nome duplicado: ${country.name}`);
     names.add(country.name);
   }
-  addAliases(kept.map((k) => k.country));
+  addAliases(
+    kept.map((k) => k.country),
+    new Map(source.flatMap((c) => (c.name ? [[c.cca2, c.name.common]] : []))),
+  );
 
   writeFileSync(
     outJson,

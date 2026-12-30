@@ -7,7 +7,10 @@ export type Country = {
   code: string;
   /** Nome em português do Brasil. */
   name: string;
-  /** Outros nomes comuns em português (ex.: "Holanda"); ausente quando não há nenhum. */
+  /**
+   * Outros nomes comuns, em português ou em inglês (ex.: "Holanda", "Netherlands"); ausente quando
+   * não há nenhum.
+   */
   aliases?: string[];
   region: Region;
   /** Sub-região em pt-BR; vazio na Antártida. */

@@ -34,6 +34,9 @@ const chip = (name: string) =>
   within(screen.getByRole('group', { name: 'Continentes' })).getByRole('checkbox', {
     name: new RegExp(`^${name}(\\s|\\(|$)`),
   });
+const sizeRadio = (name: string) =>
+  within(screen.getByRole('group', { name: 'Tamanho da rodada' })).getByRole('radio', { name });
+const attemptsGroup = () => screen.getByRole('group', { name: 'Tentativas para escrever o nome' });
 const typesGroup = () => screen.getByRole('group', { name: 'Tipos de pergunta' });
 const typeChip = (name: string) => within(typesGroup()).getByRole('checkbox', { name });
 const summary = () => screen.getByText(/bandeiras? selecionadas?|Selecione pelo menos/);
@@ -82,7 +85,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
       'aria-checked',
       'false',
     );
-    expect(screen.getByRole('radio', { name: '10' })).toBeChecked();
+    expect(sizeRadio('10')).toBeChecked();
   });
 
   it('tipos de pergunta: os quatro vêm marcados, em ordem fixa, num grupo rotulado', () => {
@@ -204,9 +207,28 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
   it('escolher 5 muda o tamanho da rodada', async () => {
     const { user, changes } = renderSetup();
-    await user.click(screen.getByRole('radio', { name: '5' }));
+    await user.click(sizeRadio('5'));
     expect(changes.at(-1)?.size).toBe(5);
     expect(summary()).toHaveTextContent('Rodada de 5 perguntas');
+  });
+
+  it('tentativas: de 1 a 5, com 3 por padrão', () => {
+    renderSetup();
+    const radios = within(attemptsGroup()).getAllByRole('radio');
+    expect(radios.map((r) => r.closest('label')?.textContent)).toEqual(['1', '2', '3', '4', '5']);
+    expect(within(attemptsGroup()).getByRole('radio', { name: '3' })).toBeChecked();
+  });
+
+  it('escolher 5 tentativas muda só essa quantidade', async () => {
+    const { user, changes } = renderSetup();
+    await user.click(within(attemptsGroup()).getByRole('radio', { name: '5' }));
+    expect(changes).toEqual([{ ...DEFAULT_CONFIG, maxAttempts: 5 }]);
+    expect(sizeRadio('10')).toBeChecked();
+  });
+
+  it('as tentativas continuam disponíveis sem "Escrever o nome" marcado', () => {
+    renderSetup({ questionTypes: ['match-pairs'] });
+    for (const radio of within(attemptsGroup()).getAllByRole('radio')) expect(radio).toBeEnabled();
   });
 
   it('conjunto menor que o tamanho: a rodada usa o conjunto', () => {
@@ -217,7 +239,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
   it('"Todas" usa uma pergunta por bandeira do conjunto', async () => {
     const { user, changes } = renderSetup({ regions: ['Oceania'] });
-    await user.click(screen.getByRole('radio', { name: 'Todas' }));
+    await user.click(sizeRadio('Todas'));
     expect(changes.at(-1)?.size).toBe('all');
     expect(summary()).toHaveTextContent('26 bandeiras selecionadas · Rodada de 26 perguntas');
   });
@@ -275,11 +297,12 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     await toggleList(user);
     expect(screen.getByRole('group', { name: 'Continentes' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Tamanho da rodada' })).toBeInTheDocument();
+    expect(attemptsGroup()).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Bandeiras' })).toBeInTheDocument();
     expect(summary()).toHaveAttribute('aria-live', 'polite');
   });
 
-  it('teclado: marca continente, liga a soberania, escolhe o tamanho e começa', async () => {
+  it('teclado: marca continente, liga a soberania, escolhe o tamanho e as tentativas e começa', async () => {
     const { user, onStart, changes } = renderSetup();
     chip('África').focus();
     await user.keyboard(' ');
@@ -289,9 +312,13 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     await user.keyboard(' ');
     expect(changes.at(-1)?.sovereignOnly).toBe(true);
 
-    screen.getByRole('radio', { name: '10' }).focus();
+    sizeRadio('10').focus();
     await user.keyboard('{ArrowRight}');
     expect(changes.at(-1)?.size).toBe(20);
+
+    within(attemptsGroup()).getByRole('radio', { name: '3' }).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(changes.at(-1)?.maxAttempts).toBe(4);
 
     startButton().focus();
     await user.keyboard('{Enter}');

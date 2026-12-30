@@ -6,6 +6,7 @@ export {
   DEFAULT_CONFIG,
   REGIONS,
   ROUND_SIZE_OPTIONS,
+  MAX_ATTEMPTS_OPTIONS,
   MIN_POOL_SIZE,
   filterCandidates,
   selectPool,
@@ -14,7 +15,7 @@ export {
   regionCounts,
   matchesSearch,
 } from './lib/config';
-export type { QuizConfig, RoundSizeOption } from './lib/config';
+export type { MaxAttemptsOption, QuizConfig, RoundSizeOption } from './lib/config';
 export {
   CONFIG_STORAGE_KEY,
   parseStoredConfig,

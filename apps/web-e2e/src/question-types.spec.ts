@@ -20,7 +20,10 @@ const options = (page: Page) => buttons(page, 'Opções de resposta');
 const flags = (page: Page) => buttons(page, 'Bandeiras');
 const names = (page: Page) => buttons(page, 'Países');
 const field = (page: Page) => page.getByRole('textbox', { name: 'Nome do país da bandeira' });
-const status = (page: Page) => page.getByRole('status');
+const panel = (page: Page) => page.getByRole('region', { name: 'Resultado da resposta' });
+const status = (page: Page) => panel(page).getByRole('status');
+/** Aviso das tentativas, junto ao campo. */
+const hint = (page: Page) => page.locator('main form').getByRole('status');
 const progress = (page: Page) => page.getByRole('progressbar', { name: 'Progresso da rodada' });
 const next = (page: Page) => page.getByRole('button', { name: 'Continuar' });
 const stamp = (page: Page) => page.getByText(/^Visto (concedido|negado)/);
@@ -31,6 +34,9 @@ async function nameOfFlag(image: Locator): Promise<string> {
   if (!country) throw new Error(`bandeira desconhecida: ${src}`);
   return country.name;
 }
+
+/** Nomes que nunca são certos; tantos quantas as tentativas do padrão. */
+const WRONG_NAMES = ['Atlântida', 'Lemúria', 'Eldorado'];
 
 /** Clica sem a rolagem automática do Playwright, que mascararia problemas de posição. */
 const click = (locator: Locator) =>
@@ -72,8 +78,19 @@ async function answer(page: Page, correct: boolean): Promise<string[]> {
   }
   const name = await nameOfFlag(page.getByRole('img', { name: 'Bandeira a identificar' }));
   if (heading === TITLES['type-name']) {
-    await field(page).fill(correct ? name : 'Atlântida');
-    await field(page).press('Enter');
+    if (correct) {
+      await field(page).fill(name);
+      await field(page).press('Enter');
+    }
+    // Gasta todas as tentativas: a pergunta só conta como erro na última.
+    else {
+      for (const wrong of WRONG_NAMES) {
+        await expect(panel(page)).toHaveCount(0);
+        await field(page).fill(wrong);
+        await field(page).press('Enter');
+        await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
+      }
+    }
   } else {
     const option = correct
       ? page.getByRole('button', { name, exact: true })
@@ -114,10 +131,14 @@ for (const type of NEW_TYPES) {
     await expect(page.getByRole('listitem')).toHaveText([...new Set(review)]);
   });
 
-  for (const [width, height] of [
+  const sizes = [
     [412, 839],
     [1280, 800],
-  ]) {
+  ];
+  // Só "Escrever o nome" muda antes do feedback, a cada tentativa errada.
+  if (type === 'type-name') sizes.push([320, 568]);
+
+  for (const [width, height] of sizes) {
     for (const correct of [true, false]) {
       test(`"${type}" em ${width}×${height}: nada se move ao ${correct ? 'acertar' : 'errar'}`, async ({
         page,
@@ -130,7 +151,7 @@ for (const type of NEW_TYPES) {
           Object.assign(window, { layoutSamples: samples });
           const sample = () => {
             const areas = document.querySelectorAll(
-              'main h1, main h1 + div, main [role="group"], main form',
+              'main h1, main h1 + div, main [role="group"], main form, main form :is(input, button, [role="status"])',
             );
             const positions = [...areas].map((area) => {
               const { left, top, width, height } = area.getBoundingClientRect();
@@ -194,15 +215,14 @@ for (const type of ['name-to-flag', 'match-pairs'] as const) {
       .map((c) => c.code);
     await openRound(page, { questionTypes: [type], excluded, size: 5 });
     await answer(page, false);
-    const panel = page.getByRole('region', { name: 'Resultado da resposta' });
     await expect
       .poll(async () => {
-        const { y, height } = await box(panel);
+        const { y, height } = await box(panel(page));
         return Math.round(y + height);
       })
       .toBe(568);
     const group = await box(page.locator('main [role="group"]').last());
-    expect(group.y + group.height).toBeLessThanOrEqual((await box(panel)).y);
+    expect(group.y + group.height).toBeLessThanOrEqual((await box(panel(page))).y);
   });
 }
 
@@ -254,6 +274,108 @@ test('escrever: "Holanda" é aceito, e o Enter mantido pressionado não continua
   }
   expect(accepted).toBe(true);
   await expect(page.getByText(/de 4 acertos/)).toHaveText('4 de 4 acertos');
+});
+
+test('escrever: o feedback não cobre o campo, e o aviso cabe em uma linha em 320×568', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openRound(page, { questionTypes: ['type-name'], size: 5 });
+  await field(page).fill('Atlântida');
+  await field(page).press('Enter');
+  await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
+  const { height } = await box(hint(page));
+  expect(height).toBe(20);
+  for (const button of ['Verificar', 'Não sei']) {
+    await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+  }
+
+  await page.getByRole('button', { name: 'Não sei' }).click();
+  await expect
+    .poll(async () => {
+      const result = await box(panel(page));
+      return Math.round(result.y + result.height);
+    })
+    .toBe(568);
+  const input = await box(field(page));
+  expect(input.y + input.height).toBeLessThanOrEqual((await box(panel(page))).y);
+});
+
+test('escrever: aceita o nome em inglês e informa o nome do jogo', async ({ page }) => {
+  const english: Record<string, string> = {
+    Alemanha: 'germany',
+    Brasil: 'Brazil',
+    Escócia: 'SCOTLAND',
+    'Estados Unidos': 'usa',
+  };
+  const excluded = getCountries()
+    .filter((c) => !(c.name in english))
+    .map((c) => c.code);
+  await openRound(page, { questionTypes: ['type-name'], excluded, size: 'all' });
+  for (let i = 0; i < 4; i++) {
+    await expect(page.getByText(`${i + 1} de 4`)).toBeVisible();
+    const name = await nameOfFlag(page.getByRole('img', { name: 'Bandeira a identificar' }));
+    await page.keyboard.type(english[name]);
+    await page.keyboard.press('Enter');
+    await expect(status(page)).toContainText('Mandou bem!');
+    await expect(status(page)).toContainText(`No jogo: ${name}`);
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByText(/de 4 acertos/)).toHaveText('4 de 4 acertos');
+});
+
+test('escrever: errar, corrigir na 2ª tentativa e esgotar as 3 na pergunta seguinte', async ({
+  page,
+}) => {
+  await openRound(page, { questionTypes: ['type-name'], size: 5 });
+  const image = page.getByRole('img', { name: 'Bandeira a identificar' });
+  const first = await nameOfFlag(image);
+  await expect(hint(page)).toHaveText('Você tem 3 tentativas');
+
+  await field(page).fill('Atlântida');
+  await page.getByRole('button', { name: 'Verificar' }).click();
+  await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
+  await expect(field(page)).toBeFocused();
+  await expect(field(page)).toHaveValue('Atlântida');
+  await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
+  await expect(panel(page)).toHaveCount(0);
+  await expect(stamp(page)).toHaveCount(0);
+  await expect(progress(page)).toHaveAttribute('aria-valuenow', '0');
+
+  await page.keyboard.press('Backspace');
+  await expect(hint(page)).toHaveText('Restam 2 tentativas');
+  await expect(field(page)).not.toHaveAttribute('aria-invalid');
+  await field(page).fill(first);
+  await page.keyboard.press('Enter');
+  await expect(status(page)).toContainText('Mandou bem!');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByText('2 de 5')).toBeVisible();
+  await expect(hint(page)).toHaveText('Você tem 3 tentativas');
+  const [second] = await answer(page, false);
+  await expect(status(page)).toContainText(`Resposta correta: ${second}`);
+  await next(page).click();
+
+  for (let i = 3; i <= 5; i++) {
+    await expect(page.getByText(`${i} de 5`)).toBeVisible();
+    await answer(page, true);
+    await next(page).click();
+  }
+  await expect(page.getByText(/de 5 acertos/)).toHaveText('4 de 5 acertos');
+  await expect(page.getByRole('listitem')).toHaveText([second]);
+});
+
+test('escrever: Enter mantido pressionado num nome errado gasta só uma tentativa', async ({
+  page,
+}) => {
+  await openRound(page, { questionTypes: ['type-name'], size: 5 });
+  await expect(field(page)).toBeFocused();
+  await page.keyboard.type('Atlântida');
+  // Pressionar de novo sem soltar gera eventos de repetição.
+  for (let i = 0; i < 6; i++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
+  await expect(panel(page)).toHaveCount(0);
 });
 
 test('ligar os pares só com o teclado, com um erro no caminho', async ({ page }) => {

@@ -45,6 +45,40 @@ describe('TextField', () => {
     expect(screen.getByText('✕')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('o texto de apoio descreve o campo e é anunciado quando muda', () => {
+    const { rerender } = render(<TextField label="Nome" value="" hint="Até 20 letras" />);
+    const hint = screen.getByRole('status');
+    expect(hint).toHaveTextContent('Até 20 letras');
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Até 20 letras');
+
+    rerender(<TextField label="Nome" value="x" status="error" hint="Nome errado" />);
+    expect(screen.getByRole('status')).toBe(hint);
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Nome errado');
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('com o texto de apoio vazio, a linha continua reservada', () => {
+    render(<TextField label="Nome" value="" hint="" />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('status')).toHaveClass('min-h-5');
+  });
+
+  it('o texto de apoio se soma à descrição de quem usa', () => {
+    render(
+      <>
+        <p id="regra">Em português</p>
+        <TextField label="Nome" value="" hint="Até 20 letras" aria-describedby="regra" />
+      </>,
+    );
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Em português Até 20 letras');
+  });
+
+  it('sem texto de apoio, não há linha nem descrição', () => {
+    render(<TextField label="Nome" value="" />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-describedby');
+  });
+
   it('com readOnly, continua focável, mas não aceita mudanças', async () => {
     render(<Controlled readOnly />);
     const input = screen.getByRole('textbox');

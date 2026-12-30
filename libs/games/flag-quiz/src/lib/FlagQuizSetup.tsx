@@ -12,9 +12,12 @@ import {
 } from '@countries/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  DEFAULT_CONFIG,
   effectiveRoundSize,
   filterCandidates,
   matchesSearch,
+  MAX_ATTEMPTS_OPTIONS,
+  type MaxAttemptsOption,
   MIN_POOL_SIZE,
   QUESTION_TYPE_LABELS,
   type QuizConfig,
@@ -46,6 +49,12 @@ const SIZE_OPTIONS = ROUND_SIZE_OPTIONS.map((size) => ({
   value: String(size),
   label: size === 'all' ? 'Todas' : String(size),
 }));
+
+const ATTEMPTS_OPTIONS = MAX_ATTEMPTS_OPTIONS.map((n) => ({ value: String(n), label: String(n) }));
+
+function parseAttempts(value: string): MaxAttemptsOption {
+  return MAX_ATTEMPTS_OPTIONS.find((n) => String(n) === value) ?? DEFAULT_CONFIG.maxAttempts;
+}
 
 function parseSize(value: string): RoundSizeOption {
   return ROUND_SIZE_OPTIONS.find((s) => String(s) === value) ?? 10;
@@ -170,12 +179,20 @@ export function FlagQuizSetup({
           onChange={(sovereignOnly) => update({ sovereignOnly })}
         />
 
-        <SegmentedControl
-          legend="Tamanho da rodada"
-          options={SIZE_OPTIONS}
-          value={String(config.size)}
-          onChange={(value) => update({ size: parseSize(value) })}
-        />
+        <div className="grid gap-8 sm:grid-cols-2 sm:gap-4">
+          <SegmentedControl
+            legend="Tamanho da rodada"
+            options={SIZE_OPTIONS}
+            value={String(config.size)}
+            onChange={(value) => update({ size: parseSize(value) })}
+          />
+          <SegmentedControl
+            legend="Tentativas para escrever o nome"
+            options={ATTEMPTS_OPTIONS}
+            value={String(config.maxAttempts)}
+            onChange={(value) => update({ maxAttempts: parseAttempts(value) })}
+          />
+        </div>
 
         <Disclosure title={`Escolher bandeiras (${poolSize} de ${candidates.length})`} scrollOnOpen>
           <div className="flex flex-col gap-4">

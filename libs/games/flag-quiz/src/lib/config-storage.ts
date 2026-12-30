@@ -1,15 +1,24 @@
 import type { Region } from '@countries/countries';
-import { DEFAULT_CONFIG, type QuizConfig, REGIONS, ROUND_SIZE_OPTIONS } from './config';
+import {
+  DEFAULT_CONFIG,
+  MAX_ATTEMPTS_OPTIONS,
+  type QuizConfig,
+  REGIONS,
+  ROUND_SIZE_OPTIONS,
+} from './config';
 import { QUESTION_TYPES, type QuestionType } from './round';
 
 /**
  * Chave no `localStorage`; valor: JSON
- * `{ version: 2, questionTypes, regions, sovereignOnly, excluded, size }`.
+ * `{ version: 3, questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`.
  */
 export const CONFIG_STORAGE_KEY = 'countries:flag-quiz:config';
-const STORAGE_VERSION = 2;
-/** A versão 1 é igual, só sem `questionTypes`: quem a tem guardada fica com todos os tipos. */
-const READABLE_VERSIONS: readonly unknown[] = [1, STORAGE_VERSION];
+const STORAGE_VERSION = 3;
+/**
+ * As versões anteriores só têm campos a menos, que ficam com o padrão: a 2 não tem `maxAttempts`,
+ * e a 1 também não tem `questionTypes`.
+ */
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, STORAGE_VERSION];
 
 export type ConfigStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -56,6 +65,8 @@ export function parseStoredConfig(raw: string | null, knownCodes: ReadonlySet<st
       typeof data.sovereignOnly === 'boolean' ? data.sovereignOnly : DEFAULT_CONFIG.sovereignOnly,
     excluded: parseExcluded(data.excluded, knownCodes),
     size: ROUND_SIZE_OPTIONS.find((s) => s === data.size) ?? DEFAULT_CONFIG.size,
+    maxAttempts:
+      MAX_ATTEMPTS_OPTIONS.find((n) => n === data.maxAttempts) ?? DEFAULT_CONFIG.maxAttempts,
   };
 }
 
