@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../button/Button';
 import { Disclosure } from './Disclosure';
 
@@ -50,4 +50,19 @@ export const ConteudoLongo: Story = {
     ),
   },
 };
+
+/** Ao abrir, a página rola até o título ficar no topo da tela. */
+export const RolaAoAbrir: Story = {
+  args: { ...ConteudoLongo.args, defaultOpen: false, scrollOnOpen: true },
+  decorators: [(Story) => <div className="pt-96">{Story()}</div>],
+  play: async ({ canvasElement }) => {
+    const title = within(canvasElement).getByRole('button');
+    await userEvent.click(title);
+    await waitFor(() => expect(title.getBoundingClientRect().top).toBeLessThan(40), {
+      timeout: 3000,
+    });
+    await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+  },
+};
+
 export const NaCapa: Story = { args: { defaultOpen: true }, parameters: { surface: 'cover' } };

@@ -80,6 +80,7 @@ src/
 - Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão
   (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
   com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.
+  Com `scrollOnOpen`, a página rola até o título ficar no topo da tela ao abrir.
 
 ### Superfícies: capa e papel
 

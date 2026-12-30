@@ -11,7 +11,7 @@ function content() {
   return element;
 }
 
-function renderDisclosure(props: { defaultOpen?: boolean } = {}) {
+function renderDisclosure(props: { defaultOpen?: boolean; scrollOnOpen?: boolean } = {}) {
   const user = userEvent.setup();
   render(
     <Disclosure title="Detalhes" {...props}>
@@ -66,5 +66,42 @@ describe('Disclosure', () => {
     await user.keyboard(key);
     expect(title()).toHaveAttribute('aria-expanded', 'false');
     expect(title()).toHaveFocus();
+  });
+
+  describe('rolagem ao abrir', () => {
+    // O jsdom não implementa `scrollIntoView`.
+    const scrollIntoView = vi.fn();
+    beforeEach(() => {
+      scrollIntoView.mockClear();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+
+    it('scrollOnOpen rola até a seção ao abrir, e não ao fechar', async () => {
+      const user = renderDisclosure({ scrollOnOpen: true });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      await user.click(title());
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      expect(scrollIntoView.mock.contexts[0]).toContainElement(title());
+      await user.click(title());
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('não rola ao montar com defaultOpen', async () => {
+      renderDisclosure({ scrollOnOpen: true, defaultOpen: true });
+      await Promise.resolve();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('por padrão, não rola', async () => {
+      const user = renderDisclosure();
+      await user.click(title());
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
   });
 });

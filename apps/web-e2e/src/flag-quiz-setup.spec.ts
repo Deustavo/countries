@@ -1,6 +1,7 @@
 import { getCountries, type Region } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
+import { sheetOpened } from './game-sheet';
 
 const byName = new Map(getCountries().map((c) => [c.name, c]));
 
@@ -314,6 +315,13 @@ function toggleAndSample(page: Page, { reverse = false } = {}) {
   );
 }
 
+/** Espera o título da lista parar junto ao topo da tela. */
+async function expectListAtTop(page: Page) {
+  const top = () => listToggle(page).evaluate((button) => button.getBoundingClientRect().top);
+  await expect.poll(top).toBeLessThan(24);
+  expect(await top()).toBeGreaterThanOrEqual(0);
+}
+
 const isSorted = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]);
 
 test.describe('lista "Escolher bandeiras" recolhível', () => {
@@ -355,6 +363,25 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
     expect(Math.max(...reclosed.heights)).toBeLessThan(full);
     expect(reclosed.heights.at(-1)).toBe(0);
     await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('ao abrir, a página rola até a lista ficar no topo; ao fechar, não rola', async ({
+    page,
+  }) => {
+    await sheetOpened(page);
+    await openList(page);
+    await expectListAtTop(page);
+
+    const scrolls = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let calls = 0;
+          Element.prototype.scrollIntoView = () => void calls++;
+          setTimeout(() => resolve(calls), 600);
+        }),
+    );
+    await listToggle(page).click();
+    expect(await scrolls).toBe(0);
   });
 
   test('Tab pula o conteúdo da lista fechada, mesmo depois de aberta uma vez', async ({ page }) => {
@@ -407,6 +434,11 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
 
   test.describe('com movimento reduzido', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('ao abrir, a lista vai para o topo da tela', async ({ page }) => {
+      await openList(page);
+      await expectListAtTop(page);
+    });
 
     test('abre e fecha de uma vez', async ({ page }) => {
       const opening = await toggleAndSample(page);

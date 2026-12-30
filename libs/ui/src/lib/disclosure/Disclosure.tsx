@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { cx } from '../cx';
 
 export type DisclosureProps = {
@@ -9,6 +9,8 @@ export type DisclosureProps = {
   children: ReactNode;
   /** Se começa aberta (padrão: fechada). */
   defaultOpen?: boolean;
+  /** Ao ser aberta pelo usuário, rola a página até a seção ficar no topo da tela. */
+  scrollOnOpen?: boolean;
   className?: string;
 };
 
@@ -16,20 +18,55 @@ export type DisclosureProps = {
  * Seção recolhível: um título que mostra ou esconde o conteúdo, animando a altura.
  * Com movimento reduzido no sistema, a mudança é imediata.
  */
-export function Disclosure({ title, children, defaultOpen = false, className }: DisclosureProps) {
+export function Disclosure({
+  title,
+  children,
+  defaultOpen = false,
+  scrollOnOpen = false,
+  className,
+}: DisclosureProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const contentId = useId();
   const [open, setOpen] = useState(defaultOpen);
   // Os filhos só são montados na primeira abertura (não carregam imagens à toa) e
   // continuam montados depois, para a animação de fechar e para não perder estado.
   const [mounted, setMounted] = useState(defaultOpen);
 
+  // Com `defaultOpen`, a página não rola ao carregar: só depois de o usuário acionar o título.
+  const [toggled, setToggled] = useState(false);
+
+  useEffect(() => {
+    if (!scrollOnOpen || !toggled || !open) return;
+    let active = true;
+    // Antes do fim da abertura, a página pode não ter altura para levar a seção ao topo.
+    // Sem transição (movimento reduzido, jsdom), a lista é vazia e o fim é imediato.
+    const animations = contentRef.current?.getAnimations?.() ?? [];
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      // Se o foco já entrou no conteúdo, rolar de volta ao título atrapalharia.
+      if (!active || contentRef.current?.contains(document.activeElement)) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      rootRef.current?.scrollIntoView?.({
+        behavior: reduced ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [scrollOnOpen, toggled, open]);
+
   const toggle = () => {
+    setToggled(true);
     setMounted(true);
     setOpen(!open);
   };
 
   return (
-    <div className={cx('rounded-button border border-line-strong bg-canvas', className)}>
+    <div
+      ref={rootRef}
+      className={cx('scroll-mt-4 rounded-button border border-line-strong bg-canvas', className)}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -51,6 +88,7 @@ export function Disclosure({ title, children, defaultOpen = false, className }: 
 
       {/* `inert` vale assim que fecha; `visibility` só muda no fim da transição. */}
       <div
+        ref={contentRef}
         id={contentId}
         inert={!open}
         className={cx(

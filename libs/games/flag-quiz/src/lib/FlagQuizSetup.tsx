@@ -177,7 +177,7 @@ export function FlagQuizSetup({
           onChange={(value) => update({ size: parseSize(value) })}
         />
 
-        <Disclosure title={`Escolher bandeiras (${poolSize} de ${candidates.length})`}>
+        <Disclosure title={`Escolher bandeiras (${poolSize} de ${candidates.length})`} scrollOnOpen>
           <div className="flex flex-col gap-4">
             <SearchField
               label="Buscar bandeira"

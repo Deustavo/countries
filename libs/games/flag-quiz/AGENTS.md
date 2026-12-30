@@ -186,7 +186,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   começar"; o rodapé (`aria-live`) mostra "N bandeiras selecionadas · Rodada de X
   perguntas"; armazenamento que lança não quebra o jogo.
 - Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
-  montadas na primeira abertura, e fechar não perde a busca nem as exclusões.
+  montadas na primeira abertura, e fechar não perde a busca nem as exclusões. Ao abrir
+  (`scrollOnOpen`), a página rola até o título dela ficar no topo da tela.
 - A bandeira perguntada usa `alt="Bandeira a identificar"`: nunca o nome do país.
 - Nas perguntas de escolher, a escolha já avalia. Acerto: verde + "Mandou bem!".
   Erro: escolha em vermelho com `shake`, correta em verde com `bounce-reveal` (ou
