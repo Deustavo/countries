@@ -8,7 +8,7 @@ const meta: Meta<typeof GameCard> = {
   title: 'Componentes/GameCard',
   component: GameCard,
   parameters: { surface: 'cover' },
-  decorators: [(Story) => <div className="w-3xl max-w-full">{Story()}</div>],
+  decorators: [(Story) => <div className="w-96 max-w-full">{Story()}</div>],
   args: {
     title: 'Bandeiras',
     description: 'Veja a bandeira e escolha o país certo. Rodadas de 10 perguntas.',
@@ -53,14 +53,14 @@ export const Estreito: Story = {
   args: { illustration: crest },
   decorators: [(Story) => <div className="w-72">{Story()}</div>],
 };
-export const EmLista: Story = {
+export const EmGrade: Story = {
   args: { illustration: crest },
   render: (args) => (
-    <ul className="grid gap-4">
-      <li>
+    <ul className="grid grid-cols-2 gap-4">
+      <li className="flex">
         <GameCard {...args} />
       </li>
-      <li>
+      <li className="flex">
         <GameCard {...args} title="Outro jogo" />
       </li>
     </ul>

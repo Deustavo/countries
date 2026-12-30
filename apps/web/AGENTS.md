@@ -33,8 +33,8 @@ componentes visuais e dados ficam nas libs.
 - A página inicial é a **capa** do passaporte: usa os tokens direto sobre o fundo do site. As
   telas de jogo ficam sobre o **papel** (`Paper`, de `@countries/ui`), que vem da lib do jogo.
   As regras das duas superfícies estão em `libs/ui/AGENTS.md`.
-- O título fica no topo e os jogos, em uma lista vertical abaixo dele, um cartão compacto por
-  linha. O cabeçalho e o conteúdo usam o mesmo `container` de `page.tsx`: não dê margens
+- O título fica no topo e os jogos, em uma grade abaixo dele: cartões quadrados, dois por linha
+  (um no celular), com a ilustração em cima, o texto no meio e os botões embaixo. O cabeçalho e o conteúdo usam o mesmo `container` de `page.tsx`: não dê margens
   próprias a um deles.
 - A ilustração do cartão é montada em `page.tsx`: as 4 `previewFlags` em grade 2×2 sobre o
   brasão (`Guilloche` com `variant="crest"`). O `GameCard` já a esconde de leitores de tela.

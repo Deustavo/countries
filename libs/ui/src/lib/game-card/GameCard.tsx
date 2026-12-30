@@ -4,7 +4,7 @@ import { cx } from '../cx';
 export type GameCardProps = {
   title: string;
   description: string;
-  /** Ilustração decorativa do jogo (brasão, imagens, SVG), pequena, à esquerda do texto. */
+  /** Ilustração decorativa do jogo (brasão, imagens, SVG), acima do texto. */
   illustration?: ReactNode;
   /**
    * Ação principal, normalmente um link estilizado com `buttonClasses()`. Num cartão `inactive`,
@@ -17,8 +17,8 @@ export type GameCardProps = {
 };
 
 /**
- * Cartão compacto de um jogo, feito para uma lista vertical: ilustração, texto e ação em uma
- * linha. Em telas estreitas, a ação ocupa a linha de baixo.
+ * Cartão quadrado de um jogo, feito para uma grade: ilustração, texto e, embaixo, a ação. Se o
+ * conteúdo não couber no quadrado (cartão muito estreito), o cartão cresce na altura.
  */
 export function GameCard({
   title,
@@ -31,22 +31,22 @@ export function GameCard({
   return (
     <article
       className={cx(
-        'flex flex-wrap items-center gap-4 rounded-card border-2 bg-canvas p-4',
-        'sm:flex-nowrap sm:gap-5 sm:px-5',
+        'flex aspect-square w-full flex-col gap-3 rounded-card border-2 bg-canvas p-4',
+        'text-center',
         inactive ? 'border-dashed border-line text-muted' : 'border-brand',
         className,
       )}
     >
       {illustration && (
-        <div aria-hidden="true" className="shrink-0">
+        <div aria-hidden="true" className="flex flex-1 items-center justify-center">
           {illustration}
         </div>
       )}
-      <div className="min-w-0 flex-1">
+      <div>
         <h2 className="text-2xl leading-tight font-bold">{title}</h2>
-        <p className="mt-1 leading-snug">{description}</p>
+        <p className="mt-1 leading-snug text-balance">{description}</p>
       </div>
-      <div className="w-full sm:w-auto sm:shrink-0">{action}</div>
+      <div className="mt-auto">{action}</div>
     </article>
   );
 }

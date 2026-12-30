@@ -140,20 +140,44 @@ test.describe('página inicial', () => {
     await expect(card.getByRole('link')).toHaveCount(2);
   });
 
-  test('os jogos ficam em lista abaixo do título, em cartões baixos', async ({ page }) => {
+  test('os jogos ficam em grade abaixo do título, em cartões quadrados com os botões embaixo', async ({
+    page,
+  }) => {
     await page.goto('/');
     const intro = page.getByText('Joguinhos para te ajudar a decorar');
-    const card = page.getByRole('listitem').getByRole('article').first();
+    const cards = page.getByRole('listitem').getByRole('article');
+    const description = cards.first().getByText('Reconheça bandeiras');
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
 
-    for (const [width, maxHeight] of [
-      [1280, 160],
-      [768, 160],
-      [412, 260],
+    for (const [width, columns] of [
+      [1280, 2],
+      [768, 2],
+      [412, 1],
     ]) {
       await page.setViewportSize({ width, height: 800 });
-      const [introBox, cardBox] = [await box(intro), await box(card)];
-      expect(introBox.y + introBox.height).toBeLessThanOrEqual(cardBox.y);
-      expect(cardBox.height).toBeLessThanOrEqual(maxHeight);
+      const [introBox, first, second] = [
+        await box(intro),
+        await box(cards.nth(0)),
+        await box(cards.nth(1)),
+      ];
+      expect(introBox.y + introBox.height).toBeLessThanOrEqual(first.y);
+      for (const card of [first, second]) expect(card.height).toBeCloseTo(card.width, 0);
+      if (columns === 2) expect(second.y).toBeCloseTo(first.y, 0);
+      else expect(second.y).toBeGreaterThan(first.y + first.height);
+
+      const [textBox, playBox] = [await box(description), await box(play)];
+      expect(playBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
+    }
+  });
+
+  test('em telas estreitas, os botões continuam dentro do cartão', async ({ page }) => {
+    await page.goto('/');
+    const card = page.getByRole('article').first();
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    for (const width of [640, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [cardBox, playBox] = [await box(card), await box(play)];
+      expect(playBox.y + playBox.height).toBeLessThan(cardBox.y + cardBox.height);
     }
   });
 
@@ -163,15 +187,15 @@ test.describe('página inicial', () => {
     const brand = header.getByText('Countries');
     const themeIcon = header.getByRole('switch').locator('svg');
     const title = page.getByRole('heading', { level: 1 });
-    const card = page.getByRole('article').first();
+    const list = page.getByRole('main').getByRole('list');
 
     for (const width of [1600, 1280, 768, 412]) {
       await page.setViewportSize({ width, height: 800 });
       const [brandBox, iconBox] = [await box(brand), await box(themeIcon)];
-      const [titleBox, cardBox] = [await box(title), await box(card)];
+      const [titleBox, listBox] = [await box(title), await box(list)];
       expect(brandBox.x).toBeCloseTo(titleBox.x, 0);
-      expect(brandBox.x).toBeCloseTo(cardBox.x, 0);
-      expect(iconBox.x + iconBox.width).toBeCloseTo(cardBox.x + cardBox.width, 0);
+      expect(brandBox.x).toBeCloseTo(listBox.x, 0);
+      expect(iconBox.x + iconBox.width).toBeCloseTo(listBox.x + listBox.width, 0);
     }
   });
 });
