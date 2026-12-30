@@ -42,7 +42,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
     mensagem dele.
 
   "Começar" salva a configuração e vai para `playing`; "Mudar configuração", no
-  resultado, volta para `setup` com a mesma configuração, na mesma página.
+  resultado, volta para `setup` com a mesma configuração. As duas trocam de tela sem carregar outra página e chamam
+  `onScreenChange`, com que o app atualiza o endereço.
 
 - **Estado da rodada:** `loading` → `answering` → `feedback` → (`answering` |
   `finished`), igual para todos os tipos. Ações: `select` (os dois tipos de escolher),

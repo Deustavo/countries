@@ -1,5 +1,5 @@
-import { FlagQuizGame } from '@countries/flag-quiz';
 import type { Metadata } from 'next';
+import { FlagQuizScreen } from '../../../flag-quiz-screen';
 import { getGame } from '../../../games';
 import { getFlagQuizCatalog } from './catalog';
 
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 
 /** Começa direto uma rodada com a última configuração guardada. */
 export default function FlagQuizPage() {
-  return <FlagQuizGame catalog={getFlagQuizCatalog()} startAt="round" exitHref="/" />;
+  return <FlagQuizScreen catalog={getFlagQuizCatalog()} startAt="round" />;
 }

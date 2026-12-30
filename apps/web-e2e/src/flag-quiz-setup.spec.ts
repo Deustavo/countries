@@ -139,7 +139,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(startButton(page)).toBeVisible();
   });
 
-  test('a configuração usada é lembrada depois de recarregar', async ({ page }) => {
+  test('a configuração usada é lembrada ao abrir a configuração de novo', async ({ page }) => {
     await keepOnly(page, ['Ásia']);
     await select(sizeRadio(page, '20'));
     await openList(page);
@@ -149,7 +149,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await startButton(page).click();
     await expect(page.getByRole('group', { name: 'Países' }).getByRole('button')).toHaveCount(4);
 
-    await page.reload();
+    await page.goto('/jogos/bandeiras/configurar');
     await expect(startButton(page)).toBeVisible();
     await expect(chip(page, 'Ásia')).toBeChecked();
     for (const region of REGIONS.filter((r) => r !== 'Ásia')) {
@@ -165,7 +165,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(summary(page)).toHaveText('49 bandeiras selecionadas Rodada de 20 perguntas');
   });
 
-  test('2 tentativas: valem na rodada, ao recarregar e na rodada direta', async ({ page }) => {
+  test('2 tentativas: valem na rodada, na configuração e na rodada direta', async ({ page }) => {
     await expect(attemptsRadio(page, '3')).toBeChecked();
     await select(attemptsRadio(page, '2'));
     await select(typeChip(page, 'Escrever o nome'));
@@ -173,7 +173,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await startButton(page).click();
     await expect(attemptsHint(page)).toHaveText('Você tem 2 tentativas');
 
-    await page.reload();
+    await page.goto('/jogos/bandeiras/configurar');
     await expect(attemptsRadio(page, '2')).toBeChecked();
 
     await page.goto('/jogos/bandeiras');
@@ -209,6 +209,34 @@ test.describe('configuração do jogo de bandeiras', () => {
     );
     await expect(sizeRadio(page, '5')).toBeChecked();
     await expect(summary(page)).toHaveText('14 bandeiras selecionadas Rodada de 5 perguntas');
+  });
+
+  test('o endereço e o título acompanham a tela, também ao recarregar', async ({ page }) => {
+    const roundTitle = /^Bandeiras —/;
+    const setupTitle = /^Configurar Bandeiras —/;
+    const progress = page.getByRole('progressbar');
+    await select(sizeRadio(page, '5'));
+    await expect(page).toHaveTitle(setupTitle);
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
+    await expect(page).toHaveTitle(roundTitle);
+
+    await page.reload();
+    await expect(progress).toHaveAttribute('aria-valuemax', '5');
+    await expect(page).toHaveTitle(roundTitle);
+
+    // Recomeça pela configuração, para o resultado aparecer sem recarregar a página.
+    await page.goto('/jogos/bandeiras/configurar');
+    await startButton(page).click();
+    for (let i = 0; i < 5; i++) {
+      const { code } = await currentQuestion(page);
+      await answerCorrectly(page, code);
+    }
+    await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
+    await page.getByRole('button', { name: 'Mudar configuração' }).click();
+    await expect(startButton(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/jogos\/bandeiras\/configurar$/);
+    await expect(page).toHaveTitle(setupTitle);
   });
 
   test('só com o teclado: configura, exclui uma bandeira e começa', async ({ page }) => {

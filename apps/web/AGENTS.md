@@ -17,16 +17,19 @@ componentes visuais e dados ficam nas libs.
 | Rota                          | Arquivo                                       | O que faz                                                                                                |
 | ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `/`                           | `src/app/page.tsx`                            | Capa do site: título e um `GameCard` por item de `games`, com "Jogar" e, se `configurable`, a engrenagem |
-| `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizGame` com `startAt="round"`: começa direto uma rodada com a última configuração guardada        |
-| `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizGame` com `startAt="setup"`: abre na configuração da rodada                                     |
+| `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizScreen` com `startAt="round"`: começa direto uma rodada com a última configuração guardada      |
+| `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizScreen` com `startAt="setup"`: abre na configuração da rodada                                   |
 
+- As duas usam `FlagQuizScreen` (`src/flag-quiz-screen.tsx`). "Começar" e "Mudar configuração"
+  trocam de tela sem carregar outra página, e ele põe no navegador o endereço e o título da rota
+  da tela aberta (`history.replaceState`).
 - As duas rotas do jogo são estáticas e usam o mesmo catálogo reduzido (`code`, `name`,
   `aliases`, `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
 - Páginas são Server Components; a tela do jogo é um Client Component que vem da lib.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
 - `layout.tsx` declara `lang="pt-BR"`. Todos os textos visíveis ficam em pt-BR.
-- O nome do site, "Devorador de países", fica em `siteName` no `layout.tsx`, que o acrescenta ao
+- O nome do site, "Devorador de países", fica em `siteName` (`src/site.ts`); o `layout.tsx` o acrescenta ao
   título de cada página (`title.template`). As páginas declaram só o próprio título. O `<h1>` da
   página inicial repete o nome.
 - O ícone do site é `src/app/icon.svg`. `favicon.ico` (16, 32 e 48 px) e `apple-icon.png` (180 px,

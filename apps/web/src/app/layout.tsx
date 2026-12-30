@@ -1,13 +1,12 @@
 import { DEFAULT_THEME, themeInitScript } from '@countries/ui';
 import type { Metadata } from 'next';
+import { pageTitle, siteName } from '../site';
 import { ThemeSync } from '../theme';
 import './global.css';
 
-const siteName = 'Devorador de países';
-
 export const metadata: Metadata = {
   // As páginas dos jogos declaram só o próprio título; o nome do site entra pelo `template`.
-  title: { default: siteName, template: `%s — ${siteName}` },
+  title: { default: siteName, template: pageTitle('%s') },
   description: 'Jogos curtos para aprender bandeiras e países do mundo.',
   applicationName: siteName,
   openGraph: { siteName, locale: 'pt_BR', type: 'website' },

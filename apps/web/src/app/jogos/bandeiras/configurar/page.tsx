@@ -1,5 +1,5 @@
-import { FlagQuizGame } from '@countries/flag-quiz';
 import type { Metadata } from 'next';
+import { FlagQuizScreen } from '../../../../flag-quiz-screen';
 import { getGame } from '../../../../games';
 import { getFlagQuizCatalog } from '../catalog';
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: `Escolha os continentes, as bandeiras e o tamanho da rodada de ${game.title}.`,
 };
 
-/** Abre na configuração da rodada; "Começar" joga nesta mesma página. */
+/** Abre na configuração da rodada; "Começar" abre a rodada e leva o endereço para `/jogos/bandeiras`. */
 export default function FlagQuizSetupPage() {
-  return <FlagQuizGame catalog={getFlagQuizCatalog()} startAt="setup" exitHref="/" />;
+  return <FlagQuizScreen catalog={getFlagQuizCatalog()} startAt="setup" />;
 }

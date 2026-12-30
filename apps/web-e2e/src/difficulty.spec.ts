@@ -78,7 +78,7 @@ test.describe('dificuldade', () => {
     await choose(page, 'Médio');
     await expect(size(page, '10')).toBeChecked();
     await startRound(page);
-    await page.reload();
+    await page.goto('/jogos/bandeiras/configurar');
     await expect(difficulty(page, 'Médio')).toBeChecked();
     await choose(page, 'Customizado');
     await expect(size(page, '20')).toBeChecked();

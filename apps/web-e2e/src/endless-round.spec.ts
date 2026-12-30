@@ -83,7 +83,7 @@ test.describe('rodada infinita', () => {
     await expect(page.getByText('0 acertos', { exact: true })).toBeVisible();
   });
 
-  test('a escolha é lembrada ao recarregar e vale em "Jogar" na página inicial', async ({
+  test('a escolha é lembrada na configuração e vale em "Jogar" na página inicial', async ({
     page,
   }) => {
     await storeGameConfig(page);
@@ -92,7 +92,7 @@ test.describe('rodada infinita', () => {
     await startButton(page).click();
     await expect(question(page, 1)).toBeVisible();
 
-    await page.reload();
+    await page.goto('/jogos/bandeiras/configurar');
     await expect(sizeRadio(page, 'Infinita')).toBeChecked();
 
     await page.goto('/');

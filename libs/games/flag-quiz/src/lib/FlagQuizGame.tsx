@@ -75,6 +75,8 @@ export type FlagQuizGameProps = {
   startAt?: 'setup' | 'round';
   /** Vai para `exitHref` depois que a folha desce; padrão: carrega a página. Injete em testes. */
   navigate?: (href: string) => void;
+  /** Chamado quando o usuário troca de tela: "Começar" abre a rodada, e "Mudar configuração", a configuração. */
+  onScreenChange?: (screen: 'setup' | 'round') => void;
 };
 
 type Phase = 'loading' | 'setup' | 'playing';
@@ -103,6 +105,7 @@ export function FlagQuizGame({
   storage,
   startAt = 'setup',
   navigate = loadPage,
+  onScreenChange,
 }: FlagQuizGameProps) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [settings, setSettings] = useState<QuizSettings>(DEFAULT_SETTINGS);
@@ -194,6 +197,7 @@ export function FlagQuizGame({
     closeThen(() => {
       deal(config);
       setPhase('playing');
+      onScreenChange?.('round');
     });
   };
 
@@ -201,6 +205,7 @@ export function FlagQuizGame({
     closeThen(() => {
       setReturnedToSetup(true);
       setPhase('setup');
+      onScreenChange?.('setup');
     });
 
   const question = currentQuestion(state);

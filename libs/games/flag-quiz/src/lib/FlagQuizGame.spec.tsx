@@ -426,6 +426,30 @@ describe('FlagQuizGame', () => {
       expect(options()).toHaveLength(4);
     });
 
+    it('avisa a tela aberta por "Começar" e por "Mudar configuração"', async () => {
+      const onScreenChange = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <FlagQuizGame
+          catalog={catalog}
+          rng={seededRng(1)}
+          storage={memoryStorage({ size: 5 })}
+          onScreenChange={onScreenChange}
+        />,
+      );
+      const start = await screen.findByRole('button', { name: 'Começar' });
+      expect(onScreenChange).not.toHaveBeenCalled();
+      await user.click(start);
+      expect(onScreenChange).toHaveBeenCalledExactlyOnceWith('round');
+      for (let i = 0; i < 5; i++) {
+        await user.click(correctOption());
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      await user.click(screen.getByRole('button', { name: 'Mudar configuração' }));
+      expect(onScreenChange).toHaveBeenCalledTimes(2);
+      expect(onScreenChange).toHaveBeenLastCalledWith('setup');
+    });
+
     it('configuração e resultado saem sem confirmação', async () => {
       const { user, navigate } = await renderWithNavigate('setup');
       await user.click(screen.getByRole('link', { name: 'Sair do jogo' }));
