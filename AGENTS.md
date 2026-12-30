@@ -20,7 +20,7 @@ seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
 Outras pastas: `tools/scripts/` (gerador do catálogo), `openspec/` (specs e mudanças).
 
 Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
-`@countries/countries`, `@countries/flag-quiz`.
+`@countries/countries`, `@countries/flag-quiz` (e `@countries/flag-quiz/difficulty`, sem as telas).
 
 ## Regras de dependência
 

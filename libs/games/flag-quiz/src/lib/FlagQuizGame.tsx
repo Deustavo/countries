@@ -20,14 +20,15 @@ import {
   useRef,
   useState,
 } from 'react';
+import { effectiveRoundSize, type QuizConfig, selectPool, startBlocker } from './config';
+import { browserStorage, type ConfigStorage, loadSettings, saveSettings } from './config-storage';
 import {
-  DEFAULT_CONFIG,
-  effectiveRoundSize,
-  type QuizConfig,
-  selectPool,
-  startBlocker,
-} from './config';
-import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
+  activeConfig,
+  customize,
+  DEFAULT_SETTINGS,
+  type QuizSettings,
+  selectDifficulty,
+} from './difficulty';
 import { EndlessHeader } from './EndlessHeader';
 import { feedbackMessage } from './feedback-message';
 import { FlagQuizSetup } from './FlagQuizSetup';
@@ -82,15 +83,6 @@ function loadPage(href: string) {
   window.location.assign(href);
 }
 
-/** `window.localStorage`, ou nada se o navegador o bloquear (acessar pode lançar). */
-function browserStorage(): ConfigStorage | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
 /** Se o usuário está escrevendo: um campo só de leitura, já respondido, não conta. */
 function isTypingTarget(target: EventTarget | null): boolean {
   if (target instanceof HTMLInputElement && target.readOnly) return false;
@@ -113,7 +105,8 @@ export function FlagQuizGame({
   navigate = loadPage,
 }: FlagQuizGameProps) {
   const [phase, setPhase] = useState<Phase>('loading');
-  const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG);
+  const [settings, setSettings] = useState<QuizSettings>(DEFAULT_SETTINGS);
+  const config = useMemo(() => activeConfig(settings, catalog), [settings, catalog]);
   /** Se a configuração foi reaberta pelo resultado (para levar o foco ao título). */
   const [returnedToSetup, setReturnedToSetup] = useState(false);
   const [state, dispatch] = useReducer(roundReducer, initialRoundState);
@@ -150,10 +143,14 @@ export function FlagQuizGame({
   useEffect(() => {
     const resolved = storage ?? browserStorage();
     storageRef.current = resolved;
-    const loaded = resolved ? loadConfig(resolved, knownCodes) : DEFAULT_CONFIG;
-    setConfig(loaded);
-    if (startAt === 'round' && !startBlocker(loaded, selectPool(catalog, loaded).length)) {
-      deal(loaded);
+    const loaded = loadSettings(resolved, knownCodes);
+    setSettings(loaded);
+    const loadedConfig = activeConfig(loaded, catalog);
+    if (
+      startAt === 'round' &&
+      !startBlocker(loadedConfig, selectPool(catalog, loadedConfig).length)
+    ) {
+      deal(loadedConfig);
       setPhase('playing');
     } else {
       setPhase('setup');
@@ -193,7 +190,7 @@ export function FlagQuizGame({
   const newRound = () => closeThen(() => deal(config));
 
   const start = () => {
-    if (storageRef.current) saveConfig(storageRef.current, config);
+    saveSettings(storageRef.current, settings);
     closeThen(() => {
       deal(config);
       setPhase('playing');
@@ -290,7 +287,11 @@ export function FlagQuizGame({
       <FlagQuizSetup
         catalog={catalog}
         config={config}
-        onChange={setConfig}
+        onChange={(edited) => setSettings(customize(edited))}
+        difficulty={settings.difficulty}
+        onDifficultyChange={(difficulty) =>
+          setSettings(selectDifficulty(settings, difficulty, catalog))
+        }
         onStart={start}
         exitHref={exitHref}
         onExit={exit}

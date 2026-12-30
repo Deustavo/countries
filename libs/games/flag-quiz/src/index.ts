@@ -25,16 +25,28 @@ export {
   effectiveRoundSize,
   startBlocker,
   regionCounts,
-  matchesSearch,
 } from './lib/config';
 export type { MaxAttemptsOption, QuizConfig, RoundSizeOption } from './lib/config';
 export {
   CONFIG_STORAGE_KEY,
-  parseStoredConfig,
-  loadConfig,
-  saveConfig,
+  browserStorage,
+  parseStoredSettings,
+  loadSettings,
+  loadDifficulty,
+  saveSettings,
 } from './lib/config-storage';
 export type { ConfigStorage } from './lib/config-storage';
+export {
+  activeConfig,
+  customize,
+  DEFAULT_SETTINGS,
+  DIFFICULTIES,
+  DIFFICULTY_LABELS,
+  levelConfig,
+  selectDifficulty,
+} from './lib/difficulty';
+export type { Difficulty, DifficultyLevel, QuizSettings } from './lib/difficulty';
+export { matchesSearch } from './lib/search';
 export { seededRng, shuffle, sample } from './lib/rng';
 export type { Rng } from './lib/rng';
 export { FlagQuizGame } from './lib/FlagQuizGame';

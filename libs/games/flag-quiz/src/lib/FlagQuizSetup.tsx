@@ -15,7 +15,6 @@ import {
   DEFAULT_CONFIG,
   effectiveRoundSize,
   filterCandidates,
-  matchesSearch,
   MAX_ATTEMPTS_OPTIONS,
   type MaxAttemptsOption,
   MIN_POOL_SIZE,
@@ -28,13 +27,18 @@ import {
   selectPool,
   startBlocker,
 } from './config';
+import { DIFFICULTIES, type Difficulty, DIFFICULTY_LABELS } from './difficulty';
 import { ExitLink } from './GameSheet';
 import { QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
+import { matchesSearch } from './search';
 
 export type FlagQuizSetupProps = {
   catalog: readonly QuizCountry[];
   config: QuizConfig;
+  /** Chamado a cada opção editada à mão; quem controla a tela passa a dificuldade para `custom`. */
   onChange: (config: QuizConfig) => void;
+  difficulty: Difficulty;
+  onDifficultyChange: (difficulty: Difficulty) => void;
   /** Chamado ao acionar "Começar", só quando nada impede a rodada de começar. */
   onStart: () => void;
   /** Para onde o botão "×" (sair) leva. */
@@ -44,6 +48,8 @@ export type FlagQuizSetupProps = {
   /** Leva o foco ao título ao montar (ao voltar do resultado). */
   focusHeadingOnMount?: boolean;
 };
+
+const DIFFICULTY_OPTIONS = DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY_LABELS[d] }));
 
 const SIZE_OPTIONS = ROUND_SIZE_OPTIONS.map((size) => ({
   value: String(size),
@@ -94,12 +100,16 @@ export function FlagQuizSetup({
   catalog,
   config,
   onChange,
+  difficulty,
+  onDifficultyChange,
   onStart,
   exitHref = '/',
   onExit,
   focusHeadingOnMount = false,
 }: FlagQuizSetupProps) {
   const [query, setQuery] = useState('');
+  /** Se foi uma edição que mudou a dificuldade: ela é anunciada, por mudar longe do foco. */
+  const [customizedByEdit, setCustomizedByEdit] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -117,7 +127,17 @@ export function FlagQuizSetup({
   const blocker = startBlocker(config, poolSize);
   const roundSize = effectiveRoundSize(config, poolSize);
 
-  const update = (patch: Partial<QuizConfig>) => onChange({ ...config, ...patch });
+  const update = (patch: Partial<QuizConfig>) => {
+    if (difficulty !== 'custom') setCustomizedByEdit(true);
+    onChange({ ...config, ...patch });
+  };
+
+  const chooseDifficulty = (value: string) => {
+    const chosen = DIFFICULTIES.find((d) => d === value);
+    if (!chosen) return;
+    setCustomizedByEdit(false);
+    onDifficultyChange(chosen);
+  };
 
   const toggleType = (type: QuestionType, checked: boolean) =>
     update({
@@ -161,7 +181,19 @@ export function FlagQuizSetup({
 
       {/* A margem de rolagem tem a altura do rodapé fixo: o item que recebe o foco pelo teclado
           para acima dele, e não por baixo. */}
-      <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mb-40 sm:**:scroll-mb-26 md:px-10 md:py-8">
+      <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mb-40 sm:**:scroll-mb-26 md:gap-6 md:px-10 md:pt-5">
+        <div>
+          <SegmentedControl
+            legend="Dificuldade"
+            options={DIFFICULTY_OPTIONS}
+            value={difficulty}
+            onChange={chooseDifficulty}
+          />
+          <p role="status" className="sr-only">
+            {customizedByEdit && `Dificuldade: ${DIFFICULTY_LABELS.custom}`}
+          </p>
+        </div>
+
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Tipos de pergunta</legend>
           <div className="flex flex-wrap gap-2">

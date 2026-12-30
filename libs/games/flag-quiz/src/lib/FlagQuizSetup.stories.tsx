@@ -2,17 +2,27 @@ import { getCountries } from '@countries/countries';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { DEFAULT_CONFIG, type QuizConfig } from './config';
+import { DEFAULT_CONFIG } from './config';
+import { activeConfig, customize, type QuizSettings, selectDifficulty } from './difficulty';
 import { FlagQuizSetup, type FlagQuizSetupProps } from './FlagQuizSetup';
 import { GameSheet } from './GameSheet';
 
 const catalog = getCountries();
 
 function Controlled(args: FlagQuizSetupProps) {
-  const [config, setConfig] = useState<QuizConfig>(args.config);
+  const [settings, setSettings] = useState<QuizSettings>({
+    difficulty: args.difficulty,
+    custom: args.difficulty === 'custom' ? args.config : null,
+  });
   return (
     <GameSheet>
-      <FlagQuizSetup {...args} config={config} onChange={setConfig} />
+      <FlagQuizSetup
+        {...args}
+        config={activeConfig(settings, catalog)}
+        onChange={(edited) => setSettings(customize(edited))}
+        difficulty={settings.difficulty}
+        onDifficultyChange={(d) => setSettings(selectDifficulty(settings, d, catalog))}
+      />
     </GameSheet>
   );
 }
@@ -22,12 +32,34 @@ const meta: Meta<typeof FlagQuizSetup> = {
   component: FlagQuizSetup,
   parameters: { layout: 'fullscreen', surface: 'none' },
   render: (args) => <Controlled {...args} />,
-  args: { catalog, config: DEFAULT_CONFIG, exitHref: '#', onStart: () => undefined },
+  args: {
+    catalog,
+    config: DEFAULT_CONFIG,
+    difficulty: 'custom',
+    exitHref: '#',
+    onStart: () => undefined,
+  },
 };
 export default meta;
 type Story = StoryObj<typeof FlagQuizSetup>;
 
-export const Padrao: Story = {};
+/** Primeira visita. */
+export const Facil: Story = { args: { difficulty: 'easy' } };
+
+export const Medio: Story = { args: { difficulty: 'medium' } };
+
+export const Dificil: Story = { args: { difficulty: 'hard' } };
+
+export const Customizado: Story = {};
+
+export const EditarViraCustomizado: Story = {
+  args: { difficulty: 'easy' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('checkbox', { name: /^África/ }));
+    await expect(canvas.getByRole('radio', { name: 'Customizado' })).toBeChecked();
+  },
+};
 
 export const SoEuropaSoberanos: Story = {
   args: { config: { ...DEFAULT_CONFIG, regions: ['Europa'], sovereignOnly: true, size: 5 } },

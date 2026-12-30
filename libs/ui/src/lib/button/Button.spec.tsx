@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GearIcon } from '../icons/GearIcon';
-import { Button, buttonClasses } from './Button';
+import { Button, ButtonCaption, buttonClasses } from './Button';
 
 describe('Button', () => {
   it('renderiza um botão do tipo "button" por padrão', () => {
@@ -36,6 +36,25 @@ describe('Button', () => {
     expect(button).not.toHaveClass('px-6');
     expect(button).not.toHaveAttribute('size');
     expect(buttonClasses()).toContain('min-h-13');
+  });
+
+  it('shape "stacked" empilha o texto e a legenda, com a altura mínima do botão comum', () => {
+    render(
+      <Button shape="stacked">
+        Jogar
+        <ButtonCaption id="nivel">Fácil</ButtonCaption>
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: /Jogar\s*Fácil/ });
+    expect(button).toHaveClass('flex-col', 'min-h-13');
+    expect(button).not.toHaveClass('gap-2');
+    expect(screen.getByText('Fácil')).toHaveClass('text-sm');
+    expect(screen.getByText('Fácil')).toHaveAttribute('id', 'nivel');
+  });
+
+  it('a legenda vazia continua ocupando a linha', () => {
+    const { container } = render(<ButtonCaption />);
+    expect(container.firstChild).toHaveClass('block', 'min-h-4');
   });
 
   it('shape "square" troca o padding por um tamanho fixo', () => {

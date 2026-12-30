@@ -18,7 +18,7 @@ test.describe('página inicial', () => {
       .filter({ has: page.getByRole('heading', { name: 'Bandeiras' }) });
     await expect(card).toBeVisible();
     await expect(card).toContainText('Reconheça bandeiras, escreva nomes e ligue os pares');
-    await expect(card.getByRole('link', { name: /Jogar/ })).toHaveText('Jogar');
+    await expect(card.getByRole('link', { name: /Jogar/ })).toContainText('Jogar');
   });
 
   test('"Países no mapa" aparece por último, inativo e com "Em breve"', async ({ page }) => {
@@ -54,6 +54,50 @@ test.describe('página inicial', () => {
     await expect(page.getByText('1 de 10')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
     await expect(page.getByRole('button', { name: 'Começar' })).toHaveCount(0);
+  });
+
+  test('na primeira visita, a dificuldade dentro do botão "Jogar" é "Fácil"', async ({ page }) => {
+    await page.goto('/');
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    await expect(play).toHaveAccessibleDescription('Dificuldade: Fácil');
+
+    const caption = play.getByText('Fácil');
+    const [playBox, captionBox] = [await box(play), await box(caption)];
+    expect(captionBox.x + captionBox.width / 2).toBeCloseTo(playBox.x + playBox.width / 2, 0);
+    const fontSize = (locator: Locator) =>
+      locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(await fontSize(caption)).toBeLessThan(await fontSize(play));
+  });
+
+  test('o botão não muda de tamanho quando a dificuldade aparece, nem com a maior', async ({
+    browser,
+    page,
+  }) => {
+    await storeGameConfig(page);
+    await page.goto('/');
+    await expect(page.getByText('Customizado')).toBeVisible();
+    const loaded = await box(page.getByRole('link', { name: 'Jogar Bandeiras' }));
+
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: page.viewportSize(),
+    });
+    const still = await context.newPage();
+    await still.goto('/');
+    expect(await box(still.getByRole('link', { name: 'Jogar Bandeiras' }))).toEqual(loaded);
+    await context.close();
+  });
+
+  test('com o armazenamento bloqueado, a dificuldade é "Fácil"', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('bloqueado', 'SecurityError');
+        },
+      });
+    });
+    await page.goto('/');
+    await expect(page.getByText('Fácil')).toBeVisible();
   });
 
   test('a engrenagem abre a configuração da rodada', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { flagUrl } from '@countries/countries';
 import { buttonClasses, cx, GameCard, GearIcon, Guilloche, MapIcon } from '@countries/ui';
 import Link from 'next/link';
+import { DifficultyCaption } from '../difficulty';
 import { type GameEntry, gameHref, games, gameSettingsHref, type PlayableGame } from '../games';
 import { ThemeSwitcher } from '../theme';
 
@@ -72,14 +73,21 @@ function GameListCard({ game }: { game: GameEntry }) {
 }
 
 function PlayActions({ game }: { game: PlayableGame }) {
+  const difficultyId = `${game.slug}-dificuldade`;
   return (
     <div className="flex gap-3">
       <Link
         href={gameHref(game)}
-        className={cx(buttonClasses(), 'flex-1')}
+        // A largura mínima cabe a maior dificuldade: o botão não muda quando ela aparece.
+        className={cx(
+          buttonClasses({ shape: game.showsDifficulty ? 'stacked' : 'default' }),
+          'min-w-32 flex-1',
+        )}
         aria-label={`Jogar ${game.title}`}
+        aria-describedby={game.showsDifficulty ? difficultyId : undefined}
       >
         Jogar
+        {game.showsDifficulty && <DifficultyCaption id={difficultyId} />}
       </Link>
       {game.configurable && (
         <Link

@@ -7,26 +7,29 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                       | O que é                                                                                                                                                | Depende de React/DOM?    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                          | não                      |
-| `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                                   | não                      |
-| `src/lib/round.ts` (infinita) | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                                    | não                      |
-| `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                                      | não                      |
-| `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                               | não                      |
-| `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                                              | não                      |
-| `src/lib/attempts-hint.ts`    | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                                              | não                      |
-| `src/lib/config.ts`           | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts`, `matchesSearch` | não                      |
-| `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                                                  | não (recebe o `storage`) |
-| `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                                                     | sim                      |
-| `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                                      | sim                      |
-| `src/lib/EndlessHeader.tsx`   | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                                 | sim                      |
-| `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                                   | sim                      |
-| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                                  | sim                      |
+| Arquivo                       | O que é                                                                                                                               | Depende de React/DOM?    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                         | não                      |
+| `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                  | não                      |
+| `src/lib/round.ts` (infinita) | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                   | não                      |
+| `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                     | não                      |
+| `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                              | não                      |
+| `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                             | não                      |
+| `src/lib/attempts-hint.ts`    | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                             | não                      |
+| `src/lib/config.ts`           | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts` | não                      |
+| `src/lib/difficulty.ts`       | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`            | não                      |
+| `src/lib/search.ts`           | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                   | não                      |
+| `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                         | não (recebe o `storage`) |
+| `src/difficulty.ts`           | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                             | não                      |
+| `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                               | sim                      |
+| `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                     | sim                      |
+| `src/lib/EndlessHeader.tsx`   | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                | sim                      |
+| `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                  | sim                      |
+| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                 | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
-  `config-storage.spec.ts`, `answer-text.spec.ts`, `feedback-message.spec.ts`,
+  `difficulty.spec.ts`, `config-storage.spec.ts`, `answer-text.spec.ts`, `feedback-message.spec.ts`,
   `attempts-hint.spec.ts`). O componente
   só liga estado a UI: mapeia o estado para props (`optionState()`), despacha ações e cuida de
   teclado e foco.
@@ -34,8 +37,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
   `loading` (servidor e primeiro render) → `setup` (`FlagQuizSetup`) ou `playing`
   (a rodada), conforme a prop `startAt`:
   - `startAt="setup"` (padrão): abre na configuração.
-  - `startAt="round"`: começa direto uma rodada com a configuração guardada, ou com a
-    padrão se não houver nenhuma. Se `startBlocker` devolver um motivo, cai em `setup`, com a
+  - `startAt="round"`: começa direto uma rodada com a configuração guardada, ou no
+    nível fácil se não houver nenhuma. Se `startBlocker` devolver um motivo, cai em `setup`, com a
     mensagem dele.
 
   "Começar" salva a configuração e vai para `playing`; "Mudar configuração", no
@@ -101,7 +104,7 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 5. Teste em `questions/questions.spec.tsx`, faça as stories em `questions/questions.stories.tsx`
    e acrescente o tipo a `apps/web-e2e/src/question-types.spec.ts`.
 
-A gravação não muda de versão: `parseStoredConfig` só lê os tipos de `QUESTION_TYPES`. Quem já
+A gravação não muda de versão: `parseStoredSettings` só lê os tipos de `QUESTION_TYPES`. Quem já
 tem uma configuração guardada fica sem o tipo novo até marcá-lo.
 
 ## Composição das telas
@@ -152,10 +155,29 @@ para baixo.
   Mudou margens ou textos? Confira com o maior nome do catálogo em 320, 768 e 1024 px.
 - A `CodeStrip` e o resto da decoração nunca mostram o país antes da resposta.
 
+## Dificuldade
+
+| Nível   | Bandeiras                          | Tentativas |
+| ------- | ---------------------------------- | ---------- |
+| Fácil   | `EASY_CODES`                       | 3          |
+| Médio   | as do fácil + `MEDIUM_EXTRA_CODES` | 2          |
+| Difícil | catálogo inteiro                   | 1          |
+
+- O resto da configuração é o `DEFAULT_CONFIG` nos três. A primeira visita abre no fácil
+  (`DEFAULT_SETTINGS`).
+- `FlagQuizGame` guarda `QuizSettings = { difficulty, custom }`; a configuração em uso é sempre
+  `activeConfig(settings, catalog)`. `custom` são os últimos ajustes do usuário: escolher um nível
+  não os apaga.
+- Editar qualquer opção passa por `customize` e vira "Customizado", mesmo que fique igual a um nível.
+  A busca não é edição. A mudança é anunciada num `role="status"`.
+- **Mudar um nível:** mexa nas listas de `difficulty.ts`. O nível é guardado só pelo nome, então a
+  lista nova vale também para quem já o escolheu. Uma entrada nova do catálogo cai só no difícil;
+  atualize os totais em `difficulty.spec.ts`.
+
 ## Configuração da rodada
 
 - `QuizConfig = { questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`, com `size`
-  em `5 | 10 | 20 | 'endless'` (na tela, "Infinita") e `maxAttempts` em `1 | 2 | 3 | 'unlimited'` (na tela, "Infinitas"; no estado da rodada, `Infinity`). Padrão: todos os tipos, os 6 continentes, sem
+  em `5 | 10 | 20 | 'endless'` (na tela, "Infinita") e `maxAttempts` em `1 | 2 | 3 | 'unlimited'` (na tela, "Infinitas"; no estado da rodada, `Infinity`). `DEFAULT_CONFIG`, a base dos níveis: todos os tipos, os 6 continentes, sem
   filtro, sem exclusões, 10 perguntas e 3 tentativas.
 - `maxAttempts` só vale para "Escrever o nome"; o controle fica sempre ativo, mesmo sem esse tipo.
 - `filterCandidates` aplica continente + soberania (é o que a lista mostra);
@@ -173,18 +195,19 @@ rng, { size: effectiveRoundSize(config, pool.length), types: config.questionType
 ### `localStorage`
 
 - Chave `countries:flag-quiz:config` (`CONFIG_STORAGE_KEY`), valor JSON
-  `{ "version": 3, "questionTypes": [...], "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10, "maxAttempts": 3 }`.
+  `{ "version": 4, "difficulty": "easy", "custom": null }`. `custom` é nulo ou
+  `{ "questionTypes": [...], "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10, "maxAttempts": 3 }`.
 - Só é gravada ao acionar "Começar": nem o início direto nem sair pelo "×" gravam.
-  `parseStoredConfig` valida campo a campo: o
+  `parseStoredSettings` valida `custom` campo a campo: o
   campo inválido volta ao padrão; continentes e códigos desconhecidos são
   descartados; `regions` ou `questionTypes` vazio volta ao padrão; JSON corrompido ou
-  `version` desconhecida → padrão inteiro. As versões 1 (sem `questionTypes` nem
-  `maxAttempts`) e 2 (sem `maxAttempts`) ainda são lidas: o que falta fica com o padrão, e elas só
-  são regravadas na 3 ao "Começar". O antigo `size: 'all'` ("Todas") é lido como `'endless'` em
-  qualquer versão. `loadConfig`/`saveConfig` nunca lançam.
+  `version` desconhecida → nível fácil. As versões 1 (sem `questionTypes` nem
+  `maxAttempts`), 2 (sem `maxAttempts`) e 3, com os campos na raiz, ainda são lidas, como
+  "Customizado": o que falta fica com o padrão, e elas só são regravadas na 4 ao "Começar". O antigo `size: 'all'` ("Todas") é lido como `'endless'` em
+  qualquer versão. `loadSettings`/`saveSettings` nunca lançam.
 - `FlagQuizGame` recebe `storage?` (padrão `window.localStorage`, resolvido no
   `useEffect`). Testes e stories injetam um armazenamento em memória. **Mudou o
-  formato?** Suba a `version` e trate a anterior em `parseStoredConfig`.
+  formato?** Suba a `version` e trate a anterior em `parseStoredSettings`.
 
 ## Aleatoriedade injetável
 
@@ -210,8 +233,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   exatamente uma correta, em posição aleatória; até 2 distratores da mesma região,
   o resto do conjunto. Respostas e distratores vêm só do conjunto (só Oceania →
   opções só da Oceania; conjunto de 4 → sempre essas 4; excluída nunca aparece).
-- Configuração: abre com o padrão ou com o que está guardado; contagem por
-  continente considera a soberania; busca ignora maiúsculas e acentos; "Incluir
+- Configuração: abre no nível fácil ou com o que está guardado; contagem por
+  continente considera a soberania e desconta as excluídas; busca ignora maiúsculas e acentos; "Incluir
   todas"/"Excluir todas" valem só para as visíveis; com menos de 4 bandeiras,
   "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
   começar"; o rodapé (`aria-live`) mostra, uma por linha e com os números em

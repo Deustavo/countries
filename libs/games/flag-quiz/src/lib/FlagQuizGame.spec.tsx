@@ -3,6 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { QuizConfig } from './config';
 import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
+import { EASY_CODES } from './difficulty';
 import { FlagQuizGame } from './FlagQuizGame';
 import { seededRng } from './rng';
 
@@ -466,13 +467,30 @@ describe('FlagQuizGame', () => {
       expect(progress()).toHaveAttribute('aria-valuenow', '0');
       expect(screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' })).toHaveFocus();
       expect(stored(storage)).toEqual({
-        version: 3,
-        questionTypes: ['flag-to-name'],
-        regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
-        sovereignOnly: false,
-        excluded: [],
-        size: 10,
-        maxAttempts: 3,
+        version: 4,
+        difficulty: 'custom',
+        custom: {
+          questionTypes: ['flag-to-name'],
+          regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
+          sovereignOnly: false,
+          excluded: [],
+          size: 10,
+          maxAttempts: 3,
+        },
+      });
+    });
+
+    it('começar num nível guarda a dificuldade sem perder os ajustes', async () => {
+      const storage = memoryStorage({ regions: ['Europa'] });
+      const user = await renderSetup(1, storage);
+      expect(screen.getByRole('radio', { name: 'Customizado' })).toBeChecked();
+      await user.click(screen.getByRole('radio', { name: 'Difícil' }));
+      expect(stored(storage).version).toBe(3);
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(stored(storage)).toMatchObject({
+        version: 4,
+        difficulty: 'hard',
+        custom: { regions: ['Europa'] },
       });
     });
 
@@ -562,8 +580,9 @@ describe('FlagQuizGame', () => {
     it('armazenamento que lança não quebra: abre no padrão e a rodada começa', async () => {
       const user = await renderSetup(1, brokenStorage);
       expect(screen.getByText(/bandeiras selecionadas/).closest('[aria-live]')).toHaveTextContent(
-        '241 bandeiras selecionadas Rodada de 10 perguntas',
+        '57 bandeiras selecionadas Rodada de 10 perguntas',
       );
+      expect(screen.getByRole('radio', { name: 'Fácil' })).toBeChecked();
       await user.click(screen.getByRole('button', { name: 'Começar' }));
       expect(progress()).toHaveAttribute('aria-valuemax', '10');
     });
@@ -574,7 +593,7 @@ describe('FlagQuizGame', () => {
       render(<FlagQuizGame catalog={catalog} rng={seededRng(1)} />);
       await user.click(await screen.findByRole('radio', { name: 'Infinita' }));
       await user.click(screen.getByRole('button', { name: 'Começar' }));
-      expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').size).toBe(
+      expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').custom.size).toBe(
         'endless',
       );
       window.localStorage.clear();
@@ -620,6 +639,27 @@ describe('FlagQuizGame', () => {
       expect(await screen.findByText('1 de 10')).toBeInTheDocument();
       expect(progress()).toHaveAttribute('aria-valuemax', '10');
       expect(storage.data.size).toBe(0);
+    });
+
+    it('sem nada guardado, a rodada é do nível fácil', async () => {
+      const user = userEvent.setup();
+      const storage = emptyStorage();
+      storage.data.set(CONFIG_STORAGE_KEY, 'corrompido');
+      renderRound(storage);
+      const easy = new Set(EASY_CODES.map((code) => getCountry(code)?.name));
+      for (let i = 0; i < 10; i++) {
+        await screen.findByText(`${i + 1} de 10`);
+        for (const img of document.querySelectorAll('main img')) {
+          const code = img.getAttribute('src')?.replace('/flags/', '').replace('.svg', '') ?? '';
+          expect(easy.has(getCountry(code)?.name)).toBe(true);
+        }
+        const giveUp = screen.queryByRole('button', { name: 'Não sei' });
+        const answers = screen.queryByRole('group', { name: 'Opções de resposta' });
+        if (giveUp) await user.click(giveUp);
+        else if (answers) await user.click(within(answers).getAllByRole('button')[0]);
+        else break; // Ligar os pares: basta ter conferido as bandeiras.
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
     });
 
     it('armazenamento que lança: a rodada começa com a configuração padrão', async () => {

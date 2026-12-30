@@ -3,22 +3,28 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
+import { activeConfig, customize, type QuizSettings, selectDifficulty } from './difficulty';
 import { FlagQuizSetup } from './FlagQuizSetup';
 
 const catalog = getCountries();
 
-function renderSetup(initial: Partial<QuizConfig> = {}) {
+/** Por padrão, parte de "Customizado" com o catálogo inteiro; `settings` abre em outra dificuldade. */
+function renderSetup(initial: Partial<QuizConfig> = {}, settings?: QuizSettings) {
   const onStart = vi.fn();
   const changes: QuizConfig[] = [];
   function Controlled() {
-    const [config, setConfig] = useState<QuizConfig>({ ...DEFAULT_CONFIG, ...initial });
+    const [state, setState] = useState<QuizSettings>(
+      settings ?? customize({ ...DEFAULT_CONFIG, ...initial }),
+    );
     return (
       <FlagQuizSetup
         catalog={catalog}
-        config={config}
+        config={activeConfig(state, catalog)}
+        difficulty={state.difficulty}
+        onDifficultyChange={(d) => setState(selectDifficulty(state, d, catalog))}
         onChange={(c) => {
           changes.push(c);
-          setConfig(c);
+          setState(customize(c));
         }}
         onStart={onStart}
         exitHref="/"
@@ -74,7 +80,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     expect(screen.getByRole('link', { name: 'Sair do jogo' })).toHaveAttribute('href', '/');
   });
 
-  it('padrão: os 6 continentes marcados, catálogo inteiro e rodada de 10', () => {
+  it('catálogo inteiro: os 6 continentes marcados, catálogo inteiro e rodada de 10', () => {
     renderSetup();
     const group = screen.getByRole('group', { name: 'Continentes' });
     const chips = within(group).getAllByRole('checkbox');
@@ -357,5 +363,73 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     startButton().focus();
     await user.keyboard('{Enter}');
     expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  describe('dificuldade', () => {
+    const easy: QuizSettings = { difficulty: 'easy', custom: null };
+    const difficultyGroup = () => screen.getByRole('group', { name: 'Dificuldade' });
+    const difficultyRadio = (name: string) =>
+      within(difficultyGroup()).getByRole('radio', { name });
+    const attempts = (name: string) => within(attemptsGroup()).getByRole('radio', { name });
+
+    it('é o primeiro grupo da tela, com as quatro opções', () => {
+      renderSetup({}, easy);
+      expect(within(screen.getByRole('main')).getAllByRole('group')[0]).toBe(difficultyGroup());
+      const labels = within(difficultyGroup())
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent);
+      expect(labels).toEqual(['Fácil', 'Médio', 'Difícil', 'Customizado']);
+      expect(difficultyRadio('Fácil')).toBeChecked();
+    });
+
+    it('cada nível muda as bandeiras, as contagens e as tentativas', async () => {
+      const { user, changes } = renderSetup({}, easy);
+      expect(summary()).toHaveTextContent('57 bandeiras selecionadas Rodada de 10 perguntas');
+      expect(chip('Oceania')).toHaveAccessibleName(/\(2\)$/);
+      expect(attempts('3')).toBeChecked();
+      await user.click(difficultyRadio('Médio'));
+      expect(summary()).toHaveTextContent('157 bandeiras selecionadas');
+      expect(attempts('2')).toBeChecked();
+      await user.click(difficultyRadio('Difícil'));
+      expect(summary()).toHaveTextContent('241 bandeiras selecionadas');
+      expect(chip('Oceania')).toHaveAccessibleName(/\(26\)$/);
+      expect(attempts('1')).toBeChecked();
+      expect(changes).toHaveLength(0);
+    });
+
+    it.each<[string, () => HTMLElement]>([
+      ['tipo de pergunta', () => typeChip('Ligar os pares')],
+      ['continente', () => chip('África')],
+      ['soberania', () => screen.getByRole('switch')],
+      ['tamanho', () => sizeRadio('20')],
+      ['tentativas', () => attempts('1')],
+    ])('editar %s muda para "Customizado" e anuncia', async (_, control) => {
+      const { user } = renderSetup({}, easy);
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      await user.click(control());
+      expect(difficultyRadio('Customizado')).toBeChecked();
+      expect(screen.getByRole('status')).toHaveTextContent('Dificuldade: Customizado');
+    });
+
+    it('excluir uma bandeira tira só ela do nível; buscar não muda a dificuldade', async () => {
+      const { user } = renderSetup({}, easy);
+      await toggleList(user);
+      await user.type(screen.getByRole('searchbox', { name: 'Buscar bandeira' }), 'bra');
+      expect(difficultyRadio('Fácil')).toBeChecked();
+      await user.click(tile('Brasil'));
+      expect(difficultyRadio('Customizado')).toBeChecked();
+      expect(summary()).toHaveTextContent('56 bandeiras selecionadas');
+    });
+
+    it('um nível desfaz os ajustes, e "Customizado" os traz de volta', async () => {
+      const { user } = renderSetup({ regions: ['Europa'], size: 5 });
+      await user.click(difficultyRadio('Médio'));
+      expect(sizeRadio('10')).toBeChecked();
+      expect(chip('Ásia')).toBeChecked();
+      await user.click(difficultyRadio('Customizado'));
+      expect(sizeRadio('5')).toBeChecked();
+      expect(chip('Ásia')).not.toBeChecked();
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
   });
 });

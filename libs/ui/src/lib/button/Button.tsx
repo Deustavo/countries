@@ -1,18 +1,21 @@
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../cx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger';
 
-export type ButtonShape = 'default' | 'square';
+export type ButtonShape = 'default' | 'square' | 'stacked';
 
 /** `compact`: 44 px de altura e menos margem lateral, para cabeçalhos. */
 export type ButtonSize = 'default' | 'compact';
 
 export type ButtonStyleOptions = {
   variant?: ButtonVariant;
-  /** `square`: só um ícone, com a mesma altura do botão comum. Exige `aria-label`. */
+  /**
+   * `square`: só um ícone, com a mesma altura do botão comum. Exige `aria-label`.
+   * `stacked`: texto com uma `ButtonCaption` embaixo, também com a mesma altura.
+   */
   shape?: ButtonShape;
-  /** Só vale para o formato comum: `square` tem tamanho fixo. */
+  /** Só vale para o formato comum: os outros têm altura própria. */
   size?: ButtonSize;
   fullWidth?: boolean;
 };
@@ -22,7 +25,10 @@ const sizes: Record<ButtonSize, string> = {
   compact: 'min-h-11 px-4 py-1',
 };
 
-const SQUARE = 'size-13 shrink-0';
+const shapes: Record<Exclude<ButtonShape, 'default'>, string> = {
+  square: 'size-13 shrink-0 gap-2',
+  stacked: 'min-h-13 flex-col px-6 py-1.5 leading-5',
+};
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110',
@@ -41,15 +47,29 @@ export function buttonClasses({
   fullWidth = false,
 }: ButtonStyleOptions = {}) {
   return cx(
-    'inline-flex items-center justify-center gap-2 rounded-button',
+    'inline-flex items-center justify-center rounded-button',
     'text-base font-bold select-none',
     'transition-[background-color,filter] duration-100',
     'not-aria-disabled:active:brightness-90',
     'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
     'aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-    shape === 'square' ? SQUARE : sizes[size],
+    shape === 'default' ? cx('gap-2', sizes[size]) : shapes[shape],
     variants[variant],
     fullWidth && 'w-full',
+  );
+}
+
+export type ButtonCaptionProps = { id?: string; children?: ReactNode };
+
+/**
+ * Segunda linha, menor, de um botão `shape: 'stacked'`. Vazia, continua ocupando o lugar, para o
+ * botão não crescer quando o texto chega depois.
+ */
+export function ButtonCaption({ id, children }: ButtonCaptionProps) {
+  return (
+    <span id={id} className="block min-h-4 text-sm leading-4 font-medium">
+      {children}
+    </span>
   );
 }
 

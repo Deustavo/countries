@@ -7,19 +7,21 @@ import {
   ROUND_SIZE_OPTIONS,
   type RoundSizeOption,
 } from './config';
+import { DEFAULT_SETTINGS, DIFFICULTIES, type Difficulty, type QuizSettings } from './difficulty';
 import { QUESTION_TYPES, type QuestionType } from './round';
 
 /**
- * Chave no `localStorage`; valor: JSON
- * `{ version: 3, questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`.
+ * Chave no `localStorage`; valor: JSON `{ version: 4, difficulty, custom }`, com `custom` nulo ou
+ * `{ questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`.
  */
 export const CONFIG_STORAGE_KEY = 'countries:flag-quiz:config';
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 /**
- * As versões anteriores só têm campos a menos, que ficam com o padrão: a 2 não tem `maxAttempts`,
- * e a 1 também não tem `questionTypes`.
+ * Antes dos níveis de dificuldade, os campos da configuração ficavam na raiz. Estas versões só têm
+ * campos a menos, que ficam com o padrão: a 2 não tem `maxAttempts`, e a 1 também não tem
+ * `questionTypes`.
  */
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, STORAGE_VERSION];
+const FLAT_VERSIONS: readonly unknown[] = [1, 2, 3];
 
 export type ConfigStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -51,20 +53,8 @@ function parseExcluded(value: unknown, knownCodes: ReadonlySet<string>): string[
   return [...new Set(codes)];
 }
 
-/**
- * Lê a configuração guardada. Cada campo é validado isoladamente: o que for inválido
- * vira o padrão daquele campo. JSON corrompido ou versão desconhecida → padrão inteiro.
- */
-export function parseStoredConfig(raw: string | null, knownCodes: ReadonlySet<string>): QuizConfig {
-  if (raw === null) return DEFAULT_CONFIG;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return DEFAULT_CONFIG;
-  }
-  if (!isRecord(data) || !READABLE_VERSIONS.includes(data.version)) return DEFAULT_CONFIG;
-
+/** Valida cada campo isoladamente: o que for inválido vira o padrão daquele campo. */
+function parseConfig(data: Record<string, unknown>, knownCodes: ReadonlySet<string>): QuizConfig {
   return {
     questionTypes: parseQuestionTypes(data.questionTypes),
     regions: parseRegions(data.regions),
@@ -77,19 +67,64 @@ export function parseStoredConfig(raw: string | null, knownCodes: ReadonlySet<st
   };
 }
 
-/** Lê do armazenamento; nunca lança (armazenamento bloqueado ou indisponível → padrão). */
-export function loadConfig(storage: ConfigStorage, knownCodes: ReadonlySet<string>): QuizConfig {
+/**
+ * Lê o que está guardado. Versões anteriores à dificuldade viram "Customizado". JSON corrompido ou
+ * versão desconhecida → nível padrão.
+ */
+export function parseStoredSettings(
+  raw: string | null,
+  knownCodes: ReadonlySet<string>,
+): QuizSettings {
+  if (raw === null) return DEFAULT_SETTINGS;
+  let data: unknown;
   try {
-    return parseStoredConfig(storage.getItem(CONFIG_STORAGE_KEY), knownCodes);
+    data = JSON.parse(raw);
   } catch {
-    return DEFAULT_CONFIG;
+    return DEFAULT_SETTINGS;
+  }
+  if (!isRecord(data)) return DEFAULT_SETTINGS;
+  if (FLAT_VERSIONS.includes(data.version))
+    return { difficulty: 'custom', custom: parseConfig(data, knownCodes) };
+  if (data.version !== STORAGE_VERSION) return DEFAULT_SETTINGS;
+
+  const custom = isRecord(data.custom) ? parseConfig(data.custom, knownCodes) : null;
+  const stored = data.difficulty;
+  const difficulty = DIFFICULTIES.find((d) => d === stored) ?? 'custom';
+  // "Customizado" precisa dos ajustes; sem eles, vale o nível padrão.
+  if (difficulty === 'custom' && !custom) return DEFAULT_SETTINGS;
+  return { difficulty, custom };
+}
+
+/** `window.localStorage`, ou nada se o navegador o bloquear (acessar pode lançar). */
+export function browserStorage(): ConfigStorage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
   }
 }
 
-/** Grava no armazenamento; nunca lança (cota, modo privado ou bloqueio são ignorados). */
-export function saveConfig(storage: ConfigStorage, config: QuizConfig): void {
+/** Lê do armazenamento; nunca lança (armazenamento bloqueado ou indisponível → padrão). */
+export function loadSettings(
+  storage: ConfigStorage | undefined,
+  knownCodes: ReadonlySet<string>,
+): QuizSettings {
   try {
-    storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, ...config }));
+    return parseStoredSettings(storage?.getItem(CONFIG_STORAGE_KEY) ?? null, knownCodes);
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+/** Só a dificuldade guardada, para quem não tem o catálogo (a página inicial). */
+export function loadDifficulty(storage: ConfigStorage | undefined): Difficulty {
+  return loadSettings(storage, new Set()).difficulty;
+}
+
+/** Grava no armazenamento; nunca lança (cota, modo privado ou bloqueio são ignorados). */
+export function saveSettings(storage: ConfigStorage | undefined, settings: QuizSettings): void {
+  try {
+    storage?.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, ...settings }));
   } catch {
     // Sem armazenamento, a rodada continua; só não lembra a escolha.
   }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GearIcon } from '../icons/GearIcon';
-import { Button } from './Button';
+import { Button, ButtonCaption } from './Button';
 
 const meta: Meta<typeof Button> = {
   title: 'Componentes/Button',
@@ -26,6 +26,22 @@ export const Quadrado: Story = {
     children: <GearIcon />,
   },
 };
+/** Duas linhas na altura do botão comum: a ação e, menor, um detalhe dela. */
+export const ComLegenda: Story = {
+  args: {
+    shape: 'stacked',
+    children: (
+      <>
+        Jogar
+        <ButtonCaption>Fácil</ButtonCaption>
+      </>
+    ),
+  },
+};
+export const ComLegendaSecondary: Story = { args: { ...ComLegenda.args, variant: 'secondary' } };
+export const ComLegendaDesabilitado: Story = {
+  args: { ...ComLegenda.args, 'aria-disabled': true },
+};
 /** Mais baixo, com 44 px: cabe em cabeçalhos. */
 export const Compacto: Story = {
   args: { variant: 'secondary', size: 'compact', children: 'Encerrar' },
@@ -40,6 +56,7 @@ export const SecondaryNaCapa: Story = { ...Secondary, parameters: { surface: 'co
 export const SuccessNaCapa: Story = { ...Success, parameters: { surface: 'cover' } };
 export const DangerNaCapa: Story = { ...Danger, parameters: { surface: 'cover' } };
 export const QuadradoNaCapa: Story = { ...Quadrado, parameters: { surface: 'cover' } };
+export const ComLegendaNaCapa: Story = { ...ComLegenda, parameters: { surface: 'cover' } };
 export const FullWidth: Story = {
   args: { fullWidth: true },
   decorators: [(Story) => <div className="w-80">{Story()}</div>],

@@ -1,4 +1,4 @@
-import { foldAccents, type Region } from '@countries/countries';
+import type { Region } from '@countries/countries';
 import { OPTIONS_PER_QUESTION, QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
 export type RoundSizeOption = 5 | 10 | 20 | 'endless';
@@ -41,6 +41,10 @@ export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'endle
 
 export const MAX_ATTEMPTS_OPTIONS: readonly MaxAttemptsOption[] = [1, 2, 3, 'unlimited'];
 
+/**
+ * Base dos níveis de dificuldade e padrão de cada campo guardado que for inválido. A primeira visita
+ * não usa esta configuração, e sim a do nível fácil (`DEFAULT_SETTINGS`, em `difficulty.ts`).
+ */
 export const DEFAULT_CONFIG: QuizConfig = {
   questionTypes: [...QUESTION_TYPES],
   regions: [...REGIONS],
@@ -83,17 +87,14 @@ export function startBlocker(config: QuizConfig, poolSize: number): 'pool' | 'ty
   return config.questionTypes.length === 0 ? 'types' : undefined;
 }
 
-/** Quantas bandeiras cada continente traz, considerando o filtro de soberania. */
+/** Quantas bandeiras cada continente traz, marcado ou não, sem os não soberanos (se filtrados) e os excluídos. */
 export function regionCounts(
   catalog: readonly QuizCountry[],
   config: QuizConfig,
 ): Record<Region, number> {
   const counts = Object.fromEntries(REGIONS.map((r) => [r, 0])) as Record<Region, number>;
-  for (const c of catalog) if (passesSovereignty(c, config)) counts[c.region]++;
+  const excluded = new Set(config.excluded);
+  for (const c of catalog)
+    if (passesSovereignty(c, config) && !excluded.has(c.code)) counts[c.region]++;
   return counts;
-}
-
-/** Busca por nome que ignora maiúsculas e acentos ("sao" encontra "São Tomé e Príncipe"). */
-export function matchesSearch(name: string, query: string): boolean {
-  return foldAccents(name).includes(foldAccents(query.trim()));
 }

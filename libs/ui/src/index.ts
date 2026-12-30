@@ -1,6 +1,7 @@
 export { cx } from './lib/cx';
-export { Button, buttonClasses } from './lib/button/Button';
+export { Button, ButtonCaption, buttonClasses } from './lib/button/Button';
 export type {
+  ButtonCaptionProps,
   ButtonProps,
   ButtonShape,
   ButtonStyleOptions,

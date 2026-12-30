@@ -15,6 +15,8 @@ export type PlayableGame = GameInfo & {
   previewFlags: string[];
   /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
   configurable?: boolean;
+  /** Se o botão "Jogar" mostra, numa segunda linha, a dificuldade guardada do jogo de bandeiras. */
+  showsDifficulty?: boolean;
 };
 
 /** Jogo anunciado que ainda não existe: sem rota, aparece inativo, com "Em breve". */
@@ -30,6 +32,7 @@ export const games: GameEntry[] = [
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
     configurable: true,
+    showsDifficulty: true,
   },
   {
     slug: 'mapa',

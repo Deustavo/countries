@@ -67,6 +67,7 @@ export const games: GameEntry[] = [
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
     configurable: true,
+    showsDifficulty: true,
   },
   {
     slug: 'mapa',
@@ -80,6 +81,10 @@ export const games: GameEntry[] = [
 A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`,
 que sempre começa a jogar, e `gameSettingsHref(game)` monta `/jogos/<slug>/configurar`. O
 cartão só mostra a engrenagem, que leva à configuração, nos jogos com `configurable: true`.
+Com `showsDifficulty: true`, o botão "Jogar" mostra, numa segunda linha menor, a dificuldade guardada do jogo de
+bandeiras (`src/difficulty.tsx`). Ela só é conhecida no cliente: o HTML do servidor reserva a linha
+vazia. Importe de `@countries/flag-quiz/difficulty`, e não de `@countries/flag-quiz`, que traria o
+jogo e o catálogo para a página inicial.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
 dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
 `getGame(slug)` fornece título e descrição aos metadados da rota.

@@ -3,7 +3,6 @@ import {
   DEFAULT_CONFIG,
   effectiveRoundSize,
   filterCandidates,
-  matchesSearch,
   MIN_POOL_SIZE,
   type QuizConfig,
   regionCounts,
@@ -111,15 +110,9 @@ describe('configuração da rodada', () => {
       Oceania: 14,
       Antártida: 0,
     });
-  });
-
-  it('a busca ignora maiúsculas e acentos', () => {
-    expect(matchesSearch('São Tomé e Príncipe', 'sao')).toBe(true);
-    expect(matchesSearch('São Tomé e Príncipe', 'TOME')).toBe(true);
-    expect(matchesSearch('Japão', 'japao')).toBe(true);
-    expect(matchesSearch('Brasil', 'sao')).toBe(false);
-    expect(matchesSearch('Brasil', '')).toBe(true);
-    const found = catalog.filter((c) => matchesSearch(c.name, 'sao')).map((c) => c.name);
-    expect(found).toContain('São Tomé e Príncipe');
+    // O Brasil sai das Américas mesmo com o continente desmarcado.
+    const counts = regionCounts(catalog, config({ excluded: ['BR', 'FR'], regions: ['Europa'] }));
+    expect(counts['Américas']).toBe(48);
+    expect(counts.Europa).toBe(55);
   });
 });

@@ -18,7 +18,8 @@
     "paths": {
       "@countries/ui": ["./libs/ui/src/index.ts"],
       "@countries/countries": ["./libs/countries/src/index.ts"],
-      "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"]
+      "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"],
+      "@countries/flag-quiz/difficulty": ["./libs/games/flag-quiz/src/difficulty.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
