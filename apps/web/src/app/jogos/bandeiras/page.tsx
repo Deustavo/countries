@@ -6,7 +6,7 @@ import { getFlagQuizCatalog } from './catalog';
 const game = getGame('bandeiras');
 
 export const metadata: Metadata = {
-  title: `${game.title} — Países`,
+  title: game.title,
   description: game.description,
 };
 

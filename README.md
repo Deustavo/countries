@@ -1,4 +1,4 @@
-# Países
+# Devorador de países
 
 Jogos curtos, no estilo Duolingo, para aprender sobre os países do mundo. O primeiro
 é **Bandeiras**: rodadas que misturam escolher o país, escolher a bandeira, escrever o

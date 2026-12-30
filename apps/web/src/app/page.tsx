@@ -1,37 +1,54 @@
 import { flagUrl } from '@countries/countries';
-import { buttonClasses, cx, GameCard, GearIcon, Guilloche, MapIcon } from '@countries/ui';
-import Link from 'next/link';
+import {
+  buttonClasses,
+  cx,
+  GameCard,
+  GearIcon,
+  Guilloche,
+  MapIcon,
+  screenMotion,
+} from '@countries/ui';
+import type { CSSProperties } from 'react';
 import { DifficultyCaption } from '../difficulty';
 import { type GameEntry, gameHref, games, gameSettingsHref, type PlayableGame } from '../games';
+import { HomeScreen, LeaveLink } from '../home-screen';
 import { ThemeSwitcher } from '../theme';
 
 /** O cabeçalho e o conteúdo usam a mesma largura e as mesmas margens laterais. */
 const container = 'mx-auto w-full max-w-4xl px-4 md:px-7';
 
+/** Cada elemento sobe ao abrir a página, um pouco depois do anterior (`riseOrder`). */
+const rise = cx(
+  screenMotion(),
+  'motion-safe:starting:[translate:0_100dvh] motion-safe:delay-(--rise-delay)',
+);
+const riseOrder = (order: number) => ({ '--rise-delay': `${order * 60}ms` }) as CSSProperties;
+
 export default function HomePage() {
   return (
-    <>
-      <header className={cx(container, 'flex items-center gap-3 py-4')}>
-        <span className="text-2xl font-bold">Countries</span>
+    <HomeScreen>
+      <header className={cx(container, 'flex items-center gap-3 py-4', rise)} style={riseOrder(0)}>
+        <h1 className="text-2xl leading-none font-semibold min-[24rem]:text-3xl sm:text-5xl">
+          Devorador de países
+        </h1>
         {/* A margem negativa alinha o ícone, e não a área de toque, à borda do conteúdo. */}
         <ThemeSwitcher className="-mr-2.5 ml-auto" />
       </header>
 
-      <main className={cx(container, 'pt-6 pb-8 md:pt-12')}>
-        <h1 className="text-[2.625rem] leading-none font-semibold text-balance md:text-5xl lg:text-6xl">
-          Aprenda o mundo jogando
-        </h1>
-        <p className="mt-4 text-xl">Joguinhos para te ajudar a decorar os países</p>
+      <main className={cx(container, 'pb-8')}>
+        <p className={cx('text-xl', rise)} style={riseOrder(1)}>
+          Joguinhos para te ajudar a decorar os países
+        </p>
 
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-10">
-          {games.map((game) => (
-            <li key={game.slug} className="flex">
+        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {games.map((game, index) => (
+            <li key={game.slug} className={cx('flex', rise)} style={riseOrder(index + 2)}>
               <GameListCard game={game} />
             </li>
           ))}
         </ul>
       </main>
-    </>
+    </HomeScreen>
   );
 }
 
@@ -76,7 +93,7 @@ function PlayActions({ game }: { game: PlayableGame }) {
   const difficultyId = `${game.slug}-dificuldade`;
   return (
     <div className="flex gap-3">
-      <Link
+      <LeaveLink
         href={gameHref(game)}
         className={cx(
           buttonClasses({ shape: game.showsDifficulty ? 'stacked' : 'default' }),
@@ -87,15 +104,15 @@ function PlayActions({ game }: { game: PlayableGame }) {
       >
         Jogar
         {game.showsDifficulty && <DifficultyCaption id={difficultyId} />}
-      </Link>
+      </LeaveLink>
       {game.configurable && (
-        <Link
+        <LeaveLink
           href={gameSettingsHref(game)}
           className={buttonClasses({ variant: 'secondary', shape: 'square' })}
           aria-label={`Configurar ${game.title}`}
         >
           <GearIcon />
-        </Link>
+        </LeaveLink>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-# Países — site de jogos educativos sobre países
+# Devorador de países — site de jogos educativos sobre países
 
 Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
 mundo. O primeiro jogo é **Bandeiras**: rodadas que misturam escolher o país, escolher a

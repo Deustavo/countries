@@ -8,10 +8,14 @@ async function box(locator: Locator) {
 }
 
 test.describe('página inicial', () => {
+  // As medidas são da página parada; a subida e a descida estão em home-transition.spec.ts.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
   test('lista o jogo "Bandeiras" com descrição e botão Jogar', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprenda o mundo jogando');
+    await expect(page).toHaveTitle('Devorador de países');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Devorador de países');
 
     const card = page
       .getByRole('article')
@@ -19,6 +23,17 @@ test.describe('página inicial', () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText('Reconheça bandeiras, escreva nomes e ligue os pares');
     await expect(card.getByRole('link', { name: /Jogar/ })).toContainText('Jogar');
+  });
+
+  test('o site tem ícone próprio', async ({ page }) => {
+    await page.goto('/');
+    const icons = page.locator('link[rel="icon"], link[rel="apple-touch-icon"]');
+    await expect(icons).toHaveCount(3);
+    for (const icon of await icons.all()) {
+      const response = await page.request.get((await icon.getAttribute('href')) ?? '');
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toMatch(/^image\//);
+    }
   });
 
   test('"Países no mapa" aparece por último, inativo e com "Em breve"', async ({ page }) => {
@@ -35,7 +50,7 @@ test.describe('página inicial', () => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
-    await expect(page).toHaveTitle('Bandeiras — Países');
+    await expect(page).toHaveTitle('Bandeiras — Devorador de países');
     await expect(
       page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeFocused();
@@ -80,6 +95,7 @@ test.describe('página inicial', () => {
 
     const context = await browser.newContext({
       javaScriptEnabled: false,
+      reducedMotion: 'reduce',
       viewport: page.viewportSize(),
     });
     const still = await context.newPage();
@@ -104,7 +120,7 @@ test.describe('página inicial', () => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras\/configurar$/);
-    await expect(page).toHaveTitle('Configurar Bandeiras — Países');
+    await expect(page).toHaveTitle('Configurar Bandeiras — Devorador de países');
     await expect(page.getByRole('heading', { name: 'Configure sua rodada' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Opções de resposta' })).toHaveCount(0);
@@ -140,7 +156,7 @@ test.describe('página inicial', () => {
     await expect(card.getByRole('link')).toHaveCount(2);
   });
 
-  test('os jogos ficam em grade abaixo do título, em cartões quadrados com os botões embaixo', async ({
+  test('os jogos ficam em grade abaixo da introdução, em cartões quadrados com os botões embaixo', async ({
     page,
   }) => {
     await page.goto('/');
@@ -184,17 +200,15 @@ test.describe('página inicial', () => {
   test('o cabeçalho segue as margens do conteúdo', async ({ page }) => {
     await page.goto('/');
     const header = page.getByRole('banner');
-    const brand = header.getByText('Countries');
     const themeIcon = header.getByRole('switch').locator('svg');
-    const title = page.getByRole('heading', { level: 1 });
+    const title = header.getByRole('heading', { level: 1, name: 'Devorador de países' });
     const list = page.getByRole('main').getByRole('list');
 
     for (const width of [1600, 1280, 768, 412]) {
       await page.setViewportSize({ width, height: 800 });
-      const [brandBox, iconBox] = [await box(brand), await box(themeIcon)];
+      const iconBox = await box(themeIcon);
       const [titleBox, listBox] = [await box(title), await box(list)];
-      expect(brandBox.x).toBeCloseTo(titleBox.x, 0);
-      expect(brandBox.x).toBeCloseTo(listBox.x, 0);
+      expect(titleBox.x).toBeCloseTo(listBox.x, 0);
       expect(iconBox.x + iconBox.width).toBeCloseTo(listBox.x + listBox.width, 0);
     }
   });

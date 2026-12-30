@@ -3,9 +3,14 @@ import type { Metadata } from 'next';
 import { ThemeSync } from '../theme';
 import './global.css';
 
+const siteName = 'Devorador de países';
+
 export const metadata: Metadata = {
-  title: 'Países — jogos para aprender o mundo',
+  // As páginas dos jogos declaram só o próprio título; o nome do site entra pelo `template`.
+  title: { default: siteName, template: `%s — ${siteName}` },
   description: 'Jogos curtos para aprender bandeiras e países do mundo.',
+  applicationName: siteName,
+  openGraph: { siteName, locale: 'pt_BR', type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

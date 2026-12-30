@@ -1,5 +1,5 @@
-import { CloseIcon, cx, Paper } from '@countries/ui';
-import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react';
+import { CloseIcon, cx, Paper, screenMotion, useScreenClosed } from '@countries/ui';
+import { type MouseEvent, type ReactNode, useRef } from 'react';
 
 export type GameSheetProps = {
   /** Página dupla, com dobra a partir de `md`; sem ela, uma página única e mais estreita. */
@@ -23,18 +23,7 @@ export type GameSheetProps = {
 export function GameSheet({ spread = false, closing = false, onClosed, children }: GameSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!closing) return;
-    let active = true;
-    // Sem transição (movimento reduzido, jsdom), a lista é vazia e o fim é imediato.
-    const animations = sheetRef.current?.getAnimations?.() ?? [];
-    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (active) onClosed?.();
-    });
-    return () => {
-      active = false;
-    };
-  }, [closing, onClosed]);
+  useScreenClosed(sheetRef, closing, onClosed);
 
   return (
     <div className="overflow-clip">
@@ -44,11 +33,8 @@ export function GameSheet({ spread = false, closing = false, onClosed, children 
         inert={closing}
         className={cx(
           'flex min-h-dvh flex-col p-2 md:px-6 md:pt-[max(1.75rem,50dvh_-_21.5rem)] md:pb-7 lg:px-12',
-          'motion-safe:transition-[translate] motion-safe:starting:[translate:0_100%]',
-          // `duration-*` também só com `motion-safe:`: sozinho, ele anima todas as propriedades.
-          closing
-            ? '[translate:0_100%] motion-safe:duration-300 motion-safe:ease-in'
-            : 'motion-safe:duration-500 motion-safe:ease-out',
+          'motion-safe:starting:[translate:0_100%]',
+          screenMotion(closing),
         )}
       >
         <Paper

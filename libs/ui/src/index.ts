@@ -1,4 +1,6 @@
 export { cx } from './lib/cx';
+export { screenMotion } from './lib/screen-motion/screen-motion';
+export { useScreenClosed } from './lib/screen-motion/useScreenClosed';
 export { Button, ButtonCaption, buttonClasses } from './lib/button/Button';
 export type {
   ButtonCaptionProps,

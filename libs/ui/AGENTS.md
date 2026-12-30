@@ -36,6 +36,7 @@ src/
   lib/
     cx.ts                      # junta classes
     key.ts                     # forma de tecla dos botões e das escolhas
+    screen-motion/             # subida e descida das telas (`screenMotion`, `useScreenClosed`)
     theme/theme.ts             # tema do site: ler, aplicar, guardar e script inicial
     <nome-em-kebab>/
       <NomeEmPascal>.tsx       # componente (export nomeado, nunca default)

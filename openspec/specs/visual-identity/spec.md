@@ -14,7 +14,7 @@ A página inicial SHALL ter a aparência de uma capa de passaporte, com o cartã
 - **THEN** ele vê o fundo azul-marinho, os textos dourados e o cartão "Bandeiras" com moldura, brasão e as bandeiras de exemplo
 
 ### Requirement: Lista de jogos na página inicial
-A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um cartão quadrado por jogo e, de cima para baixo, a ilustração, o texto e os botões. Quando o conteúdo não couber no quadrado, o cartão MUST crescer na altura, sem cortar nada. Os elementos do cabeçalho MUST seguir as mesmas margens laterais do conteúdo.
+A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um cartão quadrado por jogo e, de cima para baixo, a ilustração, o texto e os botões. Quando o conteúdo não couber no quadrado, o cartão MUST crescer na altura, sem cortar nada. O cabeçalho MUST ter o título, com o nome do site, e o botão de tema, e seguir as mesmas margens laterais do conteúdo.
 
 #### Scenario: Página inicial no desktop
 - **WHEN** a página inicial é exibida em uma tela de 1280 px de largura
@@ -30,7 +30,7 @@ A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um 
 
 #### Scenario: Cabeçalho alinhado
 - **WHEN** a página inicial é exibida em qualquer largura de tela
-- **THEN** o nome do site começa na mesma margem do título e da grade de cartões, e o ícone do tema termina na borda direita da grade
+- **THEN** o título, no cabeçalho, começa na mesma margem da grade de cartões, e o ícone do tema termina na borda direita da grade
 
 ### Requirement: Telas de jogo sobre papel
 A configuração, a pergunta e o resultado SHALL ser exibidos sobre uma página de papel de passaporte. O papel MUST ter as mesmas cores nos dois temas.
@@ -158,3 +158,22 @@ Os botões com fundo ou moldura, os links com aparência de botão e as escolhas
 #### Scenario: Base visível nos dois temas
 - **WHEN** a página inicial é exibida no tema escuro ou no claro
 - **THEN** a base dos botões se distingue da face do botão e do fundo da página
+
+### Requirement: Entrada e saída da página inicial
+Ao abrir a página inicial, os seus elementos SHALL subir a partir de baixo da tela até o lugar, um pouco depois um do outro, com o mesmo movimento da folha do jogo e sem criar rolagem. Ao sair dela para outra página do site, tudo SHALL descer até sair da tela, e a outra página MUST abrir somente depois disso. Com movimento reduzido, as duas trocas MUST ser imediatas.
+
+#### Scenario: Abrir a página inicial
+- **WHEN** o usuário abre a página inicial ou volta para ela
+- **THEN** o título, a frase e os cartões sobem até o lugar, nessa ordem
+
+#### Scenario: Sair para o jogo
+- **WHEN** o usuário aciona "Jogar" ou a engrenagem
+- **THEN** a página inicial desce inteira e, depois, a folha do jogo sobe
+
+#### Scenario: Voltar pelo navegador
+- **WHEN** o usuário entra no jogo e volta com o botão do navegador
+- **THEN** a página inicial está visível e responde
+
+#### Scenario: Movimento reduzido
+- **WHEN** o sistema do usuário pede movimento reduzido
+- **THEN** a página inicial abre e fecha sem animação

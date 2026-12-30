@@ -26,6 +26,11 @@ componentes visuais e dados ficam nas libs.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
 - `layout.tsx` declara `lang="pt-BR"`. Todos os textos visíveis ficam em pt-BR.
+- O nome do site, "Devorador de países", fica em `siteName` no `layout.tsx`, que o acrescenta ao
+  título de cada página (`title.template`). As páginas declaram só o próprio título. O `<h1>` da
+  página inicial repete o nome.
+- O ícone do site é `src/app/icon.svg`. `favicon.ico` (16, 32 e 48 px) e `apple-icon.png` (180 px,
+  sem cantos arredondados), na mesma pasta, são cópias dele: mudou o SVG, gere os dois de novo.
 - `public/flags/*.svg` é gerado por `npx nx run countries:generate`: não edite à mão.
 
 ## Capa e papel
@@ -33,9 +38,15 @@ componentes visuais e dados ficam nas libs.
 - A página inicial é a **capa** do passaporte: usa os tokens direto sobre o fundo do site. As
   telas de jogo ficam sobre o **papel** (`Paper`, de `@countries/ui`), que vem da lib do jogo.
   As regras das duas superfícies estão em `libs/ui/AGENTS.md`.
-- O título fica no topo e os jogos, em uma grade abaixo dele: cartões quadrados, dois por linha
+- O título (`<h1>`) fica no cabeçalho, ao lado do botão de tema. Abaixo vêm a frase de introdução e
+  os jogos, em uma grade: cartões quadrados, dois por linha
   (um no celular), com a ilustração em cima, o texto no meio e os botões embaixo. O cabeçalho e o conteúdo usam o mesmo `container` de `page.tsx`: não dê margens
   próprias a um deles.
+- **Entrada e saída:** a página inicial se move como a folha do jogo (`screenMotion`, de
+  `@countries/ui`). Ao abrir, cada elemento sobe um pouco depois do anterior (`rise` e `riseOrder`,
+  em `page.tsx`): dê os dois a todo elemento novo. Ao sair, `HomeScreen` (`src/home-screen.tsx`)
+  desce inteira e só depois navega: nos links para outras páginas, use `LeaveLink`, e não `Link`.
+  Com movimento reduzido, tudo é imediato. Nos testes e2e, espere `homeOpened(page)` antes de medir.
 - A ilustração do cartão é montada em `page.tsx`: as 4 `previewFlags` em grade 2×2 sobre o
   brasão (`Guilloche` com `variant="crest"`). O `GameCard` já a esconde de leitores de tela.
 - A página inicial cabe em 1000×1000 sem rolagem vertical, e nenhuma página tem rolagem
@@ -106,7 +117,7 @@ dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
 
    const game = getGame('<slug>');
    export const metadata: Metadata = {
-     title: `${game.title} — Países`,
+     title: game.title, // o layout acrescenta "— Devorador de países"
      description: game.description,
    };
 
