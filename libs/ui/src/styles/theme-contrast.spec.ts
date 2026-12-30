@@ -9,7 +9,10 @@ function colors(selector: string): Record<string, string> {
   if (start < 0) throw new Error(`bloco não encontrado: ${selector}`);
   const block = css.slice(start, css.indexOf('}', start));
   return Object.fromEntries(
-    [...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]),
+    [...block.matchAll(/--color-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => {
+      if (!/^#[0-9a-f]{6}$/.test(value)) throw new Error(`cor fora de #rrggbb: ${name}: ${value}`);
+      return [name, value];
+    }),
   );
 }
 
@@ -25,10 +28,16 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const themes = {
-  escuro: colors('@theme static'),
-  claro: colors(":root[data-theme='light']"),
+const surfaces = {
+  'capa escura': colors('@theme static'),
+  'capa clara': colors(":root[data-theme='light']"),
+  papel: colors("[data-surface='paper']"),
 };
+
+/** Paradas do degradê do papel. */
+const paperStops = ['paper-a', 'paper-b', 'paper-c'] as const;
+/** Declarados em `@theme` e no papel, com os mesmos valores; o tema claro não os repete. */
+const paperOnly: readonly string[] = [...paperStops, 'guilloche-a', 'guilloche-b'];
 
 /** [texto, fundo] usados pelos componentes. */
 const pairs = [
@@ -41,21 +50,43 @@ const pairs = [
   ['brand-ink', 'brand-soft'],
   ['success-ink', 'success-soft'],
   ['danger-ink', 'danger-soft'],
-  ['white', 'brand-strong'],
+  ['on-brand', 'brand-strong'],
   ['white', 'success-strong'],
   ['white', 'danger-strong'],
 ] as const;
 
+/** Textos que podem ficar direto sobre o degradê do papel. */
+const paperTexts = ['ink', 'muted', 'success-ink', 'danger-ink'] as const;
+
 describe('cores dos temas', () => {
-  it('os dois temas declaram as mesmas cores', () => {
-    expect(Object.keys(themes.escuro).length).toBeGreaterThan(0);
-    expect(Object.keys(themes.claro)).toEqual(Object.keys(themes.escuro));
+  const { 'capa escura': dark, 'capa clara': light, papel: paper } = surfaces;
+
+  it('os dois temas declaram as mesmas cores, fora as que são só do papel', () => {
+    const shared = Object.keys(dark).filter((name) => !paperOnly.includes(name));
+    expect(shared.length).toBeGreaterThan(0);
+    expect(Object.keys(light)).toEqual(shared);
   });
 
-  describe.each(Object.entries(themes))('tema %s', (_, theme) => {
+  it('o papel redefine todas as cores', () => {
+    expect(Object.keys(paper)).toEqual(Object.keys(dark));
+  });
+
+  it.each(paperOnly)('%s tem o mesmo valor em @theme e no papel', (name) => {
+    expect(paper[name]).toBeDefined();
+    expect(dark[name]).toBe(paper[name]);
+  });
+
+  describe.each(Object.entries(surfaces))('%s', (_, colorsOf) => {
     it.each(pairs)('%s sobre %s tem contraste ≥ 4.5:1', (text, background) => {
-      const palette: Record<string, string> = { ...theme, white: '#ffffff' };
+      const palette: Record<string, string> = { ...colorsOf, white: '#ffffff' };
       expect(contrast(palette[text], palette[background])).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  // O axe não calcula contraste sobre degradê: esta é a garantia.
+  describe.each(paperStops)('degradê do papel em %s', (stop) => {
+    it.each(paperTexts)('%s tem contraste ≥ 4.5:1', (text) => {
+      expect(contrast(paper[text], paper[stop])).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

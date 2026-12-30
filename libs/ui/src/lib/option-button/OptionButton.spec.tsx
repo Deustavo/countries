@@ -40,6 +40,21 @@ describe('OptionButton', () => {
     expect(screen.getByRole('button')).toHaveAccessibleName(/^Brasil\s*\(resposta correta\)$/);
   });
 
+  it.each<[OptionButtonState, string | null]>([
+    ['idle', null],
+    ['selected-correct', 'certa'],
+    ['selected-wrong', 'sua resposta'],
+    ['reveal-correct', 'certa'],
+    ['disabled', null],
+  ])('no estado %s o texto visível do resultado é %s', (state, text) => {
+    render(<OptionButton label="Brasil" state={state} />);
+    for (const candidate of ['certa', 'sua resposta']) {
+      const visible = screen.queryByText(candidate);
+      if (candidate === text) expect(visible).toHaveAttribute('aria-hidden', 'true');
+      else expect(visible).not.toBeInTheDocument();
+    }
+  });
+
   it('anima a opção correta revelada só quando o movimento é permitido', () => {
     render(<OptionButton label="Brasil" state="reveal-correct" />);
     const cls = screen.getByRole('button').className;

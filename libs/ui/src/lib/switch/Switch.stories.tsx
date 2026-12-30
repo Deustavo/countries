@@ -22,3 +22,5 @@ export const Ligado: Story = { args: { checked: true } };
 export const ComDescricao: Story = {
   args: { description: 'Deixa de fora territórios como Groenlândia e Aruba' },
 };
+export const DesligadoNaCapa: Story = { ...ComDescricao, parameters: { surface: 'cover' } };
+export const LigadoNaCapa: Story = { ...Ligado, parameters: { surface: 'cover' } };

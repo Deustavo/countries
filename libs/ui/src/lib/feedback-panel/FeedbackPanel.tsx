@@ -16,11 +16,25 @@ export type FeedbackPanelProps = {
 };
 
 const styles = {
-  success: { panel: 'bg-success-soft text-success-ink', button: 'success', icon: '✓' },
-  error: { panel: 'bg-danger-soft text-danger-ink', button: 'danger', icon: '✕' },
+  success: {
+    panel: 'border-success bg-success-soft text-success-ink',
+    badge: 'bg-success-strong',
+    icon: '✓',
+  },
+  error: {
+    panel: 'border-danger bg-danger-soft text-danger-ink',
+    badge: 'bg-danger-strong',
+    icon: '✕',
+  },
 } as const;
 
-/** Painel de feedback que desliza de baixo, com mensagem e botão "Continuar". */
+/**
+ * Resultado de uma resposta, com mensagem e botão "Continuar". Abaixo de `md` é uma faixa de
+ * fundo liso que desliza de baixo; a partir de `md`, fica no fluxo, sem fundo.
+ *
+ * Quem usa posiciona por `className` (ex.: `max-md:fixed max-md:inset-x-0 max-md:bottom-0`)
+ * e reserva a altura, para o painel aparecer sem deslocar o resto da tela.
+ */
 export function FeedbackPanel({
   variant,
   title,
@@ -41,22 +55,30 @@ export function FeedbackPanel({
   return (
     <section
       aria-label="Resultado da resposta"
-      className={cx('w-full motion-safe:animate-slide-up', style.panel, className)}
+      className={cx(
+        'w-full border-t-2 md:border-t-0 md:bg-transparent md:text-ink',
+        'motion-safe:animate-slide-up md:motion-safe:animate-fade-in',
+        style.panel,
+        className,
+      )}
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3" role="status">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-stretch md:p-0 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-center gap-3" role="status">
           <span
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-2xl font-black"
+            className={cx(
+              'flex size-9 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white',
+              style.badge,
+            )}
           >
             {style.icon}
           </span>
-          <div>
-            <p className="text-xl font-extrabold">{title}</p>
-            {message && <p className="font-bold">{message}</p>}
+          <div className="min-w-0 leading-tight">
+            <p className="text-xl leading-tight font-bold lg:text-2xl">{title}</p>
+            {message && <p>{message}</p>}
           </div>
         </div>
-        <Button ref={buttonRef} variant={style.button} className="sm:min-w-40" onClick={onContinue}>
+        <Button ref={buttonRef} className="shrink-0" onClick={onContinue}>
           {continueLabel}
         </Button>
       </div>

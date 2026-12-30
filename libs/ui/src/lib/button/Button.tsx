@@ -13,15 +13,15 @@ export type ButtonStyleOptions = {
 };
 
 const shapes: Record<ButtonShape, string> = {
-  default: 'min-h-12 px-6 py-3',
-  square: 'size-12 shrink-0',
+  default: 'min-h-13 px-6 py-2',
+  square: 'size-13 shrink-0',
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-strong text-white shadow-press-brand',
-  secondary: 'border-2 border-line bg-surface text-ink shadow-press hover:bg-canvas',
-  success: 'bg-success-strong text-white shadow-press-success',
-  danger: 'bg-danger-strong text-white shadow-press-danger',
+  primary: 'bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110',
+  secondary: 'border border-line-strong text-ink not-aria-disabled:hover:bg-brand-soft',
+  success: 'bg-success-strong text-white not-aria-disabled:hover:brightness-110',
+  danger: 'bg-danger-strong text-white not-aria-disabled:hover:brightness-110',
 };
 
 /**
@@ -34,11 +34,11 @@ export function buttonClasses({
 }: ButtonStyleOptions = {}) {
   return cx(
     'inline-flex items-center justify-center gap-2 rounded-button',
-    'text-base font-extrabold uppercase tracking-wide select-none',
-    'transition-[transform,box-shadow,filter] duration-100',
-    'hover:brightness-105 active:translate-y-1 active:shadow-none',
+    'text-base font-bold select-none',
+    'transition-[background-color,filter] duration-100',
+    'not-aria-disabled:active:brightness-90',
     'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
-    'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:translate-y-0',
+    'aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     shapes[shape],
     variants[variant],
     fullWidth && 'w-full',

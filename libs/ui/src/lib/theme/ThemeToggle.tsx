@@ -28,14 +28,14 @@ export function ThemeToggle({
       title={label}
       onClick={() => onChange?.(!dark)}
       className={cx(
-        'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full',
-        'text-muted hover:bg-canvas hover:text-ink',
+        'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-button',
+        'text-ink transition-colors duration-100 hover:bg-brand-soft',
         'focus-visible:outline-4 focus-visible:outline-brand',
         className,
       )}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth={2.5} />
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth={2} />
         <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
       </svg>
     </button>

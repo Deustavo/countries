@@ -4,6 +4,8 @@ import { ThemeToggle } from './ThemeToggle';
 const meta: Meta<typeof ThemeToggle> = {
   title: 'Componentes/ThemeToggle',
   component: ThemeToggle,
+  // Fica no cabeçalho da página inicial, sobre a capa.
+  parameters: { surface: 'cover' },
 };
 export default meta;
 type Story = StoryObj<typeof ThemeToggle>;

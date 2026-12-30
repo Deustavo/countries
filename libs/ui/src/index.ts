@@ -6,7 +6,17 @@ export type {
   ButtonStyleOptions,
   ButtonVariant,
 } from './lib/button/Button';
+export { CloseIcon } from './lib/icons/CloseIcon';
 export { GearIcon } from './lib/icons/GearIcon';
+export { MapIcon } from './lib/icons/MapIcon';
+export { Paper } from './lib/paper/Paper';
+export type { PaperProps } from './lib/paper/Paper';
+export { Guilloche } from './lib/guilloche/Guilloche';
+export type { GuillocheProps } from './lib/guilloche/Guilloche';
+export { Stamp } from './lib/stamp/Stamp';
+export type { StampProps } from './lib/stamp/Stamp';
+export { CodeStrip } from './lib/code-strip/CodeStrip';
+export type { CodeStripProps } from './lib/code-strip/CodeStrip';
 export { OptionButton } from './lib/option-button/OptionButton';
 export type { OptionButtonProps, OptionButtonState } from './lib/option-button/OptionButton';
 export { ProgressBar } from './lib/progress-bar/ProgressBar';

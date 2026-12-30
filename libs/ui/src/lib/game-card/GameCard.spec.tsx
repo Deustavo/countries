@@ -15,6 +15,14 @@ describe('GameCard', () => {
     expect(screen.getByRole('link', { name: 'Jogar' })).toHaveAttribute('href', '/jogos/bandeiras');
   });
 
+  it('inativo: mostra o texto no lugar da ação, com a moldura discreta', () => {
+    render(<GameCard title="Mapa" description="x" action={<p>Em breve</p>} inactive />);
+    const card = screen.getByRole('article');
+    expect(card).toHaveTextContent('Em breve');
+    expect(card).toHaveClass('border-line', 'text-muted');
+    expect(card).not.toHaveClass('border-brand');
+  });
+
   it('esconde a ilustração de tecnologias assistivas', () => {
     render(
       <GameCard

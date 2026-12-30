@@ -83,7 +83,8 @@
     "world-countries": "^5.1.0"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource-variable/archivo-narrow": "^6.0.1",
+    "@fontsource/cousine": "^6.0.1",
     "next": "~16.5.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

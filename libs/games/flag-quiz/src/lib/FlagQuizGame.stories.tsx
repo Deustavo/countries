@@ -39,7 +39,7 @@ async function start(canvas: ReturnType<typeof within>) {
 const meta: Meta<typeof FlagQuizGame> = {
   title: 'Jogos/Bandeiras/FlagQuizGame',
   component: FlagQuizGame,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', surface: 'none' },
   // rng com seed: a mesma rodada sempre que a story abre; armazenamento novo a cada render
   render: (args) => (
     <FlagQuizGame {...args} rng={seededRng(2026)} storage={args.storage ?? memoryStorage()} />
@@ -90,6 +90,7 @@ export const AposAcerto: Story = {
     await start(canvas);
     await userEvent.click(findOption(canvas, true));
     await expect(canvas.getByRole('status')).toHaveTextContent('Mandou bem!');
+    await expect(canvas.getByText(/^Visto concedido/)).toBeInTheDocument();
   },
 };
 
@@ -99,6 +100,34 @@ export const AposErro: Story = {
     await start(canvas);
     await userEvent.click(findOption(canvas, false));
     await expect(canvas.getByRole('status')).toHaveTextContent('Resposta correta:');
+    await expect(canvas.getByText(/^Visto negado/)).toBeInTheDocument();
+  },
+};
+
+/** Mais de 10 perguntas: barra contínua no lugar das marcas. */
+export const RodadaLonga: Story = {
+  args: { startAt: 'round', storage: memoryStorage({ size: 20 }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    for (let i = 0; i < 3; i++) {
+      await userEvent.click(findOption(canvas, true));
+      await userEvent.click(canvas.getByRole('button', { name: 'Continuar' }));
+    }
+    await expect(canvas.getByText('4 de 20')).toBeVisible();
+  },
+};
+
+export const ResultadoPerfeito: Story = {
+  args: { startAt: 'round', storage: memoryStorage({ size: 5 }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    for (let i = 0; i < 5; i++) {
+      await userEvent.click(findOption(canvas, true));
+      await userEvent.click(canvas.getByRole('button', { name: 'Continuar' }));
+    }
+    await expect(canvas.getByText('Você não errou nenhuma!')).toBeVisible();
   },
 };
 

@@ -19,3 +19,5 @@ type Story = StoryObj<typeof SelectableTile>;
 
 export const Marcado: Story = {};
 export const Desmarcado: Story = { args: { checked: false } };
+export const MarcadoNaCapa: Story = { parameters: { surface: 'cover' } };
+export const DesmarcadoNaCapa: Story = { ...Desmarcado, parameters: { surface: 'cover' } };

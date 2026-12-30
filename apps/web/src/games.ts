@@ -2,16 +2,25 @@
  * Registro dos jogos do site. A página inicial mostra um cartão por item, na ordem.
  * Para adicionar um jogo, veja apps/web/AGENTS.md.
  */
-export type GameEntry = {
+type GameInfo = {
   /** Segmento da rota: /jogos/<slug> */
   slug: string;
   title: string;
   description: string;
-  /** Códigos de bandeiras mostradas na ilustração do cartão. */
+};
+
+export type PlayableGame = GameInfo & {
+  comingSoon?: false;
+  /** Códigos das 4 bandeiras mostradas na ilustração do cartão. */
   previewFlags: string[];
   /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
   configurable?: boolean;
 };
+
+/** Jogo anunciado que ainda não existe: sem rota, aparece inativo, com "Em breve". */
+export type ComingSoonGame = GameInfo & { comingSoon: true };
+
+export type GameEntry = PlayableGame | ComingSoonGame;
 
 export const games: GameEntry[] = [
   {
@@ -22,14 +31,20 @@ export const games: GameEntry[] = [
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
     configurable: true,
   },
+  {
+    slug: 'mapa',
+    title: 'Países no mapa',
+    description: 'Encontre cada país no mapa do mundo.',
+    comingSoon: true,
+  },
 ];
 
-export function gameHref(game: GameEntry): string {
+export function gameHref(game: PlayableGame): string {
   return `/jogos/${game.slug}`;
 }
 
 /** Endereço da tela de configuração, para jogos com `configurable`. */
-export function gameSettingsHref(game: GameEntry): string {
+export function gameSettingsHref(game: PlayableGame): string {
   return `${gameHref(game)}/configurar`;
 }
 

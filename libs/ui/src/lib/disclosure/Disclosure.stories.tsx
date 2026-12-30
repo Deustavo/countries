@@ -50,3 +50,4 @@ export const ConteudoLongo: Story = {
     ),
   },
 };
+export const NaCapa: Story = { args: { defaultOpen: true }, parameters: { surface: 'cover' } };

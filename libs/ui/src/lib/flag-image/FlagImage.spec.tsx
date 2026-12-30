@@ -12,4 +12,9 @@ describe('FlagImage', () => {
     render(<FlagImage src="/flags/br.svg" alt="Bandeira a identificar" />);
     expect(screen.getByRole('img').parentElement?.className).toContain('aspect-[4/3]');
   });
+
+  it('mantém o fundo branco, para bandeiras com transparência', () => {
+    render(<FlagImage src="/flags/np.svg" alt="Bandeira a identificar" />);
+    expect(screen.getByRole('img').parentElement).toHaveClass('bg-white');
+  });
 });

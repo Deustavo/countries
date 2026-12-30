@@ -9,7 +9,7 @@ const meta: Meta<typeof FeedbackPanel> = {
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (
-      <div className="flex min-h-64 flex-col justify-end bg-surface">
+      <div className="flex min-h-64 flex-col justify-end md:mx-auto md:max-w-md">
         <Story />
       </div>
     ),
@@ -24,4 +24,14 @@ export const Erro: Story = {
 };
 export const RotuloPersonalizado: Story = {
   args: { variant: 'success', title: 'Mandou bem!', continueLabel: 'Ver resultado' },
+};
+/** Faixa fixa no rodapé, com o nome mais longo do catálogo. */
+export const NoCelular: Story = {
+  args: {
+    variant: 'error',
+    title: 'Não foi dessa vez',
+    message: 'Resposta correta: Ilhas Geórgia do Sul e Sandwich do Sul',
+    className: 'max-md:fixed max-md:inset-x-0 max-md:bottom-0',
+  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

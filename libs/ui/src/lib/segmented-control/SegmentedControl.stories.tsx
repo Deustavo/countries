@@ -37,3 +37,4 @@ export const ComOpcaoDesabilitada: Story = {
     ],
   },
 };
+export const NaCapa: Story = { parameters: { surface: 'cover' } };

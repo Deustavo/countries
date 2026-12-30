@@ -26,6 +26,13 @@ export const Quadrado: Story = {
     children: <GearIcon />,
   },
 };
+/** Continua focável; quem usa ignora o clique. */
+export const Desabilitado: Story = { args: { 'aria-disabled': true } };
+export const PrimaryNaCapa: Story = { ...Primary, parameters: { surface: 'cover' } };
+export const SecondaryNaCapa: Story = { ...Secondary, parameters: { surface: 'cover' } };
+export const SuccessNaCapa: Story = { ...Success, parameters: { surface: 'cover' } };
+export const DangerNaCapa: Story = { ...Danger, parameters: { surface: 'cover' } };
+export const QuadradoNaCapa: Story = { ...Quadrado, parameters: { surface: 'cover' } };
 export const FullWidth: Story = {
   args: { fullWidth: true },
   decorators: [(Story) => <div className="w-80">{Story()}</div>],

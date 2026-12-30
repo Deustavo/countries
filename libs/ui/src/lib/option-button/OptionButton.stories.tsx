@@ -25,10 +25,25 @@ export const RevealCorrect: Story = { args: { state: 'reveal-correct' } };
 export const Disabled: Story = { args: { state: 'disabled', label: 'Argentina', shortcut: 3 } };
 export const SemAtalho: Story = { args: { state: 'idle', shortcut: undefined } };
 
-/** Situação típica após um erro: escolhida em vermelho, correta animada, demais desabilitadas. */
+/** Nome longo em tela estreita: a altura é a mesma antes e depois de responder. */
+export const NomeLongo: Story = {
+  decorators: [(Story) => <div className="w-64">{Story()}</div>],
+  render: () => (
+    <div className="grid gap-3">
+      <OptionButton label="Ilhas Geórgia do Sul e Sandwich do Sul" shortcut={1} />
+      <OptionButton
+        label="Ilhas Geórgia do Sul e Sandwich do Sul"
+        shortcut={1}
+        state="selected-wrong"
+      />
+    </div>
+  ),
+};
+
+/** Situação típica após um erro: escolhida em vermelho, correta animada, demais apagadas. */
 export const GrupoAposErro: Story = {
   render: () => (
-    <div className="grid w-[36rem] grid-cols-2 gap-3">
+    <div className="grid gap-3">
       <OptionButton label="Chade" shortcut={1} state="disabled" />
       <OptionButton label="Romênia" shortcut={2} state="selected-wrong" />
       <OptionButton label="Andorra" shortcut={3} state="disabled" />

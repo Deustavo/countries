@@ -4,12 +4,15 @@ import { flagUrl } from '@countries/countries';
 import {
   Button,
   buttonClasses,
+  CodeStrip,
+  cx,
   FeedbackPanel,
   FlagImage,
   OptionButton,
   type OptionButtonState,
   ProgressBar,
   ResultSummary,
+  Stamp,
 } from '@countries/ui';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
@@ -21,6 +24,7 @@ import {
 } from './config';
 import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
 import { FlagQuizSetup } from './FlagQuizSetup';
+import { ExitLink, GameSheet } from './GameSheet';
 import { createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
@@ -62,6 +66,13 @@ function browserStorage(): ConfigStorage | undefined {
 }
 
 const QUESTION_TITLE = 'Qual é o país desta bandeira?';
+
+/** Margens e colunas do cabeçalho e da pergunta: com elas iguais, a dobra cai entre as páginas. */
+const SPREAD_COLUMNS = 'px-4 md:grid-cols-2 md:gap-x-14 md:px-6 lg:gap-x-20 lg:px-10 xl:gap-x-28';
+/** Uma coluna no celular; a partir de `md`, bandeira à esquerda e o resto à direita. */
+const QUESTION_GRID = cx('grid flex-1 content-start gap-y-4 md:content-center', SPREAD_COLUMNS);
+const FLAG_CELL = 'row-start-1 md:col-start-1 md:row-span-2 md:self-center';
+const OPTIONS_CELL = 'row-start-3 md:col-start-2 md:row-start-2';
 
 function optionState(
   option: QuizCountry,
@@ -143,6 +154,10 @@ export function FlagQuizGame({
 
   const question = currentQuestion(state);
   const answer = currentAnswer(state);
+  const results = useMemo(
+    () => (state.status === 'loading' ? [] : state.answers.map((a) => a.correct)),
+    [state],
+  );
   const index = state.status === 'answering' || state.status === 'feedback' ? state.index : -1;
 
   // A cada nova pergunta, leva o foco ao título para leitores de tela. Vale também para a
@@ -176,30 +191,7 @@ export function FlagQuizGame({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, state.status, question]);
 
-  const exitLink = (
-    <a
-      href={exitHref}
-      aria-label="Sair da rodada"
-      className="flex size-10 shrink-0 items-center justify-center rounded-full text-3xl leading-none text-muted hover:bg-canvas focus-visible:outline-4 focus-visible:outline-brand"
-    >
-      <span aria-hidden="true">×</span>
-    </a>
-  );
-
-  if (phase === 'loading') {
-    return (
-      <div className="flex min-h-dvh flex-col">
-        <main
-          aria-busy="true"
-          aria-label="Preparando o jogo"
-          className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8"
-        >
-          <div className="h-10 w-2/3 motion-safe:animate-pulse rounded-card bg-line" />
-          <div className="h-32 w-full motion-safe:animate-pulse rounded-card bg-line" />
-        </main>
-      </div>
-    );
-  }
+  if (phase === 'loading') return <LoadingSheet spread={startAt === 'round'} />;
 
   if (phase === 'setup') {
     return (
@@ -216,11 +208,11 @@ export function FlagQuizGame({
 
   if (state.status === 'finished') {
     return (
-      <div className="flex min-h-dvh flex-col">
-        <header className="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 pt-6">
-          {exitLink}
+      <GameSheet spread>
+        <header className="px-4 pt-3 md:px-6 md:pt-5 lg:px-10">
+          <ExitLink href={exitHref} label="Sair da rodada" />
         </header>
-        <main className="flex flex-1 flex-col items-center px-4 py-8">
+        <main className="flex flex-1 flex-col px-4 pt-4 pb-8 md:justify-center md:px-8 lg:px-20">
           <h1 className="sr-only">Resultado da rodada de bandeiras</h1>
           <ResultSummary
             correct={correctCount(state)}
@@ -248,77 +240,135 @@ export function FlagQuizGame({
             }
           />
         </main>
-      </div>
+      </GameSheet>
     );
   }
 
+  if (!question) return <LoadingSheet spread />;
+
+  const total = totalQuestions(state);
+  const position = `${index + 1} de ${total}`;
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 pt-6">
-        {exitLink}
-        <ProgressBar
-          value={answeredCount(state)}
-          max={totalQuestions(state) || 10}
-          label="Progresso da rodada"
-        />
+    <GameSheet spread>
+      <header className={cx('flex items-center gap-4 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <ExitLink href={exitHref} label="Sair da rodada" />
+          <ProgressBar
+            value={answeredCount(state)}
+            max={total}
+            results={results}
+            current={index}
+            label="Progresso da rodada"
+          />
+        </div>
+        {/* "Pergunta" diferencia, para leitores de tela, a posição do total já respondido. */}
+        <p className="shrink-0 font-bold md:text-right">
+          <span className="sr-only">Pergunta </span>
+          {position}
+        </p>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <main className={cx('py-3 md:py-6', QUESTION_GRID)}>
         <h1
           ref={questionRef}
           tabIndex={-1}
-          className="text-2xl font-extrabold outline-none sm:text-3xl"
+          // A margem de rolagem cobre a bandeira, que no celular fica acima do título: ao
+          // receber o foco, ele não a deixa fora da tela.
+          className="row-start-2 text-2xl leading-tight font-bold outline-none max-md:scroll-mt-80 md:col-start-2 md:row-start-1 md:text-3xl"
         >
           {QUESTION_TITLE}
         </h1>
 
-        {question ? (
-          <>
-            <div className="flex justify-center">
-              <FlagImage
-                // key força recriar a <img>, evitando mostrar a bandeira anterior enquanto a nova carrega
-                key={question.answer.code}
-                src={flagUrl(question.answer.code)}
-                alt="Bandeira a identificar"
-                className="shadow-press"
-              />
-            </div>
-            <div role="group" aria-label="Opções de resposta" className="grid gap-3 sm:grid-cols-2">
-              {question.options.map((option, i) => (
-                <OptionButton
-                  key={option.code}
-                  label={option.name}
-                  shortcut={i + 1}
-                  state={optionState(option, question, answer)}
-                  onSelect={() => dispatch({ type: 'select', code: option.code })}
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <div
-            aria-busy="true"
-            aria-label="Preparando a rodada"
-            className="flex flex-col items-center gap-6"
-          >
-            <div className="aspect-[4/3] w-full max-w-sm animate-pulse rounded-card bg-line" />
-          </div>
-        )}
+        <div className={cx('relative mx-auto w-full max-w-60 md:max-w-lg', FLAG_CELL)}>
+          <FlagImage
+            // key força recriar a <img>, evitando mostrar a bandeira anterior enquanto a nova carrega
+            key={question.answer.code}
+            src={flagUrl(question.answer.code)}
+            alt="Bandeira a identificar"
+          />
+          {answer && (
+            <Stamp
+              tone={answer.correct ? 'success' : 'danger'}
+              title={answer.correct ? 'Visto concedido' : 'Visto negado'}
+              detail={question.answer.name}
+              className="absolute right-0 bottom-2 md:-right-3 md:bottom-0"
+            />
+          )}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Opções de resposta"
+          className={cx('grid content-start gap-3', OPTIONS_CELL)}
+        >
+          {question.options.map((option, i) => (
+            <OptionButton
+              key={option.code}
+              label={option.name}
+              shortcut={i + 1}
+              state={optionState(option, question, answer)}
+              onSelect={() => dispatch({ type: 'select', code: option.code })}
+            />
+          ))}
+        </div>
+
+        {/* Reserva a altura do painel, para ele aparecer sem mexer no resto da tela. No
+            celular ele é fixo e cobre também a faixa de código, que completa a reserva. */}
+        <div className="row-start-4 min-h-36 md:col-start-2 md:row-start-3 lg:min-h-26">
+          {answer && (
+            <FeedbackPanel
+              key={index}
+              className="max-md:fixed max-md:inset-x-0 max-md:bottom-0"
+              variant={answer.correct ? 'success' : 'error'}
+              title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
+              message={answer.correct ? undefined : `Resposta correta: ${question.answer.name}`}
+              onContinue={() => dispatch({ type: 'continue' })}
+            />
+          )}
+        </div>
       </main>
 
-      {/* Reserva a altura do painel, que é fixo: assim ele aparece sem mexer no resto da tela. */}
-      <footer className="min-h-44 shrink-0 sm:min-h-28">
-        {answer && question && (
-          <FeedbackPanel
-            key={index}
-            className="fixed inset-x-0 bottom-0"
-            variant={answer.correct ? 'success' : 'error'}
-            title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
-            message={answer.correct ? undefined : `Resposta correta: ${question.answer.name}`}
-            onContinue={() => dispatch({ type: 'continue' })}
+      <CodeStrip text={`P Bandeiras  Pergunta ${position}`} />
+    </GameSheet>
+  );
+}
+
+const SKELETON = 'bg-line/50 motion-safe:animate-pulse';
+
+/** Esqueleto mostrado pelo servidor e no primeiro render, no formato da tela que vem depois. */
+function LoadingSheet({ spread }: { spread: boolean }) {
+  return (
+    <GameSheet spread={spread}>
+      {spread ? (
+        <main
+          aria-busy="true"
+          aria-label="Preparando o jogo"
+          className={cx('pt-17 pb-6', QUESTION_GRID)}
+        >
+          <div
+            className={cx(
+              'mx-auto aspect-[4/3] w-full max-w-60 rounded-xl md:max-w-lg',
+              SKELETON,
+              FLAG_CELL,
+            )}
           />
-        )}
-      </footer>
-    </div>
+          <div className={cx('grid content-start gap-3', OPTIONS_CELL)}>
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className={cx('h-14 rounded-button md:h-15', SKELETON)} />
+            ))}
+          </div>
+        </main>
+      ) : (
+        <main
+          aria-busy="true"
+          aria-label="Preparando o jogo"
+          className="flex flex-1 flex-col gap-8 px-4 py-6 md:px-10 md:py-8"
+        >
+          <div className={cx('h-9 w-2/3 rounded-button', SKELETON)} />
+          <div className={cx('h-32 rounded-button', SKELETON)} />
+        </main>
+      )}
+    </GameSheet>
   );
 }

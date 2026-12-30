@@ -4,63 +4,69 @@
  * (libs/ui/.storybook/storybook.css), garantindo o mesmo visual nos dois.
  *
  * Cada cor gera utilitários Tailwind: `bg-success`, `text-danger-ink`, `border-line`…
- * Texto sobre fundo: use os pares *-strong/branco ou *-ink/*-soft (contraste ≥ 4.5:1).
+ * Texto sobre fundo (contraste ≥ 4.5:1): `on-brand` sobre `brand-strong` (nunca branco:
+ * na capa escura ele é dourado), branco sobre `success-strong`/`danger-strong`, ou
+ * `*-ink` sobre `*-soft`.
  *
- * Dois temas: `@theme` tem o escuro (padrão) e `:root[data-theme='light']`, abaixo,
- * sobrescreve as cores com o claro. Mudou uma cor num tema? Confira o outro.
+ * Três conjuntos de cores: `@theme` tem a capa escura (padrão),
+ * `:root[data-theme='light']` a capa clara, e `[data-surface='paper']` o papel, igual
+ * nos dois temas. Mudou uma cor num deles? Confira os outros.
  */
 @theme static {
   --font-sans:
-    'Nunito Variable', 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI',
-    sans-serif;
+    'Archivo Narrow Variable', 'Archivo Narrow', 'Arial Narrow', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  /* Faixa de código. Só o peso 700 é carregado. */
+  --font-mono: 'Cousine', ui-monospace, 'Liberation Mono', Menlo, Consolas, monospace;
+
+  /* A fonte é estreita: o texto base tem 18 px. */
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.5;
 
   /* Neutros */
-  --color-ink: #f1f5f9;
-  --color-muted: #a9b8c2;
-  --color-line: #37464f;
-  --color-line-strong: #4b5c66;
-  --color-surface: #131f24;
-  --color-canvas: #1c2b32;
+  --color-ink: #ecd9a6;
+  --color-muted: #cbbd95;
+  --color-line: #5d6076;
+  --color-line-strong: #a99d7e;
+  --color-surface: #202c4c;
+  --color-canvas: #1a2440;
 
   /* Marca / seleção */
-  --color-brand: #1cb0f6;
-  --color-brand-strong: #1679b8;
-  --color-brand-shadow: #0f5b8c;
-  --color-brand-soft: #123a52;
-  --color-brand-ink: #8fd8ff;
+  --color-brand: #ecd9a6;
+  --color-brand-strong: #ecd9a6;
+  --color-on-brand: #202c4c;
+  --color-brand-soft: #35405f;
+  --color-brand-ink: #f5e8c4;
 
   /* Sucesso */
-  --color-success: #58cc02;
-  --color-success-strong: #2f7d0a;
-  --color-success-shadow: #215a06;
-  --color-success-soft: #1f3d14;
-  --color-success-ink: #a5ed6e;
+  --color-success: #5fb596;
+  --color-success-strong: #1f6a52;
+  --color-success-soft: #1c3f3d;
+  --color-success-ink: #a6dcc6;
 
   /* Erro */
-  --color-danger: #ff4b4b;
-  --color-danger-strong: #c52b2b;
-  --color-danger-shadow: #8f1d1d;
-  --color-danger-soft: #4a1f24;
-  --color-danger-ink: #ffb3b3;
+  --color-danger: #e0768c;
+  --color-danger-strong: #a92b45;
+  --color-danger-soft: #4a2440;
+  --color-danger-ink: #f6b9c5;
+
+  /* Só do papel: degradê e linhas */
+  --color-paper-a: #e3efe9;
+  --color-paper-b: #f7ebe6;
+  --color-paper-c: #e4e9f4;
+  --color-guilloche-a: #5a9c8a;
+  --color-guilloche-b: #c07087;
 
   /* Raio */
   --radius-card: 1rem;
-  --radius-button: 1rem;
-
-  /* Sombra "3D" dos botões (borda inferior sólida, estilo Duolingo) */
-  --shadow-press: 0 4px 0 0 var(--color-line-strong);
-  --shadow-press-brand: 0 4px 0 0 var(--color-brand-shadow);
-  --shadow-press-success: 0 4px 0 0 var(--color-success-shadow);
-  --shadow-press-danger: 0 4px 0 0 var(--color-danger-shadow);
-  --shadow-press-success-soft: 0 4px 0 0 var(--color-success);
-  --shadow-press-danger-soft: 0 4px 0 0 var(--color-danger);
-  --shadow-press-brand-soft: 0 4px 0 0 var(--color-brand);
+  --radius-button: 4px;
 
   /* Animações */
   --animate-bounce-reveal: bounce-reveal 600ms cubic-bezier(0.28, 0.84, 0.42, 1) both;
   --animate-shake: shake 400ms ease-in-out both;
   --animate-slide-up: slide-up 250ms ease-out both;
   --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-stamp: stamp 350ms ease-out both;
 
   @keyframes bounce-reveal {
     0% {
@@ -112,39 +118,90 @@
       opacity: 1;
     }
   }
+
+  /* Só escala e opacidade: a inclinação do carimbo fica em `rotate-*`. */
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.2);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
-/* Tema claro: mesmas cores declaradas em `@theme`, com outros valores. */
 @layer theme {
+  /* Capa clara: mesmas cores declaradas em `@theme`, com outros valores. */
   :root[data-theme='light'] {
     /* Neutros */
-    --color-ink: #3c3c3c;
-    --color-muted: #6b6b6b;
-    --color-line: #e5e5e5;
-    --color-line-strong: #cfcfcf;
-    --color-surface: #ffffff;
-    --color-canvas: #f7f7f7;
+    --color-ink: #23304f;
+    --color-muted: #475172;
+    --color-line: #b9c0cf;
+    --color-line-strong: #6b7590;
+    --color-surface: #e9edf4;
+    --color-canvas: #ffffff;
 
     /* Marca / seleção */
-    --color-brand: #1cb0f6;
-    --color-brand-strong: #1679b8;
-    --color-brand-shadow: #0f5b8c;
-    --color-brand-soft: #ddf4ff;
-    --color-brand-ink: #1d5f8f;
+    --color-brand: #23304f;
+    --color-brand-strong: #23304f;
+    --color-on-brand: #ffffff;
+    --color-brand-soft: #d5dcea;
+    --color-brand-ink: #23304f;
 
     /* Sucesso */
-    --color-success: #58cc02;
-    --color-success-strong: #2f7d0a;
-    --color-success-shadow: #215a06;
-    --color-success-soft: #d7ffb8;
-    --color-success-ink: #2b6a04;
+    --color-success: #1f6a52;
+    --color-success-strong: #1f6a52;
+    --color-success-soft: #f3faf6;
+    --color-success-ink: #1f6a52;
 
     /* Erro */
-    --color-danger: #ff4b4b;
-    --color-danger-strong: #c52b2b;
-    --color-danger-shadow: #8f1d1d;
-    --color-danger-soft: #ffdfe0;
-    --color-danger-ink: #a51d1d;
+    --color-danger: #a92b45;
+    --color-danger-strong: #a92b45;
+    --color-danger-soft: #fdf4f6;
+    --color-danger-ink: #a92b45;
+  }
+
+  /* Papel: redefine as cores para tudo o que estiver dentro dele, nos dois temas. */
+  [data-surface='paper'] {
+    /* Neutros */
+    --color-ink: #23304f;
+    --color-muted: #475172;
+    --color-line: #a9afbd;
+    --color-line-strong: #6b7590;
+    --color-surface: #f7ebe6;
+    --color-canvas: #ffffff;
+
+    /* Marca / seleção */
+    --color-brand: #23304f;
+    --color-brand-strong: #23304f;
+    --color-on-brand: #ffffff;
+    --color-brand-soft: #d5dcea;
+    --color-brand-ink: #23304f;
+
+    /* Sucesso */
+    --color-success: #1f6a52;
+    --color-success-strong: #1f6a52;
+    --color-success-soft: #f3faf6;
+    --color-success-ink: #1f6a52;
+
+    /* Erro */
+    --color-danger: #a92b45;
+    --color-danger-strong: #a92b45;
+    --color-danger-soft: #fdf4f6;
+    --color-danger-ink: #a92b45;
+
+    /* Só do papel: degradê e linhas */
+    --color-paper-a: #e3efe9;
+    --color-paper-b: #f7ebe6;
+    --color-paper-c: #e4e9f4;
+    --color-guilloche-a: #5a9c8a;
+    --color-guilloche-b: #c07087;
   }
 }
 
@@ -159,5 +216,14 @@
   }
   html[data-theme='light'] {
     color-scheme: light;
+  }
+  /* No `body`, e não no `html`, para não mudar o valor de 1rem. */
+  body {
+    font-size: var(--text-base);
+  }
+  /* O `color` do `html` é herdado já calculado; sem isto, não seguiria as cores do papel. */
+  [data-surface='paper'] {
+    color-scheme: light;
+    color: var(--color-ink);
   }
 }

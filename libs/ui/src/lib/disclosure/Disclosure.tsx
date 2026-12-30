@@ -29,13 +29,13 @@ export function Disclosure({ title, children, defaultOpen = false, className }: 
   };
 
   return (
-    <div className={cx('rounded-card border-2 border-line', className)}>
+    <div className={cx('rounded-button border border-line-strong bg-canvas', className)}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={contentId}
         onClick={toggle}
-        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-card px-4 py-3 text-left text-base font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-button px-4 py-3 text-left text-base font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <span>{title}</span>
         <span
@@ -59,8 +59,8 @@ export function Disclosure({ title, children, defaultOpen = false, className }: 
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          {/* O padding fica dentro do corte, para o contorno de foco e as sombras caberem. */}
-          {mounted && <div className="border-t-2 border-line p-4">{children}</div>}
+          {/* O padding fica dentro do corte, para o contorno de foco caber. */}
+          {mounted && <div className="border-t border-line p-4">{children}</div>}
         </div>
       </div>
     </div>
