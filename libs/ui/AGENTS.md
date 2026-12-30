@@ -97,7 +97,12 @@ src/
   estar em `description`.
 - Opções de resposta: `OptionButton` (texto) e `ImageOptionButton` (imagem) dividem estados, cores
   e textos em `option-button/option-status.ts`. Selecionar e ligar é com `MatchTile`.
-- Essas três opções têm forma de bilhete, desenhada pelo `Ticket` (interno, não exportado) e por
+- Sigla sobre uma imagem: prop `imageTag` (`{ text, tooltip }`) de `FlagImage`, `ImageOptionButton` e
+  `MatchTile`, desenhada pelo `ImageTag` (interno, não exportado). Fica no canto inferior direito, com
+  fundo opaco, e não muda o tamanho da imagem. Diga o mesmo, por extenso, no `alt` ou no `label`.
+  - A dica aparece ao passar o mouse, ao tocar e com o foco do teclado. Tocar na sigla não aciona o
+    botão em volta. Dentro de um botão, use `insideButton`: sem ele, a sigla é um `<button>`.
+- As três opções de resposta têm forma de bilhete, desenhada pelo `Ticket` (interno, não exportado) e por
   `src/styles/ticket.css`. Use-o só para respostas de um jogo; os demais botões são teclas.
   - O canhoto mostra o número do atalho e fica à esquerda (`tear="left"`) ou embaixo (`"bottom"`).
     Sem `shortcut`, `OptionButton` e `ImageOptionButton` não têm canhoto nem picote.

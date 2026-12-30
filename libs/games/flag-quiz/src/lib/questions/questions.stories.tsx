@@ -29,6 +29,9 @@ function onlyType(
   };
 }
 
+/** Romênia e Chade, quase idênticas, na mesma pergunta: as duas mostram a sigla do continente. */
+const lookalikes = ['RO', 'TD', 'BR', 'JP'];
+
 /** Os 4 maiores nomes do catálogo. */
 const longest = [...catalog]
   .sort((a, b) => b.name.length - a.name.length)
@@ -111,7 +114,7 @@ export const EscreverNomeOutroNome: Story = {
   args: { storage: onlyType('type-name', ['NL', 'US', 'CZ', 'GB']) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const name = flagName(await canvas.findByRole('img', { name: 'Bandeira a identificar' }));
+    const name = flagName(await canvas.findByRole('img', { name: /^Bandeira a identificar/ }));
     const alias = catalog.find((c) => c.name === name)?.aliases?.[0] ?? '';
     await userEvent.type(canvas.getByRole('textbox'), `${alias}{Enter}`);
     await expect(feedback(canvas)).toHaveTextContent(`No jogo: ${name}`);
@@ -183,5 +186,33 @@ export const LigarParesFimNomesLongos: Story = {
     await link(canvas, 0, false);
     for (let i = 0; i < 4; i++) await link(canvas, i);
     await expect(feedback(canvas)).toHaveTextContent('Você errou 1 ligação');
+  },
+};
+
+const tags = (element: Element) =>
+  [...element.querySelectorAll('[data-image-tag]')].map((tag) => tag.textContent).sort();
+
+export const EscolherBandeiraParecidas: Story = {
+  args: { storage: onlyType('name-to-flag', lookalikes) },
+  play: async ({ canvasElement }) => {
+    await group(within(canvasElement), 'Opções de resposta');
+    await expect(tags(canvasElement)).toEqual(['AF', 'EU']);
+  },
+};
+
+export const LigarParesParecidas: Story = {
+  args: { storage: onlyType('match-pairs', lookalikes) },
+  play: async ({ canvasElement }) => {
+    await group(within(canvasElement), 'Bandeiras');
+    await expect(tags(canvasElement)).toEqual(['AF', 'EU']);
+  },
+};
+
+/** Só bandeiras com uma parecida em outro continente: a perguntada sempre traz a sigla. */
+export const EscreverNomeParecida: Story = {
+  args: { storage: onlyType('type-name', ['RO', 'TD', 'ID', 'MC']) },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByRole('textbox');
+    await expect(tags(canvasElement)).toHaveLength(1);
   },
 };

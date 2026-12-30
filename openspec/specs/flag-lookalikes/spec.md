@@ -1,6 +1,10 @@
-# flag-lookalikes
+# flag-lookalikes Specification
 
-## ADDED Requirements
+## Purpose
+
+Bandeiras parecidas no jogo Bandeiras do mundo: quais são, como o sorteio evita misturá-las numa pergunta e a sigla do continente que as desempata, para o jogador não errar uma bandeira que conhece.
+
+## Requirements
 
 ### Requirement: Grupos de bandeiras parecidas
 O jogo SHALL manter grupos de bandeiras parecidas, cada um classificado como "quase idênticas" ou "com detalhe". Uma bandeira SHALL poder estar em mais de um grupo. Todo grupo MUST ter pelo menos 2 bandeiras, todas do catálogo.
@@ -73,6 +77,25 @@ A sigla MUST ter contraste de pelo menos 4.5:1 sobre qualquer bandeira, nos dois
 #### Scenario: Bandeira pequena
 - **WHEN** a sigla aparece em "Ligar os pares" numa tela de 320 px de largura
 - **THEN** ela fica legível dentro da bandeira, e os blocos continuam alinhados
+
+### Requirement: Dica da sigla
+Passar o mouse sobre a sigla SHALL mostrar o nome do continente por extenso, no formato "Continente: América". Em telas de toque, tocar na sigla SHALL mostrar a mesma dica e MUST NOT responder à pergunta; tocar fora dela SHALL fechá-la. Pelo teclado, a dica SHALL aparecer quando a bandeira, ou a opção que a contém, recebe o foco. A dica MUST NOT mudar o lugar nem o tamanho de nada na tela.
+
+#### Scenario: Passar o mouse
+- **WHEN** o usuário passa o mouse sobre a sigla "EU"
+- **THEN** aparece "Continente: Europa", que some quando o mouse sai
+
+#### Scenario: Tocar na sigla de uma opção
+- **WHEN** o usuário toca na sigla de uma bandeira em "Escolher a bandeira"
+- **THEN** a dica aparece, e a pergunta continua sem resposta
+
+#### Scenario: Tocar fora
+- **WHEN** a dica está aberta e o usuário toca em outro lugar
+- **THEN** a dica some
+
+#### Scenario: Teclado
+- **WHEN** uma bandeira com sigla recebe o foco pelo teclado
+- **THEN** a dica aparece
 
 ### Requirement: Explicação da sigla
 A ajuda sobre os tipos de pergunta SHALL explicar, na etapa "Escrever o nome", que a sigla do continente aparece quando há uma bandeira parecida em outro continente.

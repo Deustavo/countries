@@ -29,7 +29,9 @@ O último são os territórios com o pavilhão britânico azul, que só mudam no
 
 **Sigla derivada da pergunta.** Uma função pura, `continentHint(country, question, catalog)`, devolve a região ou nada, e as telas só a exibem. Com as parecidas separadas, a sigla só é necessária em "Escrever o nome" e nos casos em que a mistura acontece. Mostrá-la sempre que existe uma parecida daria uma dica à toa nas perguntas de escolher. Em "Escrever o nome", a comparação é com o catálogo inteiro, e não com o conjunto: o jogador não sabe de cor quais bandeiras estão na rodada.
 
-**Visual em `libs/ui`.** Um componente interno `ImageTag` (texto curto, `aria-hidden`), usado por `FlagImage`, `ImageOptionButton` e `MatchTile` por uma prop `imageTag`. Tem fundo opaco próprio, com o que o contraste não depende da bandeira. O continente por extenso entra no `alt`/`label` que o jogo já monta. Desenhar a sigla no SVG foi descartado: os arquivos são gerados e usados em outros lugares.
+**Visual em `libs/ui`.** Um componente interno `ImageTag` (texto curto e dica), usado por `FlagImage`, `ImageOptionButton` e `MatchTile` por uma prop `imageTag`. Tem fundo opaco próprio, com o que o contraste não depende da bandeira. O continente por extenso entra no `alt`/`label` que o jogo já monta. Desenhar a sigla no SVG foi descartado: os arquivos são gerados e usados em outros lugares.
+
+**Dica da sigla no próprio `ImageTag`.** `imageTag` é `{ text, tooltip }`. Nas opções e nos pares, a sigla está dentro de um `<button>`, que não pode conter outro: ela é um `<span>` que, no toque, mostra a dica e interrompe o clique, para não responder. Com o mouse, a dica já apareceu ao passar, e o clique continua valendo como resposta. Em `FlagImage` não há botão em volta, e a sigla é um `<button>` próprio. No teclado, a dica aparece por CSS com o foco no botão, próprio ou em volta. Ela abre para cima e para a esquerda, para caber em 320 px.
 
 **Carimbo por cima.** Em "Escrever o nome", o carimbo da resposta ocupa o mesmo canto e pode cobrir a sigla. Depois da resposta ela já não é necessária.
 

@@ -31,6 +31,18 @@ describe('MatchTile', () => {
     expect(screen.getByRole('img')).toHaveAttribute('src', '/flags/ke.svg');
   });
 
+  it('mostra a sigla sobre a imagem, fora do nome acessível', () => {
+    render(
+      <MatchTile
+        label="Bandeira 1, da Europa"
+        imageSrc="/flags/ro.svg"
+        imageTag={{ text: 'EU', tooltip: 'Continente: Europa' }}
+      />,
+    );
+    expect(screen.getByText('EU')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveAccessibleName('Bandeira 1, da Europa');
+  });
+
   it('selecionado fica pressionado e ainda pode ser acionado', async () => {
     const onSelect = vi.fn();
     render(<MatchTile label="Quênia" state="selected" onSelect={onSelect} />);

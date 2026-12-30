@@ -29,6 +29,18 @@ describe('ImageOptionButton', () => {
     expect(container.querySelector('[data-ticket-stub]')).toHaveAttribute('data-ticket-stub', stub);
   });
 
+  it('mostra a sigla sobre a imagem, fora do nome acessível', () => {
+    render(
+      <ImageOptionButton
+        {...props}
+        label="Bandeira 1, da Europa"
+        imageTag={{ text: 'EU', tooltip: 'Continente: Europa' }}
+      />,
+    );
+    expect(screen.getByText('EU')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveAccessibleName('Bandeira 1, da Europa');
+  });
+
   it('sem atalho não há canhoto, e o resultado continua à vista', () => {
     const { container } = render(
       <ImageOptionButton {...props} shortcut={undefined} state="selected-correct" />,

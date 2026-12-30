@@ -11,6 +11,7 @@ Algumas bandeiras são quase idênticas (Romênia e Chade, Indonésia e Mônaco)
 - Uma sigla do continente (AF, AM, AN, AS, EU, OC) no canto inferior direito da bandeira, só quando ela desempata:
   - em "Escrever o nome", se a bandeira tem uma parecida em outro continente;
   - nos outros tipos, se a própria pergunta tem uma parecida de outro continente.
+- Passar o mouse na sigla, ou tocar nela, mostra o que significa ("Continente: América").
 - A ajuda de "Escrever o nome" explica a sigla.
 
 Fora do escopo: sigla em todas as bandeiras (seria uma dica em toda pergunta), opção para ligar ou desligar a sigla e aceitar o nome da bandeira parecida como resposta certa.

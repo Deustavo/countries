@@ -1,6 +1,7 @@
-import { flagUrl } from '@countries/countries';
+import { flagUrl, type Region } from '@countries/countries';
 import { cx, FlagImage, Stamp } from '@countries/ui';
 import type { ReactNode, Ref } from 'react';
+import { continentTag, flagLabel } from '../continent-hint';
 import type { AnswerRecord } from '../round-state';
 import type { QuizCountry } from '../round';
 
@@ -63,15 +64,23 @@ export function AnswerStamp({ answer, className }: { answer: AnswerRecord; class
   );
 }
 
+export type FlagPromptProps = {
+  country: QuizCountry;
+  /** Continente a mostrar na bandeira, se ele desempata. */
+  hint?: Region;
+  answer?: AnswerRecord;
+};
+
 /** Bandeira da pergunta, que recebe o carimbo depois da resposta. */
-export function FlagPrompt({ country, answer }: { country: QuizCountry; answer?: AnswerRecord }) {
+export function FlagPrompt({ country, hint, answer }: FlagPromptProps) {
   return (
     <div className={cx('relative', FLAG_WIDTH, PROMPT_CELL)}>
       <FlagImage
         // key força recriar a <img>, evitando mostrar a bandeira anterior enquanto a nova carrega
         key={country.code}
         src={flagUrl(country.code)}
-        alt="Bandeira a identificar"
+        alt={flagLabel('Bandeira a identificar', hint)}
+        imageTag={continentTag(hint)}
       />
       {answer && (
         <AnswerStamp

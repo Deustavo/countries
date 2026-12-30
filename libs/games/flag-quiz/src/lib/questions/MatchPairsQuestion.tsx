@@ -1,12 +1,15 @@
 import { flagUrl } from '@countries/countries';
 import { cx, MatchTile, type MatchTileState } from '@countries/ui';
 import type { Ref } from 'react';
+import { continentHint, continentTag, flagLabel } from '../continent-hint';
 import type { PairsQuestion, QuizCountry } from '../round';
 import type { PairSide, PairsProgress } from '../round-state';
 import { QuestionTitle, SPREAD_GAP } from './layout';
 
 export type MatchPairsQuestionProps = {
   question: PairsQuestion;
+  /** Catálogo inteiro, para saber se a bandeira tem uma parecida. */
+  catalog: readonly QuizCountry[];
   progress: PairsProgress;
   titleRef?: Ref<HTMLHeadingElement>;
   onPick: (side: PairSide, code: string) => void;
@@ -40,6 +43,7 @@ function announcement(question: PairsQuestion, progress: PairsProgress): string 
 /** "Ligar os pares": 4 bandeiras à esquerda e os 4 nomes à direita. */
 export function MatchPairsQuestion({
   question,
+  catalog,
   progress,
   titleRef,
   onPick,
@@ -47,13 +51,15 @@ export function MatchPairsQuestion({
   const tile = (side: PairSide, country: QuizCountry, index: number) => {
     const { code, name } = country;
     const state = tileState(side, code, progress);
+    const hint = side === 'flag' ? continentHint(country, question, catalog) : undefined;
     // Antes de ligada, a bandeira não pode dizer de que país é.
     const label = side === 'name' || state === 'matched' ? name : `Bandeira ${index + 1}`;
     return (
       <MatchTile
         key={code}
-        label={label}
+        label={flagLabel(label, hint)}
         imageSrc={side === 'flag' ? flagUrl(code) : undefined}
+        imageTag={continentTag(hint)}
         state={state}
         badge={state === 'matched' ? pairLetter(progress.matched.indexOf(code)) : undefined}
         shortcut={side === 'flag' ? index + 1 : question.flags.length + index + 1}

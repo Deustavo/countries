@@ -22,7 +22,7 @@ Cada rodada SHALL ter o número de perguntas definido na configuração (5, 10 o
 - **THEN** os países sorteados são escolhidos de novo, sem uma ordem fixa
 
 ### Requirement: Pergunta de múltipla escolha
-A pergunta "Escolher o país" SHALL exibir uma bandeira e 4 opções com nomes de países, exatamente uma correta, em ordem aleatória. As opções incorretas MUST ser distintas entre si e da correta, MUST vir só do conjunto configurado e SHALL vir preferencialmente da mesma região da resposta.
+A pergunta "Escolher o país" SHALL exibir uma bandeira e 4 opções com nomes de países, exatamente uma correta, em ordem aleatória. As opções incorretas MUST ser distintas entre si e da correta, MUST vir só do conjunto configurado e SHALL vir preferencialmente da mesma região da resposta. Bandeiras parecidas SHALL seguir a separação definida em `flag-lookalikes`.
 
 #### Scenario: Opções exibidas
 - **WHEN** uma pergunta "Escolher o país" é exibida
@@ -39,6 +39,10 @@ A pergunta "Escolher o país" SHALL exibir uma bandeira e 4 opções com nomes d
 #### Scenario: Conjunto mínimo
 - **WHEN** o conjunto configurado tem exatamente 4 bandeiras
 - **THEN** cada pergunta mostra essas 4 bandeiras como opções
+
+#### Scenario: Bandeira parecida com a resposta
+- **WHEN** a resposta é a Romênia e o conjunto configurado tem países de sobra
+- **THEN** o Chade não está entre as opções
 
 ### Requirement: Bandeira não revela a resposta
 Antes da resposta, a bandeira exibida MUST NOT trazer o nome do país em texto visível. O texto alternativo MUST NOT trazer o nome em nenhum momento e SHALL ser genérico (por exemplo "Bandeira a identificar").

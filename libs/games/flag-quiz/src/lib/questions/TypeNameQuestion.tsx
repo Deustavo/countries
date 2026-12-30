@@ -1,12 +1,15 @@
 import { Button, cx, TextField, type TextFieldStatus } from '@countries/ui';
 import { type FormEvent, type Ref, useEffect, useRef, useState } from 'react';
 import { attemptsHint } from '../attempts-hint';
-import type { TextQuestion } from '../round';
+import { continentHint } from '../continent-hint';
+import type { TextQuestion, QuizCountry } from '../round';
 import type { AnswerRecord } from '../round-state';
 import { ANSWER_CELL, FlagPrompt, QuestionTitle } from './layout';
 
 export type TypeNameQuestionProps = {
   question: TextQuestion;
+  /** Catálogo inteiro, para saber se a bandeira tem uma parecida. */
+  catalog: readonly QuizCountry[];
   answer?: AnswerRecord;
   /** Tentativas que ainda restam. */
   attemptsLeft: number;
@@ -21,6 +24,7 @@ export type TypeNameQuestionProps = {
 /** "Escrever o nome": uma bandeira e um campo de texto. Use uma `key` por pergunta. */
 export function TypeNameQuestion({
   question,
+  catalog,
   answer,
   attemptsLeft,
   missed,
@@ -67,7 +71,11 @@ export function TypeNameQuestion({
   return (
     <>
       <QuestionTitle>Escreva o nome do país desta bandeira</QuestionTitle>
-      <FlagPrompt country={question.answer} answer={answer} />
+      <FlagPrompt
+        country={question.answer}
+        hint={continentHint(question.answer, question, catalog)}
+        answer={answer}
+      />
       <form ref={formRef} onSubmit={submit} className={cx('grid gap-4 short:gap-3', ANSWER_CELL)}>
         <TextField
           ref={fieldRef}

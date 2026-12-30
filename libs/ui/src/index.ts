@@ -35,6 +35,7 @@ export { ProgressBar } from './lib/progress-bar/ProgressBar';
 export type { ProgressBarProps } from './lib/progress-bar/ProgressBar';
 export { FlagImage } from './lib/flag-image/FlagImage';
 export type { FlagImageProps } from './lib/flag-image/FlagImage';
+export type { ImageTagContent } from './lib/image-tag/ImageTag';
 export { FeedbackPanel } from './lib/feedback-panel/FeedbackPanel';
 export type { FeedbackPanelProps } from './lib/feedback-panel/FeedbackPanel';
 export { GameCard } from './lib/game-card/GameCard';

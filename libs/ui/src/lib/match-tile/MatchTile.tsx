@@ -1,4 +1,5 @@
 import { cx } from '../cx';
+import { ImageTag, type ImageTagContent } from '../image-tag/ImageTag';
 import { Ticket } from '../ticket/Ticket';
 
 export type MatchTileState = 'idle' | 'selected' | 'matched' | 'wrong';
@@ -8,6 +9,8 @@ export type MatchTileProps = {
   label: string;
   /** Mostra a imagem no lugar do texto. */
   imageSrc?: string;
+  /** Sigla sobre a imagem, com uma dica: diga o mesmo em `label`. */
+  imageTag?: ImageTagContent;
   state?: MatchTileState;
   /** Identifica o par nos dois blocos quando `matched` (ex.: "A"). */
   badge?: string;
@@ -36,6 +39,7 @@ const stateClasses: Record<MatchTileState, string> = {
 export function MatchTile({
   label,
   imageSrc,
+  imageTag,
   state = 'idle',
   badge,
   shortcut,
@@ -84,12 +88,15 @@ export function MatchTile({
         {imageSrc ? (
           <span className="flex min-w-0 flex-1 justify-center">
             {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
-            <img
-              src={imageSrc}
-              alt={label}
-              draggable={false}
-              className="aspect-[4/3] h-15 max-w-full rounded-xs border border-line bg-white object-cover short:h-12 md:h-16"
-            />
+            <span className="relative aspect-[4/3] h-15 max-w-full short:h-12 md:h-16">
+              <img
+                src={imageSrc}
+                alt={label}
+                draggable={false}
+                className="size-full rounded-xs border border-line bg-white object-cover"
+              />
+              {imageTag && <ImageTag {...imageTag} insideButton />}
+            </span>
           </span>
         ) : (
           <span className="min-w-0 flex-1 wrap-break-word max-[24rem]:hyphens-auto max-[24rem]:[hyphenate-limit-chars:10_4_4]">

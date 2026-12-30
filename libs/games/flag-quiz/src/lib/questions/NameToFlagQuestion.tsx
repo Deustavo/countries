@@ -1,7 +1,8 @@
 import { flagUrl } from '@countries/countries';
 import { cx, ImageOptionButton } from '@countries/ui';
 import { type CSSProperties, type Ref, useId } from 'react';
-import type { ChoiceQuestion } from '../round';
+import { continentHint, continentTag, flagLabel } from '../continent-hint';
+import type { ChoiceQuestion, QuizCountry } from '../round';
 import type { AnswerRecord } from '../round-state';
 import { ANSWER_CELL, AnswerStamp, PROMPT_CELL, QuestionTitle } from './layout';
 import { fittedChars, isLongName } from './name-size';
@@ -9,6 +10,8 @@ import { optionState } from './option-state';
 
 export type NameToFlagQuestionProps = {
   question: ChoiceQuestion;
+  /** Catálogo inteiro, para saber se a bandeira tem uma parecida. */
+  catalog: readonly QuizCountry[];
   answer?: AnswerRecord;
   titleRef?: Ref<HTMLHeadingElement>;
   onSelect: (code: string) => void;
@@ -17,6 +20,7 @@ export type NameToFlagQuestionProps = {
 /** "Escolher a bandeira": o nome de um país e 4 bandeiras. */
 export function NameToFlagQuestion({
   question,
+  catalog,
   answer,
   titleRef,
   onSelect,
@@ -56,17 +60,21 @@ export function NameToFlagQuestion({
         aria-label="Opções de resposta"
         className={cx('grid grid-cols-2 gap-3 short:gap-2', ANSWER_CELL)}
       >
-        {question.options.map((option, i) => (
-          <ImageOptionButton
-            key={option.code}
-            // O nome do país só depois da resposta: antes, ele a entregaria.
-            label={answer ? option.name : `Bandeira ${i + 1}`}
-            imageSrc={flagUrl(option.code)}
-            shortcut={i + 1}
-            state={optionState(option, answer)}
-            onSelect={() => onSelect(option.code)}
-          />
-        ))}
+        {question.options.map((option, i) => {
+          const hint = continentHint(option, question, catalog);
+          return (
+            <ImageOptionButton
+              key={option.code}
+              // O nome do país só depois da resposta: antes, ele a entregaria.
+              label={flagLabel(answer ? option.name : `Bandeira ${i + 1}`, hint)}
+              imageSrc={flagUrl(option.code)}
+              imageTag={continentTag(hint)}
+              shortcut={i + 1}
+              state={optionState(option, answer)}
+              onSelect={() => onSelect(option.code)}
+            />
+          );
+        })}
       </div>
     </>
   );

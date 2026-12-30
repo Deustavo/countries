@@ -13,6 +13,20 @@ describe('FlagImage', () => {
     expect(screen.getByRole('img').parentElement?.className).toContain('aspect-[4/3]');
   });
 
+  it('mostra a sigla sobre a imagem, sem mudar o nome acessível', () => {
+    const { rerender } = render(<FlagImage src="/flags/ro.svg" alt="Bandeira, da Europa" />);
+    expect(document.querySelector('[data-image-tag]')).toBeNull();
+    rerender(
+      <FlagImage
+        src="/flags/ro.svg"
+        alt="Bandeira, da Europa"
+        imageTag={{ text: 'EU', tooltip: 'Continente: Europa' }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'EU Continente: Europa' })).toHaveTextContent('EU');
+    expect(screen.getByRole('img')).toHaveAccessibleName('Bandeira, da Europa');
+  });
+
   it('mantém o fundo branco, para bandeiras com transparência', () => {
     render(<FlagImage src="/flags/np.svg" alt="Bandeira a identificar" />);
     expect(screen.getByRole('img').parentElement).toHaveClass('bg-white');

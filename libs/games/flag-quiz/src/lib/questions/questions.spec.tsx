@@ -107,7 +107,7 @@ describe('Escolher a bandeira', () => {
 describe('Escrever o nome', () => {
   const field = () => screen.getByRole('textbox', { name: 'Nome do país da bandeira' });
   const flagName = () =>
-    countryOf(screen.getByRole('img', { name: 'Bandeira a identificar' })).name;
+    countryOf(screen.getByRole('img', { name: /^Bandeira a identificar/ })).name;
   const answered = () => feedback() !== null;
   /** Aviso das tentativas, junto ao campo. */
   const hint = () => document.getElementById(field().getAttribute('aria-describedby') ?? '')!;
@@ -418,5 +418,65 @@ describe('Ligar os pares', () => {
       expect(flag).toHaveAttribute('aria-disabled', 'true');
     }
     expect(status()).toHaveTextContent('Mandou bem!');
+  });
+});
+
+describe('sigla do continente', () => {
+  const LOOKALIKES = ['RO', 'TD', 'BR', 'JP'];
+  const EXPECTED: Record<string, [tag: string, region: string] | undefined> = {
+    RO: ['EU', 'da Europa'],
+    TD: ['AF', 'da África'],
+  };
+  const tagOf = (element: HTMLElement) =>
+    element.querySelector('[data-image-tag]')?.textContent ?? undefined;
+  const prompt = () => screen.getByRole('img', { name: /^Bandeira a identificar/ });
+
+  /** Confere a sigla e o nome acessível de cada bandeira de um grupo de botões. */
+  function expectTags(tiles: HTMLElement[]) {
+    expect(tiles).toHaveLength(4);
+    tiles.forEach((tile, i) => {
+      const expected = EXPECTED[countryOf(tile).code];
+      expect(tagOf(tile)).toBe(expected?.[0]);
+      expect(tile).toHaveAccessibleName(
+        expected ? `Bandeira ${i + 1}, ${expected[1]}` : `Bandeira ${i + 1}`,
+      );
+    });
+  }
+
+  it.each(['flag-to-name', 'type-name'] as const)(
+    '%s: a bandeira perguntada traz a sigla só se tem uma parecida',
+    async (type) => {
+      const user = await renderRound(type, LOOKALIKES);
+      const seen: string[] = [];
+      for (let i = 0; i < 4; i++) {
+        const { code, name } = countryOf(prompt());
+        const expected = EXPECTED[code];
+        seen.push(code);
+        expect(tagOf(prompt().closest('main')!)).toBe(expected?.[0]);
+        expect(prompt()).toHaveAccessibleName(
+          expected ? `Bandeira a identificar, ${expected[1]}` : 'Bandeira a identificar',
+        );
+        if (type === 'type-name') await user.keyboard(`${name}{Enter}`);
+        else await user.click(buttons('Opções de resposta')[0]);
+        await user.click(continueButton());
+      }
+      expect(seen.sort()).toEqual([...LOOKALIKES].sort());
+    },
+  );
+
+  it('escolher a bandeira: só as parecidas trazem a sigla, também depois da resposta', async () => {
+    const user = await renderRound('name-to-flag', LOOKALIKES);
+    const options = buttons('Opções de resposta');
+    expectTags(options);
+    await user.click(options[0]);
+    const romania = options.find((b) => countryOf(b).code === 'RO')!;
+    expect(romania).toHaveAccessibleName(/^Romênia, da Europa/);
+    expect(tagOf(romania)).toBe('EU');
+  });
+
+  it('ligar os pares: só as bandeiras parecidas trazem a sigla, e os nomes, não', async () => {
+    await renderRound('match-pairs', LOOKALIKES);
+    expectTags(buttons('Bandeiras'));
+    for (const name of buttons('Países')) expect(tagOf(name)).toBeUndefined();
   });
 });

@@ -81,7 +81,7 @@ const DESCRIPTIONS: Record<QuestionType, string> = {
   'name-to-flag':
     'É o contrário: aparece o nome de um país e quatro bandeiras. Escolha a bandeira dele.',
   'type-name':
-    'Aparece só a bandeira, sem opções: escreva o nome do país. Acentos e maiúsculas não fazem diferença, e você escolhe quantas tentativas quer ter.',
+    'Aparece só a bandeira: escreva o nome do país, com ou sem acentos. A sigla do continente (ex.: EU) indica uma parecida em outro continente.',
   'match-pairs':
     'Aparecem quatro bandeiras e quatro nomes, fora de ordem. Ligue cada bandeira ao seu país até formar todos os pares.',
 };

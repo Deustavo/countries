@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
+import type { LookalikeScope } from './lookalikes';
 import type { QuizCountry } from './round';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
@@ -69,6 +70,11 @@ export function activeConfig(
   catalog: readonly QuizCountry[],
 ): QuizConfig {
   return difficulty === 'custom' ? (custom ?? DEFAULT_CONFIG) : levelConfig(difficulty, catalog);
+}
+
+/** Bandeiras parecidas que não se misturam numa pergunta: no difícil, só as quase idênticas. */
+export function separatedLookalikes(difficulty: Difficulty): LookalikeScope {
+  return difficulty === 'hard' ? 'near-identical' : 'all';
 }
 
 /**

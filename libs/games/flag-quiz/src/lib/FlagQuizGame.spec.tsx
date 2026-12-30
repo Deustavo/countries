@@ -61,7 +61,7 @@ async function renderGame(seed = 1) {
 
 /** Nome correto da bandeira exibida, a partir do src da imagem. */
 function correctName(): string {
-  const src = screen.getByRole('img', { name: 'Bandeira a identificar' }).getAttribute('src')!;
+  const src = screen.getByRole('img', { name: /^Bandeira a identificar/ }).getAttribute('src')!;
   const code = src.replace('/flags/', '').replace('.svg', '');
   return getCountry(code)!.name;
 }
@@ -95,7 +95,7 @@ describe('FlagQuizGame', () => {
     expect(
       screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeInTheDocument();
-    const img = screen.getByRole('img', { name: 'Bandeira a identificar' });
+    const img = screen.getByRole('img', { name: /^Bandeira a identificar/ });
     expect(img.getAttribute('alt')).not.toContain(correctName());
     expect(options()).toHaveLength(4);
     expect(progress()).toHaveAttribute('aria-valuenow', '0');
@@ -621,6 +621,85 @@ describe('FlagQuizGame', () => {
         'endless',
       );
       window.localStorage.clear();
+    });
+  });
+
+  describe('bandeiras parecidas', () => {
+    const few = catalog.filter((c) => ['AU', 'NZ', 'RO', 'TD', 'BR', 'JP'].includes(c.code));
+    const SEEDS = Array.from({ length: 25 }, (_, i) => i + 1);
+
+    /** Países da pergunta na tela, pelos nomes ou pelas bandeiras; "Escrever o nome" só tem um. */
+    function shown(): string[] {
+      const group =
+        screen.queryByRole('group', { name: 'Países' }) ??
+        screen.queryByRole('group', { name: 'Opções de resposta' });
+      if (!group) return [];
+      return within(group)
+        .getAllByRole('button')
+        .map((button) => {
+          const src = button.querySelector('img')?.getAttribute('src');
+          return few.find((c) =>
+            src
+              ? src === `/flags/${c.code.toLowerCase()}.svg`
+              : button.textContent?.includes(c.name),
+          )!.code;
+        });
+    }
+
+    /** Primeira pergunta de várias rodadas, com a gravação dada. */
+    async function firstQuestions(settings: object) {
+      const storage = emptyStorage();
+      storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ version: 4, ...settings }));
+      const questions: string[][] = [];
+      for (const seed of SEEDS) {
+        render(
+          <FlagQuizGame catalog={few} rng={seededRng(seed)} storage={storage} startAt="round" />,
+        );
+        await screen.findByRole('progressbar');
+        questions.push(shown());
+        cleanup();
+      }
+      return questions;
+    }
+    const mixes = (questions: string[][], a: string, b: string) =>
+      questions.some((codes) => codes.includes(a) && codes.includes(b));
+
+    it('no difícil, só as quase idênticas são separadas', async () => {
+      const questions = await firstQuestions({ difficulty: 'hard', custom: null });
+      expect(mixes(questions, 'AU', 'NZ')).toBe(true);
+      expect(mixes(questions, 'RO', 'TD')).toBe(false);
+    });
+
+    it.each([
+      ['médio', { difficulty: 'medium', custom: null }],
+      ['customizado', { difficulty: 'custom', custom: {} }],
+    ])('no %s, os dois graus são separados', async (_, settings) => {
+      const questions = await firstQuestions(settings);
+      expect(questions.some((codes) => codes.includes('AU'))).toBe(true);
+      expect(mixes(questions, 'AU', 'NZ')).toBe(false);
+      expect(mixes(questions, 'RO', 'TD')).toBe(false);
+    });
+
+    it('na rodada infinita, continuam separadas nas perguntas sorteadas depois', async () => {
+      const user = userEvent.setup();
+      render(
+        <FlagQuizGame
+          catalog={few}
+          rng={seededRng(1)}
+          storage={memoryStorage({ size: 'endless' })}
+          startAt="round"
+        />,
+      );
+      await screen.findByText('Pergunta 1');
+      const questions: string[][] = [];
+      for (let i = 0; i < 15; i++) {
+        questions.push(shown());
+        await user.click(options()[0]);
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      expect(questions.every((codes) => codes.length === 4)).toBe(true);
+      expect(mixes(questions, 'AU', 'NZ')).toBe(false);
+      expect(mixes(questions, 'RO', 'TD')).toBe(false);
     });
   });
 

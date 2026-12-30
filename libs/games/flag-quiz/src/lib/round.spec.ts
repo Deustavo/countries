@@ -11,6 +11,7 @@ import {
   type QuizCountry,
   type RoundOptions,
 } from './round';
+import { areLookalikes, type LookalikeScope } from './lookalikes';
 import { type Rng, seededRng } from './rng';
 
 const catalog = getCountries();
@@ -280,6 +281,53 @@ describe('createEndlessBlock', () => {
   it('falha com menos de 4 bandeiras ou sem tipos', () => {
     expect(() => createEndlessBlock(catalog.slice(0, 3), seededRng(1))).toThrow();
     expect(() => createEndlessBlock(catalog, seededRng(1), { types: [] })).toThrow();
+  });
+});
+
+describe('bandeiras parecidas', () => {
+  const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
+  const CHOICES = ['flag-to-name', 'name-to-flag', 'match-pairs'] as const;
+  const pick = (...list: string[]) => catalog.filter((c) => list.includes(c.code));
+  /** Os 4 países de cada pergunta, em rodadas definidas e infinitas. */
+  const shownIn = (pool: readonly QuizCountry[], separate?: LookalikeScope) =>
+    SEEDS.flatMap((seed) => [
+      ...createMixedRound(pool, seededRng(seed), {
+        size: Math.min(20, pool.length),
+        types: CHOICES,
+        separate,
+      }),
+      ...createEndlessBlock(pool, seededRng(seed), { types: CHOICES, separate }),
+    ]).map((q) => codes(q.type === 'match-pairs' ? q.flags : (q as ChoiceQuestion).options));
+  const mixes = (shown: string[][], scope: LookalikeScope) =>
+    shown.some((four) => four.some((a) => four.some((b) => areLookalikes(a, b, scope))));
+
+  it('por padrão, nenhuma pergunta mistura parecidas, nem entre as incorretas', () => {
+    expect(mixes(shownIn(catalog), 'all')).toBe(false);
+    // Um conjunto cheio de parecidas, que ainda tem 4 grupos diferentes.
+    const pool = pick('AU', 'NZ', 'CK', 'EG', 'IQ', 'YE', 'RO', 'TD', 'JP');
+    const shown = shownIn(pool);
+    expect(mixes(shown, 'all')).toBe(false);
+    for (const four of shown) expect(new Set(four).size).toBe(4);
+  });
+
+  it('separando só as quase idênticas, as com detalhe podem se misturar', () => {
+    const shown = shownIn(pick('AU', 'NZ', 'RO', 'TD', 'BR', 'JP'), 'near-identical');
+    expect(shown.some((four) => four.includes('AU') && four.includes('NZ'))).toBe(true);
+    expect(mixes(shown, 'near-identical')).toBe(false);
+  });
+
+  it('conjunto só com Romênia, Chade, Brasil e Japão: cada pergunta usa os 4', () => {
+    for (const four of shownIn(pick('RO', 'TD', 'BR', 'JP'))) {
+      expect([...four].sort()).toEqual(['BR', 'JP', 'RO', 'TD']);
+    }
+  });
+
+  it('sem alternativa, só mistura o que falta para completar', () => {
+    // A resposta vem do conjunto, e há 3 grupos: sobra sempre um único par de parecidas.
+    for (const four of shownIn(pick('AU', 'NZ', 'CK', 'BR', 'JP'))) {
+      expect(new Set(four).size).toBe(4);
+      expect(four).toEqual(expect.arrayContaining(['BR', 'JP']));
+    }
   });
 });
 

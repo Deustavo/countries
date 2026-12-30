@@ -7,26 +7,28 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                         | O que é                                                                                                                               | Depende de React/DOM?    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `src/lib/rng.ts`                | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                         | não                      |
-| `src/lib/round.ts`              | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                  | não                      |
-| `src/lib/round.ts` (infinita)   | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                   | não                      |
-| `src/lib/round-state.ts`        | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                     | não                      |
-| `src/lib/answer-text.ts`        | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                              | não                      |
-| `src/lib/feedback-message.ts`   | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                             | não                      |
-| `src/lib/attempts-hint.ts`      | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                             | não                      |
-| `src/lib/config.ts`             | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts` | não                      |
-| `src/lib/difficulty.ts`         | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`            | não                      |
-| `src/lib/search.ts`             | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                   | não                      |
-| `src/lib/config-storage.ts`     | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                         | não (recebe o `storage`) |
-| `src/difficulty.ts`             | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                             | não                      |
-| `src/lib/FlagQuizSetup.tsx`     | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                               | sim                      |
-| `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                  | sim                      |
-| `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                     | sim                      |
-| `src/lib/EndlessHeader.tsx`     | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                | sim                      |
-| `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                  | sim                      |
-| `src/lib/GameSheet.tsx`         | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                 | sim                      |
+| Arquivo                         | O que é                                                                                                                                           | Depende de React/DOM?    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `src/lib/rng.ts`                | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                     | não                      |
+| `src/lib/round.ts`              | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types, separate })`: sorteia as perguntas                    | não                      |
+| `src/lib/round.ts` (infinita)   | `createEndlessBlock(pool, rng, { types, previous, separate })`: sorteia mais perguntas para a rodada infinita                                     | não                      |
+| `src/lib/lookalikes.ts`         | `LOOKALIKE_GROUPS`, `areLookalikes(a, b, scope)`: grupos de bandeiras parecidas                                                                   | não                      |
+| `src/lib/continent-hint.ts`     | `continentHint(country, question, catalog)`, `continentTag`, `flagLabel`: sigla do continente e nome acessível da bandeira                        | não                      |
+| `src/lib/round-state.ts`        | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                                 | não                      |
+| `src/lib/answer-text.ts`        | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                          | não                      |
+| `src/lib/feedback-message.ts`   | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                                         | não                      |
+| `src/lib/attempts-hint.ts`      | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                                         | não                      |
+| `src/lib/config.ts`             | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts`             | não                      |
+| `src/lib/difficulty.ts`         | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`, `separatedLookalikes` | não                      |
+| `src/lib/search.ts`             | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                               | não                      |
+| `src/lib/config-storage.ts`     | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                                     | não (recebe o `storage`) |
+| `src/difficulty.ts`             | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                                         | não                      |
+| `src/lib/FlagQuizSetup.tsx`     | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                                           | sim                      |
+| `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                              | sim                      |
+| `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                                 | sim                      |
+| `src/lib/EndlessHeader.tsx`     | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                            | sim                      |
+| `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                              | sim                      |
+| `src/lib/GameSheet.tsx`         | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                             | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
@@ -92,7 +94,24 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 - **Texto:** `isAcceptedName` usa `normalizeName` e os `aliases` do catálogo, que trazem nomes em
   português e em inglês. O acerto com outro nome mostra "No jogo: X". Falta um nome comum? Acrescente-o no catálogo (veja `libs/countries/AGENTS.md`), não aqui.
 - **Nomes acessíveis:** antes da resposta, as bandeiras se chamam "Bandeira 1" a "Bandeira 4";
-  depois, o nome do país.
+  depois, o nome do país. Com a sigla, o continente vem junto ("Bandeira 1, da Europa").
+
+### Bandeiras parecidas
+
+- `LOOKALIKE_GROUPS` é uma lista feita à mão, com dois graus: `near-identical` (só mudam o tom ou a
+  proporção) e `detail` (um brasão, estrelas ou a ordem das cores as diferencia). Duas bandeiras são
+  parecidas se dividem um grupo; a relação não passa de um grupo para outro.
+- **Separação:** `withDistractors` pula quem é parecido com qualquer país já escolhido, não só com a
+  resposta. Se o conjunto não tiver outros, completa com os pulados: 4 bandeiras sempre bastam.
+- `separate` diz quais grupos contam: `'all'` (padrão) ou `'near-identical'`. Vem da dificuldade, por
+  `separatedLookalikes`: só o difícil mistura as de `detail`. Não faz parte de `QuizConfig`.
+- **Sigla do continente:** `continentHint` devolve o continente só quando ele desempata. Em
+  `type-name`, compara com o catálogo inteiro, e não com o conjunto; nos outros tipos, com os países
+  da própria pergunta. Vale para os dois graus, em qualquer dificuldade. A tela passa `continentTag`
+  (a sigla e a dica "Continente: América") a `imageTag` e põe o continente por extenso no nome acessível, com `flagLabel`.
+- **Acrescentar um grupo:** uma linha em `LOOKALIKE_GROUPS`, com o grau e os códigos.
+  `lookalikes.spec.ts` confere os códigos com o catálogo. Se o grupo tiver mais de um continente,
+  confira se a sigla, no canto inferior direito, não cobre o que diferencia as bandeiras.
 
 ### Como criar um tipo novo
 
@@ -102,7 +121,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
    tiver atalhos, em `shortcutAction`.
 3. Escreva a mensagem em `feedback-message.ts`, o nome em `QUESTION_TYPE_LABELS` (`config.ts`) e a
    explicação e o exemplo da ajuda em `QuestionTypesHelp.tsx`.
-4. Crie a tela em `src/lib/questions/`, com `QuestionTitle` e as células de `layout.tsx`, e
+4. Diga em `continent-hint.ts` (`confusable`) com que países a bandeira pode ser confundida. Crie a
+   tela em `src/lib/questions/`, com `QuestionTitle` e as células de `layout.tsx`, e
    ligue-a em `renderQuestion`, no `FlagQuizGame`.
 5. Teste em `questions/questions.spec.tsx`, faça as stories em `questions/questions.stories.tsx`
    e acrescente o tipo a `apps/web-e2e/src/question-types.spec.ts`.
@@ -240,7 +260,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   perto); 4 opções distintas com
   exatamente uma correta, em posição aleatória; até 2 distratores da mesma região,
   o resto do conjunto. Respostas e distratores vêm só do conjunto (só Oceania →
-  opções só da Oceania; conjunto de 4 → sempre essas 4; excluída nunca aparece).
+  opções só da Oceania; conjunto de 4 → sempre essas 4; excluída nunca aparece). Parecidas não se
+  misturam, se houver outras para completar.
 - Configuração: abre no nível fácil ou com o que está guardado; contagem por
   continente considera a soberania e desconta as excluídas; busca ignora maiúsculas e acentos; "Incluir
   todas"/"Excluir todas" valem só para as visíveis; com menos de 4 bandeiras,
@@ -250,7 +271,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
 - Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
   montadas na primeira abertura, e fechar não perde a busca nem as exclusões. Ao abrir
   (`scrollOnOpen`), a página rola até o título dela ficar no topo da tela.
-- A bandeira perguntada usa `alt="Bandeira a identificar"`: nunca o nome do país.
+- A bandeira perguntada usa `alt="Bandeira a identificar"`, mais o continente se houver sigla: nunca
+  o nome do país.
 - Nas perguntas de escolher, a escolha já avalia. Acerto: verde + "Mandou bem!".
   Erro: escolha em vermelho com `shake`, correta em verde com `bounce-reveal` (ou
   anel estático com movimento reduzido) + "Resposta correta: X".

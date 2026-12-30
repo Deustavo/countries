@@ -1,4 +1,5 @@
 import { cx } from '../cx';
+import { ImageTag, type ImageTagContent } from '../image-tag/ImageTag';
 import {
   isStubDetached,
   type OptionButtonState,
@@ -12,6 +13,8 @@ export type ImageOptionButtonProps = {
   /** Nome acessível: não aparece na tela. Em perguntas, não pode revelar a resposta. */
   label: string;
   imageSrc: string;
+  /** Sigla sobre a imagem, com uma dica: diga o mesmo em `label`. */
+  imageTag?: ImageTagContent;
   state?: OptionButtonState;
   /** Número do atalho de teclado mostrado no botão (ex.: 1–4). */
   shortcut?: number;
@@ -27,6 +30,7 @@ export type ImageOptionButtonProps = {
 export function ImageOptionButton({
   label,
   imageSrc,
+  imageTag,
   state = 'idle',
   shortcut,
   onSelect,
@@ -68,15 +72,18 @@ export function ImageOptionButton({
         className="flex-col items-center gap-1 p-2 short:p-1.5"
       >
         {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
-        <img
-          src={imageSrc}
-          alt={label}
-          draggable={false}
-          className={cx(
-            'aspect-[4/3] w-full max-w-40 rounded-xs border border-line bg-white object-cover short:max-w-24',
-            state === 'disabled' && 'opacity-50',
-          )}
-        />
+        <span className="relative w-full max-w-40 short:max-w-24">
+          <img
+            src={imageSrc}
+            alt={label}
+            draggable={false}
+            className={cx(
+              'aspect-[4/3] w-full rounded-xs border border-line bg-white object-cover',
+              state === 'disabled' && 'opacity-50',
+            )}
+          />
+          {imageTag && <ImageTag {...imageTag} insideButton />}
+        </span>
         {!hasStub && footer}
       </Ticket>
       {status && <span className="sr-only">{` (${status})`}</span>}

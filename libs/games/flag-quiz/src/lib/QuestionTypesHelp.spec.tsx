@@ -16,6 +16,10 @@ describe('QuestionTypesHelp', () => {
       expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
         QUESTION_TYPE_LABELS[type],
       );
+      const explainsTag = /sigla do continente .* parecida em outro continente/;
+      const dialog = screen.getByRole('dialog');
+      if (type === 'type-name') expect(dialog).toHaveAccessibleDescription(explainsTag);
+      else expect(dialog).not.toHaveAccessibleDescription(explainsTag);
       await user.click(screen.getByRole('button', { name: /^(Próximo|Entendi)$/ }));
     }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

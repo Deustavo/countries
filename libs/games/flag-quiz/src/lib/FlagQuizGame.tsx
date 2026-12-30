@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { effectiveRoundSize, type QuizConfig, selectPool, startBlocker } from './config';
+import { effectiveRoundSize, selectPool, startBlocker } from './config';
 import { browserStorage, type ConfigStorage, loadSettings, saveSettings } from './config-storage';
 import {
   activeConfig,
@@ -28,6 +28,7 @@ import {
   DEFAULT_SETTINGS,
   type QuizSettings,
   selectDifficulty,
+  separatedLookalikes,
 } from './difficulty';
 import { EndlessHeader } from './EndlessHeader';
 import { feedbackMessage } from './feedback-message';
@@ -126,15 +127,21 @@ export function FlagQuizGame({
   const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
 
   const deal = useCallback(
-    (roundConfig: QuizConfig) => {
+    (roundSettings: QuizSettings) => {
+      const roundConfig = activeConfig(roundSettings, catalog);
+      const separate = separatedLookalikes(roundSettings.difficulty);
       const pool = selectPool(catalog, roundConfig);
       const types = roundConfig.questionTypes;
       dispatch({
         type: 'restart',
         questions:
           roundConfig.size === 'endless'
-            ? createEndlessBlock(pool, rng, { types })
-            : createRound(pool, rng, { size: effectiveRoundSize(roundConfig, pool.length), types }),
+            ? createEndlessBlock(pool, rng, { types, separate })
+            : createRound(pool, rng, {
+                size: effectiveRoundSize(roundConfig, pool.length),
+                types,
+                separate,
+              }),
         maxAttempts: roundConfig.maxAttempts === 'unlimited' ? Infinity : roundConfig.maxAttempts,
       });
     },
@@ -153,7 +160,7 @@ export function FlagQuizGame({
       startAt === 'round' &&
       !startBlocker(loadedConfig, selectPool(catalog, loadedConfig).length)
     ) {
-      deal(loadedConfig);
+      deal(loaded);
       setPhase('playing');
     } else {
       setPhase('setup');
@@ -190,12 +197,12 @@ export function FlagQuizGame({
     setClosing({ next: () => navigate(exitHref), leaves: true });
   };
 
-  const newRound = () => closeThen(() => deal(config));
+  const newRound = () => closeThen(() => deal(settings));
 
   const start = () => {
     saveSettings(storageRef.current, settings);
     closeThen(() => {
-      deal(config);
+      deal(settings);
       setPhase('playing');
       onScreenChange?.('round');
     });
@@ -230,10 +237,11 @@ export function FlagQuizGame({
         ? createEndlessBlock(selectPool(catalog, config), rng, {
             types: config.questionTypes,
             previous: questions,
+            separate: separatedLookalikes(settings.difficulty),
           })
         : undefined;
     dispatch({ type: 'continue', more });
-  }, [state, endless, catalog, config, rng]);
+  }, [state, endless, catalog, config, settings.difficulty, rng]);
 
   // A cada nova pergunta, leva o foco ao título para leitores de tela, ou ao campo de texto. Vale também para a
   // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
@@ -356,6 +364,7 @@ export function FlagQuizGame({
         return (
           <FlagToNameQuestion
             question={current}
+            catalog={catalog}
             answer={answer}
             titleRef={titleRef}
             onSelect={select}
@@ -365,6 +374,7 @@ export function FlagQuizGame({
         return (
           <NameToFlagQuestion
             question={current}
+            catalog={catalog}
             answer={answer}
             titleRef={titleRef}
             onSelect={select}
@@ -375,6 +385,7 @@ export function FlagQuizGame({
           <TypeNameQuestion
             key={index}
             question={current}
+            catalog={catalog}
             answer={answer}
             attemptsLeft={attemptsLeft(state)}
             missed={(open?.misses.length ?? 0) > 0}
@@ -388,6 +399,7 @@ export function FlagQuizGame({
           <MatchPairsQuestion
             key={index}
             question={current}
+            catalog={catalog}
             progress={pairs}
             titleRef={titleRef}
             onPick={(side, code) => dispatch({ type: 'pick', side, code })}
