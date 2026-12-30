@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const DARK = 'rgb(19, 31, 36)';
-const LIGHT = 'rgb(255, 255, 255)';
+const DARK = 'rgb(32, 44, 76)';
+const LIGHT = 'rgb(233, 237, 244)';
 const STORAGE_KEY = 'countries:theme';
 
 const toggle = (page: Page) => page.getByRole('switch', { name: 'Tema escuro' });
@@ -10,6 +10,18 @@ const html = (page: Page) => page.locator('html');
 /** Guarda um valor de tema antes de a página carregar. */
 const storeTheme = (page: Page, value: string) =>
   page.addInitScript(([key, theme]) => localStorage.setItem(key, theme), [STORAGE_KEY, value]);
+
+/** Cores calculadas do papel: fundo e texto da folha, e o degradê da camada decorativa. */
+const paperColors = (page: Page) =>
+  page
+    .locator('[data-surface="paper"]')
+    .first()
+    .evaluate((paper) => {
+      const layer = paper.querySelector(':scope > [aria-hidden="true"]');
+      if (!layer) throw new Error('camada decorativa do papel não encontrada');
+      const { backgroundColor, color } = getComputedStyle(paper);
+      return { backgroundColor, color, gradient: getComputedStyle(layer).backgroundImage };
+    });
 
 /**
  * Aciona o botão até ele chegar ao estado pedido. Logo após carregar, a primeira ação pode
@@ -88,6 +100,25 @@ test.describe('tema do site', () => {
     // Inclui divergências de hidratação, que o React registra no console.
     expect(errors).toEqual([]);
   });
+
+  for (const { name, path } of [
+    { name: 'configuração', path: '/jogos/bandeiras/configurar' },
+    { name: 'pergunta', path: '/jogos/bandeiras' },
+  ]) {
+    test(`o papel é igual nos dois temas, e só a capa muda: ${name}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(html(page)).toHaveCSS('background-color', DARK);
+      const dark = await paperColors(page);
+      expect(dark.gradient).toContain('linear-gradient');
+
+      await storeTheme(page, 'light');
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(html(page)).toHaveCSS('background-color', LIGHT);
+      expect(await paperColors(page)).toEqual(dark);
+    });
+  }
 
   test('o claro guardado já vem no HTML inicial, sem depender do JavaScript do site', async ({
     page,

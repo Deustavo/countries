@@ -14,11 +14,11 @@ componentes visuais e dados ficam nas libs.
 
 ## Rotas
 
-| Rota                          | Arquivo                                       | O que faz                                                                                             |
-| ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/`                           | `src/app/page.tsx`                            | Cabeçalho do site e um `GameCard` por item de `games`, com "Jogar" e, se `configurable`, a engrenagem |
-| `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizGame` com `startAt="round"`: começa direto uma rodada com a última configuração guardada     |
-| `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizGame` com `startAt="setup"`: abre na configuração da rodada                                  |
+| Rota                          | Arquivo                                       | O que faz                                                                                                |
+| ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                           | `src/app/page.tsx`                            | Capa do site: título e um `GameCard` por item de `games`, com "Jogar" e, se `configurable`, a engrenagem |
+| `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizGame` com `startAt="round"`: começa direto uma rodada com a última configuração guardada        |
+| `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizGame` com `startAt="setup"`: abre na configuração da rodada                                     |
 
 - As duas rotas do jogo são estáticas e usam o mesmo catálogo reduzido (`code`, `name`,
   `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
@@ -27,6 +27,19 @@ componentes visuais e dados ficam nas libs.
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
 - `layout.tsx` declara `lang="pt-BR"`. Todos os textos visíveis ficam em pt-BR.
 - `public/flags/*.svg` é gerado por `npx nx run countries:generate`: não edite à mão.
+
+## Capa e papel
+
+- A página inicial é a **capa** do passaporte: usa os tokens direto sobre o fundo do site. As
+  telas de jogo ficam sobre o **papel** (`Paper`, de `@countries/ui`), que vem da lib do jogo.
+  As regras das duas superfícies estão em `libs/ui/AGENTS.md`.
+- O título fica no topo e os jogos, em uma lista vertical abaixo dele, um cartão compacto por
+  linha. O cabeçalho e o conteúdo usam o mesmo `container` de `page.tsx`: não dê margens
+  próprias a um deles.
+- A ilustração do cartão é montada em `page.tsx`: as 4 `previewFlags` em grade 2×2 sobre o
+  brasão (`Guilloche` com `variant="crest"`). O `GameCard` já a esconde de leitores de tela.
+- A página inicial cabe em 1000×1000 sem rolagem vertical, e nenhuma página tem rolagem
+  horizontal em 320 px. `apps/web-e2e/src/layout.spec.ts` confere.
 
 ## Tema
 
@@ -38,6 +51,9 @@ escolha fica no `localStorage`, na chave `countries:theme`. A lógica está em `
   páginas deixariam de ser estáticas.
 - `src/theme.tsx` tem `ThemeSwitcher` (o botão) e `ThemeSync` (reaplica o tema ao montar,
   necessário por causa do Strict Mode em desenvolvimento).
+- O tema muda só a capa: azul-marinho com dourado no escuro, clara com azul-marinho no claro. O
+  papel é igual nos dois. `apps/web-e2e/src/theme.spec.ts` confere as cores de fundo: se mudar
+  `--color-surface` no `theme.css`, atualize `DARK` e `LIGHT` nele.
 - Imagens de bandeiras no app levam `bg-white`.
 
 ## Registro de jogos (`src/games.ts`)
@@ -52,12 +68,20 @@ export const games: GameEntry[] = [
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
     configurable: true,
   },
+  {
+    slug: 'mapa',
+    title: 'Países no mapa',
+    description: 'Encontre cada país no mapa do mundo.',
+    comingSoon: true,
+  },
 ];
 ```
 
 A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`,
 que sempre começa a jogar, e `gameSettingsHref(game)` monta `/jogos/<slug>/configurar`. O
 cartão só mostra a engrenagem, que leva à configuração, nos jogos com `configurable: true`.
+Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
+dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
 `getGame(slug)` fornece título e descrição aos metadados da rota.
 
 ## Como adicionar um jogo
@@ -65,8 +89,8 @@ cartão só mostra a engrenagem, que leva à configuração, nos jogos com `conf
 1. Crie a lib do jogo seguindo `libs/games/flag-quiz/AGENTS.md` (lógica pura +
    Client Component + testes + stories) e exporte o componente no `index.ts` dela.
 2. Adicione a entrada em `games` (`src/games.ts`) com `slug`, `title`,
-   `description` e `previewFlags`. Se o jogo tiver tela de configuração, use também
-   `configurable: true`.
+   `description` e 4 `previewFlags`. Se o jogo tiver tela de configuração, use também
+   `configurable: true`. Se o jogo já estava anunciado, troque `comingSoon` por `previewFlags`.
 3. Crie a rota `src/app/jogos/<slug>/page.tsx`:
 
    ```tsx
@@ -95,9 +119,12 @@ cartão só mostra a engrenagem, que leva à configuração, nos jogos com `conf
 
 ## Estilo
 
-`src/app/global.css` importa a fonte Nunito (self-hosted via
-`@fontsource-variable/nunito`), o Tailwind, os tokens de `libs/ui` e declara
+`src/app/global.css` importa as fontes, o Tailwind e os tokens de `libs/ui`, e declara
 `@source '../../../../libs'`, para o Tailwind gerar as classes usadas nas libs.
+
+As fontes são self-hosted: Archivo Narrow (`@fontsource-variable/archivo-narrow`), para os
+textos, e Cousine 700 (`@fontsource/cousine`), só para a faixa de código. O Storybook importa
+as mesmas em `libs/ui/.storybook/storybook.css`: ao trocar uma fonte, mude os dois arquivos.
 
 ## Comandos
 

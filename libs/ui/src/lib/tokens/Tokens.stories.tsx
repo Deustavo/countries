@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const colors = [
   ['Neutros', ['ink', 'muted', 'line', 'line-strong', 'surface', 'canvas']],
-  ['Marca', ['brand', 'brand-strong', 'brand-shadow', 'brand-soft', 'brand-ink']],
-  ['Sucesso', ['success', 'success-strong', 'success-shadow', 'success-soft', 'success-ink']],
-  ['Erro', ['danger', 'danger-strong', 'danger-shadow', 'danger-soft', 'danger-ink']],
+  ['Marca', ['brand', 'brand-strong', 'on-brand', 'brand-soft', 'brand-ink']],
+  ['Sucesso', ['success', 'success-strong', 'success-soft', 'success-ink']],
+  ['Erro', ['danger', 'danger-strong', 'danger-soft', 'danger-ink']],
+] as const;
+
+const paperColors = [
+  ...colors,
+  ['Só do papel', ['paper-a', 'paper-b', 'paper-c', 'guilloche-a', 'guilloche-b']],
 ] as const;
 
 function Swatch({ name }: { name: string }) {
@@ -19,61 +24,89 @@ function Swatch({ name }: { name: string }) {
   );
 }
 
-function Tokens() {
+/** Cores, texto e botões como aparecem em uma superfície. */
+function Surface({ title, paper = false }: { title: string; paper?: boolean }) {
   return (
-    <div className="flex flex-col gap-8 p-6">
-      {colors.map(([group, names]) => (
-        <section key={group}>
-          <h2 className="mb-3 text-lg font-extrabold">{group}</h2>
+    <section
+      data-surface={paper ? 'paper' : undefined}
+      className="flex flex-col gap-6 bg-surface p-6"
+    >
+      <h2 className="text-2xl font-bold">{title}</h2>
+      {(paper ? paperColors : colors).map(([group, names]) => (
+        <div key={group}>
+          <h3 className="mb-3 text-lg font-bold">{group}</h3>
           <div className="flex flex-wrap gap-4">
             {names.map((n) => (
               <Swatch key={n} name={n} />
             ))}
           </div>
-        </section>
+        </div>
       ))}
 
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold">Tipografia</h2>
-        <p className="text-3xl font-extrabold">Título 3xl extrabold</p>
-        <p className="text-xl font-bold">Subtítulo xl bold</p>
-        <p className="text-base">Texto base — Qual é o país desta bandeira?</p>
-        <p className="text-sm text-muted">Texto auxiliar sm muted</p>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold">Raio e sombra "3D"</h2>
-        <div className="flex gap-4">
-          <div className="rounded-button border-2 border-line bg-surface px-6 py-3 font-bold shadow-press">
-            neutra
+      <div>
+        <h3 className="mb-3 text-lg font-bold">Texto sobre cor</h3>
+        <div className="flex flex-wrap gap-4 font-bold">
+          <div className="rounded-button bg-brand-strong px-6 py-3 text-on-brand">on-brand</div>
+          <div className="rounded-button bg-success-strong px-6 py-3 text-white">sucesso</div>
+          <div className="rounded-button bg-danger-strong px-6 py-3 text-white">erro</div>
+          <div className="rounded-button bg-brand-soft px-6 py-3 text-brand-ink">brand-ink</div>
+          <div className="rounded-button bg-success-soft px-6 py-3 text-success-ink">
+            success-ink
           </div>
-          <div className="rounded-button bg-brand-strong px-6 py-3 font-bold text-white shadow-press-brand">
-            marca
-          </div>
-          <div className="rounded-button bg-success-strong px-6 py-3 font-bold text-white shadow-press-success">
-            sucesso
-          </div>
-          <div className="rounded-button bg-danger-strong px-6 py-3 font-bold text-white shadow-press-danger">
-            erro
-          </div>
+          <div className="rounded-button bg-danger-soft px-6 py-3 text-danger-ink">danger-ink</div>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold">Animações</h2>
-        <p className="mb-3 text-sm text-muted">
-          Com movimento reduzido no sistema, as animações não rodam (variantes{' '}
-          <code>motion-safe:</code>).
-        </p>
-        <div className="flex gap-4">
-          <div className="rounded-button border-2 border-success bg-success-soft px-6 py-3 font-bold text-success-ink motion-safe:animate-bounce-reveal motion-safe:[animation-iteration-count:infinite] motion-reduce:ring-4 motion-reduce:ring-success">
-            bounce-reveal
+function Tokens() {
+  return (
+    <div className="flex flex-col">
+      <Surface title="Capa" />
+      <Surface title="Papel" paper />
+
+      <div className="flex flex-col gap-8 p-6">
+        <section>
+          <h2 className="mb-3 text-2xl font-bold">Tipografia</h2>
+          <p className="text-3xl font-bold">Título 3xl bold</p>
+          <p className="text-xl font-bold">Subtítulo xl bold</p>
+          <p className="text-base">Texto base — Qual é o país desta bandeira?</p>
+          <p className="text-sm text-muted">Texto auxiliar sm muted</p>
+          <p className="font-mono font-bold">MONO&lt;700&lt;&lt;FAIXA&lt;DE&lt;CODIGO</p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-2xl font-bold">Raio</h2>
+          <div className="flex gap-4">
+            <div className="rounded-button border border-line-strong px-6 py-3">button</div>
+            <div className="rounded-card border border-line-strong px-6 py-3">card</div>
           </div>
-          <div className="rounded-button border-2 border-danger bg-danger-soft px-6 py-3 font-bold text-danger-ink motion-safe:animate-shake motion-safe:[animation-iteration-count:infinite]">
-            shake
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-2xl font-bold">Animações</h2>
+          <p className="mb-3 text-sm text-muted">
+            Com movimento reduzido no sistema, as animações não rodam (variantes{' '}
+            <code>motion-safe:</code>).
+          </p>
+          <div className="flex flex-wrap gap-4 font-bold">
+            <div className="rounded-button border-2 border-success bg-success-soft px-6 py-3 text-success-ink motion-safe:animate-bounce-reveal motion-safe:[animation-iteration-count:infinite] motion-reduce:ring-4 motion-reduce:ring-success">
+              bounce-reveal
+            </div>
+            <div className="rounded-button border-2 border-danger bg-danger-soft px-6 py-3 text-danger-ink motion-safe:animate-shake motion-safe:[animation-iteration-count:infinite]">
+              shake
+            </div>
+            {/* aria-hidden: a opacidade muda durante a animação, e o axe mediria um contraste parcial. */}
+            <div
+              aria-hidden="true"
+              className="rounded-button border-2 border-success bg-success-soft px-6 py-3 text-success-ink motion-safe:animate-stamp motion-safe:[animation-duration:1.5s] motion-safe:[animation-iteration-count:infinite]"
+            >
+              stamp
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
@@ -81,7 +114,7 @@ function Tokens() {
 const meta: Meta<typeof Tokens> = {
   title: 'Fundamentos/Tokens',
   component: Tokens,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', surface: 'none' },
 };
 export default meta;
 

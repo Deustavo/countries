@@ -22,6 +22,12 @@ describe('Button', () => {
     expect(buttonClasses({ fullWidth: true })).toContain('w-full');
   });
 
+  it('usa a cor de texto que acompanha a marca, e não branco fixo', () => {
+    const classes = buttonClasses({ variant: 'primary' }).split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['bg-brand-strong', 'text-on-brand']));
+    expect(classes).not.toContain('text-white');
+  });
+
   it('shape "square" troca o padding por um tamanho fixo', () => {
     render(
       <Button shape="square" aria-label="Configurar">
@@ -29,7 +35,7 @@ describe('Button', () => {
       </Button>,
     );
     const button = screen.getByRole('button', { name: 'Configurar' });
-    expect(button).toHaveClass('size-12', 'shrink-0');
+    expect(button).toHaveClass('size-13', 'shrink-0');
     expect(button).not.toHaveClass('px-6');
     expect(button).not.toHaveAttribute('shape');
     expect(buttonClasses()).toContain('px-6');

@@ -19,3 +19,5 @@ type Story = StoryObj<typeof SearchField>;
 
 export const Vazio: Story = {};
 export const Preenchido: Story = { args: { value: 'ilhas' } };
+export const VazioNaCapa: Story = { parameters: { surface: 'cover' } };
+export const PreenchidoNaCapa: Story = { ...Preenchido, parameters: { surface: 'cover' } };

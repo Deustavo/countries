@@ -53,7 +53,11 @@ async function currentQuestion(page: Page) {
 /** Responde certo (pelo código da bandeira) e continua. */
 async function answerCorrectly(page: Page, code: string) {
   const name = getCountries().find((c) => c.code === code)?.name ?? '';
-  await options(page).filter({ hasText: name }).first().click();
+  // Nome exato: por trecho, "Dominica" também acharia "República Dominicana".
+  await page
+    .getByRole('group', { name: 'Opções de resposta' })
+    .getByRole('button', { name, exact: true })
+    .click();
   await page.getByRole('button', { name: 'Continuar' }).click();
 }
 

@@ -20,6 +20,15 @@ test.describe('página inicial', () => {
     await expect(card.getByRole('link', { name: /Jogar/ })).toHaveText('Jogar');
   });
 
+  test('"Países no mapa" aparece por último, inativo e com "Em breve"', async ({ page }) => {
+    await page.goto('/');
+    const card = page.getByRole('article').last();
+    await expect(card.getByRole('heading', { name: 'Países no mapa' })).toBeVisible();
+    await expect(card.getByText('Em breve')).toBeVisible();
+    await expect(card.getByRole('link')).toHaveCount(0);
+    await expect(card.getByRole('button')).toHaveCount(0);
+  });
+
   test('"Jogar" abre direto a primeira pergunta de uma rodada', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
@@ -58,5 +67,56 @@ test.describe('página inicial', () => {
     expect(settingsBox.height).toBeCloseTo(playBox.height, 1);
     expect(settingsBox.width).toBeCloseTo(settingsBox.height, 1);
     expect(settingsBox.x).toBeGreaterThan(playBox.x + playBox.width);
+  });
+
+  test('o brasão e as bandeiras aparecem, mas ficam fora da árvore de acessibilidade', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const card = page.getByRole('article').first();
+    const illustration = card.locator(':scope > [aria-hidden="true"]');
+    await expect(illustration.locator('svg')).toBeVisible();
+
+    const flags = illustration.locator('img');
+    await expect(flags).toHaveCount(4);
+    for (const flag of await flags.all()) await expect(flag).toBeVisible();
+
+    await expect(card.getByRole('img')).toHaveCount(0);
+    await expect(card.getByRole('link')).toHaveCount(2);
+  });
+
+  test('os jogos ficam em lista abaixo do título, em cartões baixos', async ({ page }) => {
+    await page.goto('/');
+    const intro = page.getByText('Joguinhos para te ajudar a decorar');
+    const card = page.getByRole('listitem').getByRole('article').first();
+
+    for (const [width, maxHeight] of [
+      [1280, 160],
+      [768, 160],
+      [412, 260],
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [introBox, cardBox] = [await box(intro), await box(card)];
+      expect(introBox.y + introBox.height).toBeLessThanOrEqual(cardBox.y);
+      expect(cardBox.height).toBeLessThanOrEqual(maxHeight);
+    }
+  });
+
+  test('o cabeçalho segue as margens do conteúdo', async ({ page }) => {
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    const brand = header.getByText('Countries');
+    const themeIcon = header.getByRole('switch').locator('svg');
+    const title = page.getByRole('heading', { level: 1 });
+    const card = page.getByRole('article').first();
+
+    for (const width of [1600, 1280, 768, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [brandBox, iconBox] = [await box(brand), await box(themeIcon)];
+      const [titleBox, cardBox] = [await box(title), await box(card)];
+      expect(brandBox.x).toBeCloseTo(titleBox.x, 0);
+      expect(brandBox.x).toBeCloseTo(cardBox.x, 0);
+      expect(iconBox.x + iconBox.width).toBeCloseTo(cardBox.x + cardBox.width, 0);
+    }
   });
 });

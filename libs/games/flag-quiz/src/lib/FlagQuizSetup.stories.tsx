@@ -15,7 +15,7 @@ function Controlled(args: FlagQuizSetupProps) {
 const meta: Meta<typeof FlagQuizSetup> = {
   title: 'Jogos/Bandeiras/FlagQuizSetup',
   component: FlagQuizSetup,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', surface: 'none' },
   render: (args) => <Controlled {...args} />,
   args: { catalog, config: DEFAULT_CONFIG, exitHref: '#', onStart: () => undefined },
 };

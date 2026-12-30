@@ -24,7 +24,7 @@ export function Switch({ label, checked, onChange, description, className }: Swi
           {label}
         </label>
         {description && (
-          <span id={descriptionId} className="text-sm text-muted">
+          <span id={descriptionId} className="text-[1rem] leading-snug">
             {description}
           </span>
         )}
@@ -37,18 +37,20 @@ export function Switch({ label, checked, onChange, description, className }: Swi
         aria-describedby={description ? descriptionId : undefined}
         onClick={() => onChange?.(!checked)}
         className={cx(
-          'relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-2',
+          'relative inline-flex h-8 w-14.5 shrink-0 cursor-pointer items-center rounded-button border',
           'transition-colors duration-150',
           'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
-          checked ? 'border-brand-strong bg-brand-strong' : 'border-line-strong bg-line',
+          checked
+            ? 'border-brand-strong bg-brand-strong'
+            : 'border-line-strong bg-canvas hover:border-brand',
         )}
       >
         <span
           aria-hidden="true"
           className={cx(
-            'flex size-6 items-center justify-center rounded-full bg-surface shadow',
+            'size-5.5 rounded-[3px]',
             'motion-safe:transition-transform motion-safe:duration-150',
-            checked ? 'translate-x-6' : 'translate-x-0.5',
+            checked ? 'translate-x-7.5 bg-on-brand' : 'translate-x-1 bg-line-strong',
           )}
         />
       </button>

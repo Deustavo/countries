@@ -1,73 +1,95 @@
 import { flagUrl } from '@countries/countries';
-import { buttonClasses, cx, GameCard, GearIcon } from '@countries/ui';
+import { buttonClasses, cx, GameCard, GearIcon, Guilloche, MapIcon } from '@countries/ui';
 import Link from 'next/link';
-import { gameHref, games, gameSettingsHref } from '../games';
+import { type GameEntry, gameHref, games, gameSettingsHref, type PlayableGame } from '../games';
 import { ThemeSwitcher } from '../theme';
+
+/** O cabeçalho e o conteúdo usam a mesma largura e as mesmas margens laterais. */
+const container = 'mx-auto w-full max-w-4xl px-4 md:px-7';
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b-2 border-line">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
-          <span aria-hidden="true" className="text-3xl">
-            🌍
-          </span>
-          <span className="text-2xl font-black tracking-tight text-success-ink">Países</span>
-          <ThemeSwitcher className="ml-auto" />
-        </div>
+    <>
+      <header className={cx(container, 'flex items-center gap-3 py-4')}>
+        <span className="text-2xl font-bold">Countries</span>
+        {/* A margem negativa alinha o ícone, e não a área de toque, à borda do conteúdo. */}
+        <ThemeSwitcher className="-mr-2.5 ml-auto" />
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Aprenda o mundo jogando</h1>
-        <p className="mt-2 text-lg text-muted">
-          Jogos curtos para decorar países, bandeiras e muito mais.
-        </p>
+      <main className={cx(container, 'pt-6 pb-8 md:pt-12')}>
+        <h1 className="text-[2.625rem] leading-none font-semibold text-balance md:text-5xl lg:text-6xl">
+          Aprenda o mundo jogando
+        </h1>
+        <p className="mt-4 text-xl">Joguinhos para te ajudar a decorar os países</p>
 
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-4 md:mt-10">
           {games.map((game) => (
-            <li key={game.slug} className="flex">
-              <GameCard
-                className="w-full"
-                title={game.title}
-                description={game.description}
-                illustration={
-                  <div className="grid grid-cols-2 gap-2">
-                    {game.previewFlags.map((code) => (
-                      // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno
-                      <img
-                        key={code}
-                        src={flagUrl(code)}
-                        alt=""
-                        className="h-10 rounded-md border border-line bg-white"
-                      />
-                    ))}
-                  </div>
-                }
-                action={
-                  <div className="flex gap-3">
-                    <Link
-                      href={gameHref(game)}
-                      className={cx(buttonClasses(), 'flex-1')}
-                      aria-label={`Jogar ${game.title}`}
-                    >
-                      Jogar
-                    </Link>
-                    {game.configurable && (
-                      <Link
-                        href={gameSettingsHref(game)}
-                        className={buttonClasses({ variant: 'secondary', shape: 'square' })}
-                        aria-label={`Configurar ${game.title}`}
-                      >
-                        <GearIcon />
-                      </Link>
-                    )}
-                  </div>
-                }
-              />
+            <li key={game.slug}>
+              <GameListCard game={game} />
             </li>
           ))}
         </ul>
       </main>
+    </>
+  );
+}
+
+function GameListCard({ game }: { game: GameEntry }) {
+  return (
+    <GameCard
+      title={game.title}
+      description={game.description}
+      inactive={game.comingSoon}
+      illustration={
+        <div className="relative grid size-20 place-items-center sm:size-24">
+          <Guilloche variant="crest" className="absolute inset-0 size-full" />
+          {game.comingSoon ? (
+            <MapIcon className="relative size-10 sm:size-12" />
+          ) : (
+            <div className="relative grid w-14 grid-cols-2 gap-1 sm:w-16">
+              {game.previewFlags.map((code) => (
+                // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno
+                <img
+                  key={code}
+                  src={flagUrl(code)}
+                  alt=""
+                  className="aspect-4/3 w-full border border-line bg-white"
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      }
+      action={
+        game.comingSoon ? (
+          <p className="text-center font-bold sm:px-6">Em breve</p>
+        ) : (
+          <PlayActions game={game} />
+        )
+      }
+    />
+  );
+}
+
+function PlayActions({ game }: { game: PlayableGame }) {
+  return (
+    <div className="flex gap-3">
+      <Link
+        href={gameHref(game)}
+        className={cx(buttonClasses(), 'flex-1')}
+        aria-label={`Jogar ${game.title}`}
+      >
+        Jogar
+      </Link>
+      {game.configurable && (
+        <Link
+          href={gameSettingsHref(game)}
+          className={buttonClasses({ variant: 'secondary', shape: 'square' })}
+          aria-label={`Configurar ${game.title}`}
+        >
+          <GearIcon />
+        </Link>
+      )}
     </div>
   );
 }

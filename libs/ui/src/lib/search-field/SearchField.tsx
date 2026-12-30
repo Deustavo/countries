@@ -27,8 +27,8 @@ export function SearchField({ label, value, onChange, placeholder, className }: 
         autoComplete="off"
         onChange={(event) => onChange?.(event.target.value)}
         className={cx(
-          'min-h-12 w-full rounded-button border-2 border-line bg-canvas px-4 py-2 text-base text-ink',
-          'placeholder:text-muted focus:border-brand focus:bg-surface',
+          'min-h-12 w-full rounded-button border border-line-strong bg-canvas px-4 py-2 text-base text-ink',
+          'placeholder:text-muted focus:border-brand',
           'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
         )}
       />

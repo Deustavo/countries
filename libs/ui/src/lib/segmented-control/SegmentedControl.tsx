@@ -38,23 +38,26 @@ export function SegmentedControl({
   return (
     <fieldset className={cx('flex min-w-0 flex-col gap-2', className)}>
       <legend className="mb-2 text-base font-bold">{legend}</legend>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {options.map((option) => {
           const checked = option.value === value;
           return (
             <label
               key={option.value}
               className={cx(
-                'relative flex min-h-12 flex-1 items-center justify-center gap-1 rounded-button border-2 px-3 py-2',
-                'text-base font-extrabold select-none',
-                'transition-[transform,box-shadow,background-color] duration-100',
+                'relative flex min-h-11.5 min-w-11.5 items-center justify-center rounded-button border px-4 py-2',
+                'text-base font-semibold select-none',
+                'transition-[background-color,border-color,filter] duration-100',
                 'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
                 checked
-                  ? 'border-brand bg-brand-soft text-brand-ink shadow-press-brand-soft'
-                  : 'border-line bg-surface text-ink shadow-press',
+                  ? 'border-brand-strong bg-brand-strong text-on-brand'
+                  : 'border-line-strong bg-canvas text-ink',
                 option.disabled
                   ? 'cursor-not-allowed opacity-50'
-                  : 'cursor-pointer hover:brightness-95 active:translate-y-1 active:shadow-none',
+                  : cx(
+                      'cursor-pointer active:brightness-90',
+                      checked ? 'hover:brightness-110' : 'hover:border-brand',
+                    ),
               )}
             >
               <input

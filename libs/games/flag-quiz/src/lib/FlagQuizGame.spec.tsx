@@ -15,7 +15,7 @@ function memoryStorage(initial?: Partial<QuizConfig> & { version?: number }) {
     data,
     getItem: (key: string) => data.get(key) ?? null,
     setItem: (key: string, value: string) => void data.set(key, value),
-  } satisfies ConfigStorage;
+  };
 }
 
 /** Armazenamento bloqueado: toda operação lança. */
@@ -69,6 +69,13 @@ function wrongOption() {
 function progress() {
   return screen.getByRole('progressbar', { name: 'Progresso da rodada' });
 }
+
+/** Estado de cada marca do progresso; vazio quando ele é uma barra contínua. */
+function marks() {
+  return [...progress().querySelectorAll<HTMLElement>('[data-mark]')].map((m) => m.dataset['mark']);
+}
+
+const stamp = () => screen.queryByText(/^Visto (concedido|negado)/);
 
 describe('FlagQuizGame', () => {
   it('mostra a pergunta, a bandeira com alt genérico e 4 opções', async () => {
@@ -181,6 +188,66 @@ describe('FlagQuizGame', () => {
     await user.click(screen.getByRole('button', { name: 'Jogar novamente' }));
     expect(progress()).toHaveAttribute('aria-valuenow', '0');
     expect(options()).toHaveLength(4);
+  });
+
+  it('antes de responder, a tela só mostra o nome do país nas opções', async () => {
+    await renderGame();
+    const name = correctName();
+    expect(stamp()).not.toBeInTheDocument();
+    const outside = document.body.cloneNode(true) as HTMLElement;
+    outside.querySelector('[role="group"]')?.remove();
+    expect(outside.innerHTML.toUpperCase()).not.toContain(name.toUpperCase());
+  });
+
+  it('acerto: carimba "Visto concedido" com o país e tira o carimbo ao continuar', async () => {
+    const user = await renderGame();
+    const name = correctName();
+    await user.click(correctOption());
+    expect(stamp()).toHaveTextContent(`Visto concedido${name}`);
+    expect(stamp()).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(stamp()).not.toBeInTheDocument();
+  });
+
+  it('erro: carimba "Visto negado" com o país correto e tira o carimbo ao continuar', async () => {
+    const user = await renderGame();
+    const name = correctName();
+    await user.click(wrongOption());
+    expect(stamp()).toHaveTextContent(`Visto negado${name}`);
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(stamp()).not.toBeInTheDocument();
+  });
+
+  it('progresso: uma marca por pergunta e a posição da atual', async () => {
+    const user = await renderGame();
+    const pending = (count: number) => Array<string>(count).fill('pending');
+    expect(marks()).toEqual(['current', ...pending(9)]);
+    expect(screen.getByText('1 de 10')).toHaveTextContent('Pergunta 1 de 10');
+
+    await user.click(correctOption());
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(wrongOption());
+    // Durante o feedback, a pergunta seguinte ainda não ganha destaque.
+    expect(marks()).toEqual(['correct', 'wrong', ...pending(8)]);
+    expect(screen.getByText('2 de 10')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(marks()).toEqual(['correct', 'wrong', 'current', ...pending(7)]);
+    expect(screen.getByText('3 de 10')).toBeInTheDocument();
+  });
+
+  it('progresso com mais de 10 perguntas: barra contínua e a posição ao lado', async () => {
+    const user = await renderSetup(1, memoryStorage({ size: 20 }));
+    await user.click(screen.getByRole('button', { name: 'Começar' }));
+    await user.click(correctOption());
+    expect(marks()).toEqual([]);
+    expect(progress()).toHaveAttribute('aria-valuetext', '1 de 20');
+    expect(screen.getByText('1 de 20')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByText('2 de 20')).toBeInTheDocument();
   });
 
   it('o botão de sair leva à página inicial', async () => {

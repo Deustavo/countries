@@ -25,6 +25,56 @@ const setTall = (page: Page, tall: boolean) =>
     document.body.style.minHeight = value ? '300vh' : '';
   }, tall);
 
+/** Textos, imagens e controles que passam das bordas da tela, e se há rolagem horizontal. */
+const horizontalOverflow = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    // Não usa `clientWidth`: sem rolagem vertical, ele inclui o espaço reservado para a barra.
+    const available = document.documentElement.getBoundingClientRect().width;
+    const outside: string[] = [];
+    const check = (name: string, { left, right }: DOMRect) => {
+      if (left < -0.5 || right > available + 0.5) outside.push(name);
+    };
+    for (const element of document.querySelectorAll('main, a, button, img')) {
+      check(`<${element.localName}> ${element.textContent}`, element.getBoundingClientRect());
+    }
+    // O texto pode vazar de um elemento que cabe na tela: mede o próprio texto.
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const text = texts.currentNode;
+      // A decoração é cortada de propósito, e `sr-only` não aparece.
+      if (text.parentElement?.closest('[aria-hidden="true"], .sr-only, script, style')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      check(`texto "${text.textContent}"`, range.getBoundingClientRect());
+    }
+    return { scrolls: document.documentElement.scrollWidth > Math.ceil(available), outside };
+  });
+
+test.describe('tela de 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  const fits = { scrolls: false, outside: [] };
+
+  for (const path of ['/', '/jogos/bandeiras/configurar']) {
+    test(`nada é cortado nem rola na horizontal em ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await horizontalOverflow(page)).toEqual(fits);
+    });
+  }
+
+  test('nada é cortado nem rola na horizontal na pergunta e no feedback', async ({ page }) => {
+    await page.goto('/jogos/bandeiras');
+    const options = page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button');
+    await expect(options).toHaveCount(4);
+    expect(await horizontalOverflow(page)).toEqual(fits);
+
+    await options.first().click();
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible();
+    expect(await horizontalOverflow(page)).toEqual(fits);
+  });
+});
+
 test.describe('espaço da barra de rolagem', () => {
   test.use({ viewport: { width: 1000, height: 1000 } });
 
@@ -41,6 +91,17 @@ test.describe('espaço da barra de rolagem', () => {
       return width;
     });
     expect(barWidth).toBeGreaterThan(0);
+  });
+
+  test('a página inicial e a configuração cabem na tela, sem rolagem vertical', async ({
+    page,
+  }) => {
+    for (const path of ['/', '/jogos/bandeiras/configurar']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      expect(await scrolls(page), path).toBe(false);
+    }
   });
 
   test('a barra aparece e some sem mover nada na horizontal', async ({ page }) => {

@@ -3,7 +3,8 @@
 Tag Nx: `type:ui`. **Não importa nenhuma outra lib do workspace**: o lint
 (`@nx/enforce-module-boundaries`) falha se importar.
 
-Componentes visuais reutilizáveis no estilo Duolingo, documentados no Storybook.
+Componentes visuais reutilizáveis com a identidade de passaporte do site (capa e papel),
+documentados no Storybook.
 
 ## Regras
 
@@ -30,7 +31,7 @@ Componentes visuais reutilizáveis no estilo Duolingo, documentados no Storybook
 ```
 src/
   index.ts                     # API pública: exporta componentes e tipos
-  styles/theme.css             # tokens Tailwind v4 (cores dos 2 temas, raio, sombras, animações)
+  styles/theme.css             # tokens Tailwind v4 (cores da capa e do papel, fontes, raio, animações)
   lib/
     cx.ts                      # junta classes
     theme/theme.ts             # tema do site: ler, aplicar, guardar e script inicial
@@ -48,13 +49,16 @@ src/
 ## Estilo
 
 - Tailwind v4 com os tokens de `src/styles/theme.css`: `bg-success-soft`,
-  `text-danger-ink`, `shadow-press-brand`, `rounded-button`, `animate-shake`…
+  `text-danger-ink`, `text-on-brand`, `rounded-button`, `animate-shake`…
 - O app (`apps/web/src/app/global.css`) e o Storybook (`.storybook/storybook.css`)
   importam o mesmo `theme.css`, e os dois têm `@source` apontando para `libs/`.
-- Texto sobre cor: use os pares com contraste ≥ 4.5:1 — branco sobre `*-strong`, ou
-  `*-ink` sobre `*-soft`. Os tons base (`success`, `danger`, `brand`) servem só para
-  bordas e decoração.
-- Botão "3D": `shadow-press*` + `active:translate-y-1 active:shadow-none`.
+- Texto sobre cor: use os pares com contraste ≥ 4.5:1 — `on-brand` sobre `brand-strong`,
+  branco sobre `success-strong`/`danger-strong`, ou `*-ink` sobre `*-soft`. Nunca
+  `text-white` sobre `brand-strong`: na capa escura ele é dourado. Os tons base
+  (`success`, `danger`, `brand`) servem só para bordas e decoração.
+- Botões são planos, sem sombra nem deslocamento; pressionado usa `brightness`.
+- Fontes: Archivo Narrow (`font-sans`, até o peso 700: use `font-bold`, não
+  `font-extrabold`) e Cousine 700 (`font-mono`, só no `CodeStrip`). `text-base` tem 18 px.
 - Botão só com ícone: `shape: 'square'` em `Button`/`buttonClasses()`, com `aria-label` e um
   ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
 - Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em
@@ -63,13 +67,29 @@ src/
   (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
   com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.
 
+### Superfícies: capa e papel
+
+- **Capa** é o fundo do site e muda com o tema. **Papel** é tudo dentro de
+  `data-surface="paper"` (componente `Paper`) e é igual nos dois temas.
+- O papel redefine os mesmos tokens `--color-*`. Por isso um componente usa `bg-surface`,
+  `text-ink` ou `bg-brand-strong` e funciona nos dois lugares: não crie variantes nem props
+  por superfície.
+- Sobre o degradê do papel, `success-ink` e `danger-ink` precisam de fundo liso (`canvas`
+  ou `*-soft`), porque as linhas da guilhoché reduzem o contraste.
+- Componentes decorativos, sempre `aria-hidden` e sem capturar cliques: `Guilloche` (linhas),
+  `Stamp` (carimbo) e `CodeStrip` (faixa de código). O que eles informam precisa existir
+  também em texto acessível.
+- No Storybook, `parameters.surface` escolhe o fundo da story: `paper` (padrão, liso),
+  `cover` (capa) ou `none` (telas e componentes que já trazem a própria superfície).
+
 ### Temas
 
 - Dois temas: **escuro (padrão)**, em `@theme` no `theme.css`, e **claro**, em
-  `:root[data-theme='light']`. Os dois declaram as mesmas cores;
-  `src/styles/theme-contrast.spec.ts` confere isso e o contraste dos pares de texto.
+  `:root[data-theme='light']`. Os dois declaram as mesmas cores, menos as que são só do
+  papel; `src/styles/theme-contrast.spec.ts` confere isso e o contraste dos pares de texto
+  na capa escura, na clara e no papel. Cores sempre em `#rrggbb`: o teste não lê outro formato.
 - Use sempre os tokens, sem `dark:`. Cor fixa só quando não depende do tema:
-  `text-white` sobre `*-strong` e **`bg-white` atrás de bandeiras**, porque algumas têm
+  `text-white` sobre `success-strong`/`danger-strong` e **`bg-white` atrás de bandeiras**, porque algumas têm
   transparência (ex.: Nepal).
 - O tema é o atributo `data-theme` de `<html>`; não funciona num elemento interno.
   `src/lib/theme/theme.ts` fica sem `'use client'`, porque o layout do app lê

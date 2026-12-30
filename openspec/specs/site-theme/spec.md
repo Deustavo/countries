@@ -58,20 +58,24 @@ O site SHALL aplicar o tema guardado antes de exibir a página pela primeira vez
 - **WHEN** um usuário com o tema claro guardado abre ou recarrega uma página
 - **THEN** a primeira imagem exibida já está no tema claro
 
-### Requirement: Legibilidade nos dois temas
-Nos dois temas, os textos de conteúdo e de controles ativos SHALL ter contraste de pelo menos 4.5:1 com o fundo, e os estados de acerto e erro SHALL continuar distinguíveis.
-
-#### Scenario: Feedback no tema escuro
-- **WHEN** o usuário responde a uma pergunta no tema escuro
-- **THEN** a mensagem, o ícone de acerto ou erro e as opções destacadas são legíveis, com contraste de pelo menos 4.5:1
-
-#### Scenario: Tema claro preservado
-- **WHEN** o usuário escolhe o tema claro
-- **THEN** as telas são exibidas com as mesmas cores que tinham antes de existir o tema escuro, exceto o fundo das bandeiras, que passa a ser branco
-
 ### Requirement: Bandeiras fiéis em qualquer tema
 As bandeiras SHALL ser exibidas com as mesmas cores nos dois temas, e as que têm áreas transparentes MUST aparecer sobre fundo branco.
 
 #### Scenario: Bandeira com transparência no tema escuro
 - **WHEN** a bandeira do Nepal é exibida no tema escuro
 - **THEN** a área fora do pavilhão é branca e o contorno azul continua visível
+
+### Requirement: Textos legíveis na capa e no papel
+Nos dois temas, os textos de conteúdo e de controles ativos SHALL ter contraste de pelo menos 4.5:1 com o fundo, tanto na capa quanto sobre o papel, e os estados de acerto e erro SHALL continuar distinguíveis.
+
+#### Scenario: Feedback no tema escuro
+- **WHEN** o usuário responde a uma pergunta no tema escuro
+- **THEN** a mensagem, o ícone de acerto ou erro e as opções destacadas são legíveis, com contraste de pelo menos 4.5:1
+
+#### Scenario: Página inicial no tema claro
+- **WHEN** o usuário escolhe o tema claro na página inicial
+- **THEN** a capa fica clara, com textos azul-marinho e contraste de pelo menos 4.5:1
+
+#### Scenario: Texto sobre o papel
+- **WHEN** um texto é exibido sobre qualquer trecho do degradê do papel
+- **THEN** o contraste é de pelo menos 4.5:1 com o trecho em que ele está

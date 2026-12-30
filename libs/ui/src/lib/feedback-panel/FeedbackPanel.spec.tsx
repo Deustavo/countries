@@ -47,4 +47,10 @@ describe('FeedbackPanel', () => {
       'bg-success-soft',
     );
   });
+
+  it('só desliza de baixo no celular; no desktop aparece no lugar', () => {
+    render(<FeedbackPanel variant="success" title="Mandou bem!" onContinue={() => undefined} />);
+    const panel = screen.getByRole('region', { name: 'Resultado da resposta' });
+    expect(panel).toHaveClass('motion-safe:animate-slide-up', 'md:motion-safe:animate-fade-in');
+  });
 });

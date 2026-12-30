@@ -24,6 +24,7 @@ import {
   type RoundSizeOption,
   selectPool,
 } from './config';
+import { ExitLink, GameSheet } from './GameSheet';
 import type { QuizCountry } from './round';
 
 export type FlagQuizSetupProps = {
@@ -105,25 +106,15 @@ export function FlagQuizSetup({
   })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 pt-6">
-        <a
-          href={exitHref}
-          aria-label="Sair do jogo"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-3xl leading-none text-muted hover:bg-canvas focus-visible:outline-4 focus-visible:outline-brand"
-        >
-          <span aria-hidden="true">×</span>
-        </a>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-2xl font-extrabold outline-none sm:text-3xl"
-        >
+    <GameSheet>
+      <header className="flex items-center gap-3 px-4 pt-3 md:px-10 md:pt-7">
+        <ExitLink href={exitHref} label="Sair do jogo" />
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
           Configure sua rodada
         </h1>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8">
+      <main className="flex flex-1 flex-col gap-8 px-4 py-6 md:px-10 md:py-8">
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Continentes</legend>
           <div className="flex flex-wrap gap-2">
@@ -182,9 +173,7 @@ export function FlagQuizSetup({
               {groups.length === 0 && <p className="text-muted">Nenhuma bandeira encontrada.</p>}
               {groups.map(({ region, items }) => (
                 <fieldset key={region} className="min-w-0">
-                  <legend className="mb-3 text-sm font-extrabold tracking-wide text-muted uppercase">
-                    {region}
-                  </legend>
+                  <legend className="mb-3 text-base font-bold text-muted">{region}</legend>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {items.map((country) => (
                       <SelectableTile
@@ -203,8 +192,9 @@ export function FlagQuizSetup({
         </Disclosure>
       </main>
 
-      <footer className="sticky bottom-0 border-t-2 border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Fundo liso: o conteúdo da folha rola por baixo dele. */}
+      <footer className="sticky bottom-0 rounded-b-card border-t border-line bg-canvas">
+        <div className="flex flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
           <p aria-live="polite" className="text-base font-bold">
             {ready
               ? `${plural(poolSize, 'bandeira selecionada', 'bandeiras selecionadas')} · Rodada de ${plural(roundSize, 'pergunta', 'perguntas')}`
@@ -219,6 +209,6 @@ export function FlagQuizSetup({
           </Button>
         </div>
       </footer>
-    </div>
+    </GameSheet>
   );
 }

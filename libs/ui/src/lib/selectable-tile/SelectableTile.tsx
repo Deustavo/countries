@@ -24,12 +24,12 @@ export function SelectableTile({
   return (
     <label
       className={cx(
-        'relative flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 p-3 text-center select-none',
-        'transition-[transform,box-shadow,background-color] duration-100 active:translate-y-1 active:shadow-none',
+        'relative flex cursor-pointer flex-col items-center gap-2 rounded-button border p-3 text-center select-none',
+        'transition-[background-color,border-color,filter] duration-100 hover:border-brand active:brightness-90',
         'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
         checked
-          ? 'border-brand bg-brand-soft text-brand-ink shadow-press-brand-soft'
-          : 'border-dashed border-line-strong bg-surface text-muted shadow-press',
+          ? 'border-brand bg-brand-soft text-brand-ink'
+          : 'border-dashed border-line-strong bg-canvas text-muted',
         className,
       )}
     >
@@ -42,10 +42,10 @@ export function SelectableTile({
       <span
         aria-hidden="true"
         className={cx(
-          'absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border-2',
+          'absolute top-2 right-2 flex size-6 items-center justify-center rounded-button border',
           checked
-            ? 'border-brand-strong bg-brand-strong text-white'
-            : 'border-line-strong bg-surface',
+            ? 'border-brand-strong bg-brand-strong text-on-brand'
+            : 'border-line-strong bg-canvas',
         )}
       >
         {checked && <CheckIcon />}
@@ -55,7 +55,7 @@ export function SelectableTile({
         alt=""
         loading="lazy"
         className={cx(
-          'aspect-[4/3] w-full max-w-24 rounded-md border border-line bg-white object-cover',
+          'aspect-[4/3] w-full max-w-24 rounded-xs border border-line bg-white object-cover',
           !checked && 'opacity-40 grayscale',
         )}
       />
