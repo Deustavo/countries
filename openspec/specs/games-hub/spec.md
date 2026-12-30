@@ -7,7 +7,7 @@ Ponto de entrada do site: apresenta os jogos sobre países disponíveis e permit
 ## Requirements
 
 ### Requirement: Listagem de jogos disponíveis
-A página inicial SHALL exibir um cartão para cada jogo disponível, com nome, descrição curta e ação para jogar. Nesta versão, o único jogo listado MUST ser "Bandeiras".
+A página inicial SHALL exibir um cartão para cada jogo disponível, com nome, descrição curta e ação para jogar. Nesta versão, o único jogo disponível MUST ser "Bandeiras".
 
 #### Scenario: Usuário abre a página inicial
 - **WHEN** o usuário acessa a raiz do site (`/`)
@@ -41,3 +41,10 @@ O cartão de um jogo configurável SHALL ter, ao lado direito de "Jogar", um bot
 #### Scenario: Leitor de tela
 - **WHEN** um leitor de tela chega ao botão da engrenagem
 - **THEN** ele anuncia "Configurar Bandeiras"
+
+### Requirement: Jogos anunciados
+A página inicial SHALL exibir, depois dos jogos disponíveis, um cartão inativo para cada jogo anunciado que ainda não existe, com nome, descrição curta e o texto "Em breve". O cartão MUST NOT ter links nem botões. Nesta versão, o único jogo anunciado MUST ser "Países no mapa".
+
+#### Scenario: Jogo que ainda não existe
+- **WHEN** o usuário abre a página inicial
+- **THEN** o último cartão da lista é "Países no mapa", com aparência mais discreta e o texto "Em breve", sem nada para acionar
