@@ -2,6 +2,22 @@
 
 import { flagUrl } from '@countries/countries';
 import {
+  attemptLimit,
+  browserStorage,
+  type ConfigStorage,
+  customize,
+  DEFAULT_SETTINGS,
+  effectiveRoundSize,
+  EndlessHeader,
+  ExitButton,
+  ExitLink,
+  exitLinkHandler,
+  GameSheet,
+  type Rng,
+  selectPool,
+  useScreenChange,
+} from '@countries/game-kit';
+import {
   Button,
   buttonClasses,
   CodeStrip,
@@ -20,20 +36,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import { effectiveRoundSize, selectPool, startBlocker } from './config';
-import { browserStorage, type ConfigStorage, loadSettings, saveSettings } from './config-storage';
+import { startBlocker } from './config';
+import { loadSettings, saveSettings } from './config-storage';
 import {
   activeConfig,
-  customize,
-  DEFAULT_SETTINGS,
   type QuizSettings,
   selectDifficulty,
   separatedLookalikes,
 } from './difficulty';
-import { EndlessHeader } from './EndlessHeader';
 import { feedbackMessage } from './feedback-message';
 import { FlagQuizSetup } from './FlagQuizSetup';
-import { ExitButton, ExitLink, exitLinkHandler, GameSheet } from './GameSheet';
 import { FlagToNameQuestion } from './questions/FlagToNameQuestion';
 import {
   ANSWER_CELL,
@@ -59,7 +71,6 @@ import {
   totalQuestions,
   wrongAnswers,
 } from './round-state';
-import type { Rng } from './rng';
 
 export type FlagQuizGameProps = {
   catalog: readonly QuizCountry[];
@@ -114,10 +125,7 @@ export function FlagQuizGame({
   /** Se a configuração foi reaberta pelo resultado (para levar o foco ao título). */
   const [returnedToSetup, setReturnedToSetup] = useState(false);
   const [state, dispatch] = useReducer(roundReducer, initialRoundState);
-  /** O que fazer quando a folha terminar de descer; enquanto existe, ela está fechando. */
-  const [closing, setClosing] = useState<{ next: () => void; leaves: boolean } | null>(null);
-  /** `key` da folha: uma nova folha é montada, e sobe, a cada tela aberta. */
-  const [sheetKey, setSheetKey] = useState(0);
+  const { closing, onClosed, screenKey, closeThen, closeAndLeave } = useScreenChange();
   const [confirmingExit, setConfirmingExit] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   /** Só existe em "Escrever o nome", e aí recebe o foco no lugar do título. */
@@ -142,7 +150,7 @@ export function FlagQuizGame({
                 types,
                 separate,
               }),
-        maxAttempts: roundConfig.maxAttempts === 'unlimited' ? Infinity : roundConfig.maxAttempts,
+        maxAttempts: attemptLimit(roundConfig),
       });
     },
     [catalog, rng],
@@ -167,34 +175,9 @@ export function FlagQuizGame({
     }
   }, [storage, knownCodes, startAt, catalog, deal]);
 
-  const openSheet = useCallback(() => {
-    setClosing(null);
-    setSheetKey((key) => key + 1);
-    // A tela anterior pode ter ficado rolada (ex.: com a lista de bandeiras aberta).
-    document.documentElement.scrollTop = 0;
-  }, []);
-
-  const onClosed = useCallback(() => {
-    if (!closing) return;
-    closing.next();
-    // Ao sair do jogo, a folha fica embaixo até a outra página aparecer.
-    if (!closing.leaves) openSheet();
-  }, [closing, openSheet]);
-
-  // Ao voltar pelo navegador, a página pode reaparecer como ficou, com a folha embaixo.
-  useEffect(() => {
-    function onPageShow(event: PageTransitionEvent) {
-      if (event.persisted) openSheet();
-    }
-    window.addEventListener('pageshow', onPageShow);
-    return () => window.removeEventListener('pageshow', onPageShow);
-  }, [openSheet]);
-
-  const closeThen = (next: () => void) => setClosing({ next, leaves: false });
-
   const exit = () => {
     setConfirmingExit(false);
-    setClosing({ next: () => navigate(exitHref), leaves: true });
+    closeAndLeave(() => navigate(exitHref));
   };
 
   const newRound = () => closeThen(() => deal(settings));
@@ -282,9 +265,9 @@ export function FlagQuizGame({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, state.status, question, confirmingExit, closing, advance]);
 
-  // Todas as telas usam a mesma folha: ela só é remontada, e só sobe, quando `sheetKey` muda.
+  // Todas as telas usam a mesma folha: ela só é remontada, e só sobe, quando `screenKey` muda.
   const sheet = (spread: boolean, content: ReactNode) => (
-    <GameSheet key={sheetKey} spread={spread} closing={closing !== null} onClosed={onClosed}>
+    <GameSheet key={screenKey} spread={spread} closing={closing} onClosed={onClosed}>
       {content}
     </GameSheet>
   );
@@ -416,6 +399,7 @@ export function FlagQuizGame({
     <>
       {endless ? (
         <EndlessHeader
+          className={cx('pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}
           position={index + 1}
           correct={correctCount(state)}
           canFinish={answeredCount(state) > 0}

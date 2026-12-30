@@ -1,34 +1,32 @@
 # libs/games/flag-quiz — jogo de bandeiras
 
-Tag Nx: `type:feature`. Pode importar `type:ui` (`@countries/ui`) e `type:data`
-(`@countries/countries`). Não importa o app nem outros jogos.
+Tag Nx: `type:feature`. Pode importar `type:game-kit` (`@countries/game-kit`), `type:ui`
+(`@countries/ui`) e `type:data` (`@countries/countries`). Não importa o app nem outros jogos.
 
-Este jogo é o **modelo** para os próximos: siga a mesma divisão.
+Este jogo é o **modelo** para os próximos: siga a mesma divisão. O que é comum a todos os jogos (sorteio,
+conjunto, níveis, gravação, configuração e folha) está em
+[`game-kit`](../game-kit/AGENTS.md).
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                         | O que é                                                                                                                                           | Depende de React/DOM?    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `src/lib/rng.ts`                | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                     | não                      |
-| `src/lib/round.ts`              | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types, separate })`: sorteia as perguntas                    | não                      |
-| `src/lib/round.ts` (infinita)   | `createEndlessBlock(pool, rng, { types, previous, separate })`: sorteia mais perguntas para a rodada infinita                                     | não                      |
-| `src/lib/lookalikes.ts`         | `LOOKALIKE_GROUPS`, `areLookalikes(a, b, scope)`: grupos de bandeiras parecidas                                                                   | não                      |
-| `src/lib/continent-hint.ts`     | `continentHint(country, question, catalog)`, `continentTag`, `flagLabel`: sigla do continente e nome acessível da bandeira                        | não                      |
-| `src/lib/round-state.ts`        | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                                 | não                      |
-| `src/lib/answer-text.ts`        | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                          | não                      |
-| `src/lib/feedback-message.ts`   | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                                         | não                      |
-| `src/lib/attempts-hint.ts`      | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                                         | não                      |
-| `src/lib/config.ts`             | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `MAX_ATTEMPTS_OPTIONS`, `selectPool`, `effectiveRoundSize`, `startBlocker`, `regionCounts`             | não                      |
-| `src/lib/difficulty.ts`         | Níveis: `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty`, `customize`, `separatedLookalikes` | não                      |
-| `src/lib/search.ts`             | `matchesSearch`: busca por nome. Fica fora de `config.ts` para a entrada leve não trazer o catálogo                                               | não                      |
-| `src/lib/config-storage.ts`     | `CONFIG_STORAGE_KEY`, `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings`                                                     | não (recebe o `storage`) |
-| `src/difficulty.ts`             | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                                         | não                      |
-| `src/lib/FlagQuizSetup.tsx`     | Tela de configuração da rodada (controlada: `config` + `onChange`, `difficulty` + `onDifficultyChange`)                                           | sim                      |
-| `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                              | sim                      |
-| `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                                 | sim                      |
-| `src/lib/EndlessHeader.tsx`     | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                            | sim                      |
-| `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                              | sim                      |
-| `src/lib/GameSheet.tsx`         | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                             | sim                      |
+| Arquivo                         | O que é                                                                                                                                 | Depende de React/DOM?    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `src/lib/round.ts`              | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types, separate })`: sorteia as perguntas          | não                      |
+| `src/lib/round.ts` (infinita)   | `createEndlessBlock(pool, rng, { types, previous, separate })`: sorteia mais perguntas para a rodada infinita                           | não                      |
+| `src/lib/lookalikes.ts`         | `LOOKALIKE_GROUPS`, `areLookalikes(a, b, scope)`: grupos de bandeiras parecidas                                                         | não                      |
+| `src/lib/continent-hint.ts`     | `continentHint(country, question, catalog)`, `continentTag`, `flagLabel`: sigla do continente e nome acessível da bandeira              | não                      |
+| `src/lib/round-state.ts`        | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                       | não                      |
+| `src/lib/answer-text.ts`        | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                | não                      |
+| `src/lib/feedback-message.ts`   | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                               | não                      |
+| `src/lib/attempts-hint.ts`      | `attemptsHint(situation)`: aviso de quantas tentativas restam ao escrever                                                               | não                      |
+| `src/lib/config.ts`             | `QuizConfig` (`PoolConfig` + `questionTypes`), `DEFAULT_CONFIG`, `QUESTION_TYPE_LABELS`, `startBlocker`                                 | não                      |
+| `src/lib/difficulty.ts`         | `QuizSettings`, `levelConfig`, `activeConfig`, `selectDifficulty` (de `createLevels`) e `separatedLookalikes`                           | não                      |
+| `src/lib/config-storage.ts`     | `CONFIG_STORAGE_KEY` e a gravação (de `createSettingsStorage`): `parseStoredSettings`, `loadSettings`, `loadDifficulty`, `saveSettings` | não (recebe o `storage`) |
+| `src/difficulty.ts`             | Entrada `@countries/flag-quiz/difficulty`: só a dificuldade guardada, sem as telas, para a página inicial                               | não                      |
+| `src/lib/FlagQuizSetup.tsx`     | `RoundSetup`, do `game-kit`, com os tipos de pergunta                                                                                   | sim                      |
+| `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                    | sim                      |
+| `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                       | sim                      |
+| `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                    | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
@@ -137,11 +135,10 @@ Toda tela, inclusive o esqueleto `loading`, fica dentro do `GameSheet` que `Flag
 altura mínima e é centralizada por essa medida: quando o conteúdo cresce, ela só aumenta
 para baixo.
 
-- **Abrir e fechar a folha:** ela sobe ao ser montada e desce com `closing`. Para trocar de
-  tela, use `closeThen(next)`: a folha desce, `next` muda o estado e outra folha sobe. Para sair
-  do jogo, `exit()`: ela desce e só então `navigate(exitHref)` carrega a página. Da última
-  pergunta para o resultado, a folha é a mesma e não se move. Com movimento reduzido, tudo é
-  imediato.
+- **Abrir e fechar a folha:** ela sobe ao ser montada e desce com `closing`. Quem controla é
+  `useScreenChange`, do `game-kit`: para trocar de tela, use `closeThen(next)`; para sair do jogo,
+  `exit()`, que só chama `navigate(exitHref)` depois que ela desceu. Da última pergunta para o
+  resultado, a folha é a mesma e não se move. Com movimento reduzido, tudo é imediato.
 - **Sair:** durante a rodada, o "×" (`ExitButton`) abre um `ConfirmDialog`; na configuração e no
   resultado, sai direto (`ExitLink`). Com a janela aberta ou a folha descendo, os atalhos ficam
   desligados.
@@ -156,11 +153,7 @@ para baixo.
 - `SPREAD_COLUMNS` (`questions/layout.tsx`) dá as mesmas margens e colunas ao cabeçalho e ao `main`, para a dobra cair
   entre as duas páginas. Mude só ali.
 - **Resultado** (`spread`): `ResultSummary`, que já se divide em duas colunas.
-- **Configuração**: página única e mais estreita. O rodapé `sticky` tem fundo liso, porque o
-  conteúdo rola por baixo dele. Dois `ScrollHint` avisam que há mais conteúdo acima (título cortado)
-  ou abaixo (última seção cortada): acrescentou uma seção no fim? Mova o `lastItemRef` para ela.
-  O `scroll-mt` e o `scroll-mb` dos itens do `main` somam o rodapé e esses avisos, para não
-  cobrirem o foco do teclado nem o título da lista ao abrir: mudou o rodapé, confira.
+- **Configuração**: página única e mais estreita, com o `RoundSetup` do `game-kit`.
 - **Progresso:** `results` vem de `answers`; `current={index}` impede que a pergunta seguinte
   seja destacada durante o feedback. Até 10 perguntas, uma marca por pergunta; acima disso,
   barra contínua. A posição tem "Pergunta" em `sr-only`, para não se confundir com o total
@@ -185,22 +178,11 @@ para baixo.
 
 ## Dificuldade
 
-| Nível   | Bandeiras                          | Tentativas |
-| ------- | ---------------------------------- | ---------- |
-| Fácil   | `EASY_CODES`                       | 3          |
-| Médio   | as do fácil + `MEDIUM_EXTRA_CODES` | 2          |
-| Difícil | catálogo inteiro                   | 1          |
-
-- O resto da configuração é o `DEFAULT_CONFIG` nos três. A primeira visita abre no fácil
-  (`DEFAULT_SETTINGS`).
-- `FlagQuizGame` guarda `QuizSettings = { difficulty, custom }`; a configuração em uso é sempre
-  `activeConfig(settings, catalog)`. `custom` são os últimos ajustes do usuário: escolher um nível
-  não os apaga.
+- Os níveis e as listas de países são os do `game-kit`; o resto da configuração é o `DEFAULT_CONFIG`
+  nos três. No difícil, as bandeiras são o catálogo inteiro.
 - Editar qualquer opção passa por `customize` e vira "Customizado", mesmo que fique igual a um nível.
   A busca não é edição. A mudança é anunciada num `role="status"`.
-- **Mudar um nível:** mexa nas listas de `difficulty.ts`. O nível é guardado só pelo nome, então a
-  lista nova vale também para quem já o escolheu. Uma entrada nova do catálogo cai só no difícil;
-  atualize os totais em `difficulty.spec.ts`.
+- Os totais de cada nível são conferidos em `difficulty.spec.ts`.
 
 ## Configuração da rodada
 
@@ -235,7 +217,7 @@ rng, { size: effectiveRoundSize(config, pool.length), types: config.questionType
   qualquer versão. `loadSettings`/`saveSettings` nunca lançam.
 - `FlagQuizGame` recebe `storage?` (padrão `window.localStorage`, resolvido no
   `useEffect`). Testes e stories injetam um armazenamento em memória. **Mudou o
-  formato?** Suba a `version` e trate a anterior em `parseStoredSettings`.
+  formato?** Suba a `version`, em `config-storage.ts`, e trate a anterior.
 
 ## Aleatoriedade injetável
 
@@ -243,7 +225,8 @@ Nada chama `Math.random()` diretamente: tudo recebe um `rng: () => number`.
 
 ```ts
 import { getCountries } from '@countries/countries';
-import { createRound, seededRng } from '@countries/flag-quiz';
+import { createRound } from '@countries/flag-quiz';
+import { seededRng } from '@countries/game-kit';
 
 const round = createRound(getCountries(), seededRng(42)); // sempre a mesma rodada
 ```
@@ -302,7 +285,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
    `vite.config.mts` e o `tsconfig.storybook.json`, que também precisa constar nas
    `references` do `tsconfig.json`. Sem isso, o Storybook não resolve
    `@countries/*` nas stories.
-3. Escreva primeiro a lógica pura (`round.ts`, `*-state.ts`) com `rng` injetável e
+3. Crie a configuração, os níveis, a gravação e a tela de configuração sobre o `game-kit` (veja o
+   `AGENTS.md` dele). Escreva a lógica pura da rodada (`round.ts`, `*-state.ts`) com `rng` injetável e
    os testes dela.
 4. Escreva o Client Component (`'use client'`) compondo `@countries/ui`, com
    testes de Testing Library e stories em `Jogos/<Nome>/...` usando `seededRng`.

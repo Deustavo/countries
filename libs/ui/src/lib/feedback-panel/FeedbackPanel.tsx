@@ -12,6 +12,8 @@ export type FeedbackPanelProps = {
   onContinue: () => void;
   /** Move o foco para "Continuar" ao aparecer (padrão: sim). */
   autoFocus?: boolean;
+  /** Mantém a faixa colorida e compacta também em telas largas, para telas sem lugar no fluxo. */
+  band?: boolean;
   className?: string;
 };
 
@@ -43,6 +45,7 @@ export function FeedbackPanel({
   continueLabel = 'Continuar',
   onContinue,
   autoFocus = true,
+  band = false,
   className,
 }: FeedbackPanelProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -57,13 +60,20 @@ export function FeedbackPanel({
     <section
       aria-label="Resultado da resposta"
       className={cx(
-        'w-full border-t-2 md:border-t-0 md:bg-transparent md:text-ink',
-        'motion-safe:animate-slide-up md:motion-safe:animate-fade-in',
+        'w-full border-t-2 motion-safe:animate-slide-up',
+        !band && 'md:border-t-0 md:bg-transparent md:text-ink md:motion-safe:animate-fade-in',
         style.panel,
         className,
       )}
     >
-      <div className="flex flex-col gap-3 px-4 py-4 short:flex-row short:items-center short:justify-between short:py-3 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-stretch md:p-0 lg:flex-row lg:items-center">
+      <div
+        className={cx(
+          'flex flex-col gap-3 px-4 py-4 short:flex-row short:items-center short:justify-between short:py-3 sm:flex-row sm:items-center sm:justify-between',
+          band
+            ? 'mx-auto max-w-3xl flat:py-3'
+            : 'md:flex-col md:items-stretch md:p-0 lg:flex-row lg:items-center',
+        )}
+      >
         <div className="flex min-w-0 items-center gap-3" role="status">
           <span
             aria-hidden="true"

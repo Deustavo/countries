@@ -1,11 +1,11 @@
 import { getCountries } from '@countries/countries';
+import { customize, GameSheet } from '@countries/game-kit';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { DEFAULT_CONFIG } from './config';
-import { activeConfig, customize, type QuizSettings, selectDifficulty } from './difficulty';
+import { activeConfig, type QuizSettings, selectDifficulty } from './difficulty';
 import { FlagQuizSetup, type FlagQuizSetupProps } from './FlagQuizSetup';
-import { GameSheet } from './GameSheet';
 
 const catalog = getCountries();
 

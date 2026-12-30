@@ -1,0 +1,85 @@
+# libs/games/game-kit — o que os jogos têm em comum
+
+Tag Nx: `type:game-kit`. Pode importar `type:ui` (`@countries/ui`) e `type:data`
+(`@countries/countries`); só jogos (`type:feature`) e o app a importam. **Não conhece nenhum jogo**: o
+que muda de um para outro chega por parâmetro.
+
+## Duas entradas
+
+| Entrada                        | O que traz                                         | Quem usa                                             |
+| ------------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
+| `@countries/game-kit/settings` | Só lógica pura, sem React, telas nem catálogo      | Lógica dos jogos e a entrada `difficulty` de cada um |
+| `@countries/game-kit`          | O mesmo, mais as telas e a busca (`matchesSearch`) | Telas dos jogos                                      |
+
+A página inicial lê a dificuldade pela entrada leve. Importar dela algo com React ou `getCountries`
+faria a página inicial baixar tudo isso.
+
+## Arquivos
+
+| Arquivo                       | O que é                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                           |
+| `src/lib/draw.ts`             | `drawUnrepeated(pool, previous, rng)`: próximo país da rodada infinita, sem repetir os recentes                                                         |
+| `src/lib/pool.ts`             | `PoolConfig`, `DEFAULT_POOL_CONFIG`, `REGIONS`, `MIN_POOL_SIZE`, `filterCandidates`, `selectPool`, `effectiveRoundSize`, `attemptLimit`, `regionCounts` |
+| `src/lib/difficulty.ts`       | `EASY_CODES`, `MEDIUM_EXTRA_CODES`, `GameSettings<C>`, `customize`, `createLevels(defaults)`                                                            |
+| `src/lib/settings-storage.ts` | `createSettingsStorage(format)`, `browserStorage`, `ConfigStorage`                                                                                      |
+| `src/lib/search.ts`           | `matchesSearch`: busca por nome                                                                                                                         |
+| `src/lib/RoundSetup.tsx`      | Tela de configuração da rodada (controlada)                                                                                                             |
+| `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink`, `ExitButton`, `exitLinkHandler`                                                       |
+| `src/lib/EndlessHeader.tsx`   | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                                  |
+| `src/lib/useScreenChange.ts`  | Troca de telas: a atual desce, o estado muda e a próxima sobe                                                                                           |
+
+## Configuração de um jogo
+
+Cada jogo soma os próprios campos a `PoolConfig` e cria os níveis e a gravação a partir dela:
+
+```ts
+type MyConfig = PoolConfig & { prompt: Prompt };
+const DEFAULT_CONFIG: MyConfig = { ...DEFAULT_POOL_CONFIG, prompt: 'both' };
+
+const { levelConfig, activeConfig, selectDifficulty } = createLevels(DEFAULT_CONFIG);
+const { loadSettings, loadDifficulty, saveSettings } = createSettingsStorage({
+  key: 'countries:<slug>:config', // uma chave por jogo
+  version: 1,
+  parseOwn: (data) => ({ prompt: parsePrompt(data.prompt) }), // nunca lança; inválido → padrão
+});
+```
+
+- `GameSettings = { difficulty, custom }`; a configuração em uso é sempre `activeConfig(settings, catalog)`.
+- **Níveis:** as listas valem para todos os jogos, cruzadas com o catálogo que cada um passa. Mudou uma
+  lista? Atualize os totais em `difficulty.spec.ts` de cada jogo. O nível é guardado só pelo nome, então
+  a lista nova vale também para quem já o escolheu.
+
+| Nível   | Países                             | Tentativas |
+| ------- | ---------------------------------- | ---------- |
+| Fácil   | `EASY_CODES`                       | 3          |
+| Médio   | os do fácil + `MEDIUM_EXTRA_CODES` | 2          |
+| Difícil | catálogo inteiro do jogo           | 1          |
+
+- **Gravação:** JSON `{ version, difficulty, custom }`, validado campo a campo. Mudou o formato? Suba a
+  `version` do jogo e trate a anterior. `flatVersions` são versões com os campos na raiz (só o jogo de
+  bandeiras tem). Nada lança com o armazenamento bloqueado.
+
+## `RoundSetup`
+
+- `words` diz como a tela chama o que é escolhido ("bandeiras" ou "países") e o gênero, para a
+  concordância. `children` recebe `update` e devolve os controles próprios do jogo, que ficam logo
+  depois da dificuldade. `blockerMessage` impede a rodada; a falta de países é avisada antes dele.
+- Vai dentro de um `GameSheet`. O rodapé `sticky` tem fundo liso, porque o conteúdo rola por baixo
+  dele. Dois `ScrollHint` avisam que há mais conteúdo acima ou abaixo: acrescentou uma seção no fim?
+  Mova o `lastItemRef` para ela. O `scroll-mt` e o `scroll-mb` dos itens somam o rodapé e esses
+  avisos: mudou o rodapé, confira o foco do teclado.
+
+## Trocar de tela
+
+`useScreenChange()` devolve `closing`, `onClosed` e `screenKey`, para a tela aberta, e as ações:
+`closeThen(next)` troca de tela, e `closeAndLeave(leave)` sai do jogo. Com movimento reduzido, tudo é
+imediato. A folha é centralizada pela altura mínima: quando o conteúdo cresce, ela só aumenta para baixo.
+
+## Comandos
+
+```bash
+npx nx test game-kit
+npx nx lint game-kit
+npx nx storybook ui   # stories em "Jogos/Comum"
+```

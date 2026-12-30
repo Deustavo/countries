@@ -1,10 +1,9 @@
 import { getCountries, getCountry } from '@countries/countries';
+import { type ConfigStorage, type MaxAttemptsOption, seededRng } from '@countries/game-kit';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CONFIG_STORAGE_KEY, type ConfigStorage } from '../config-storage';
-import type { MaxAttemptsOption } from '../config';
+import { CONFIG_STORAGE_KEY } from '../config-storage';
 import { FlagQuizGame } from '../FlagQuizGame';
-import { seededRng } from '../rng';
 import type { QuestionType } from '../round';
 
 const catalog = getCountries();

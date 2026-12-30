@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { FlagQuizScreen } from '../../../../flag-quiz-screen';
-import { getGame } from '../../../../games';
+import { settingsTitle } from '../../../../game-routes';
+import { getPlayableGame } from '../../../../games';
 import { getFlagQuizCatalog } from '../catalog';
 
-const game = getGame('bandeiras');
+const game = getPlayableGame('bandeiras');
 
 export const metadata: Metadata = {
-  title: `Configurar ${game.title}`,
+  title: settingsTitle(game),
   description: `Escolha os continentes, as bandeiras e o tamanho da rodada de ${game.title}.`,
 };
 

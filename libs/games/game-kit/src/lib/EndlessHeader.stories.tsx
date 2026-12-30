@@ -4,7 +4,7 @@ import { EndlessHeader } from './EndlessHeader';
 import { GameSheet } from './GameSheet';
 
 const meta: Meta<typeof EndlessHeader> = {
-  title: 'Jogos/Bandeiras/EndlessHeader',
+  title: 'Jogos/Comum/EndlessHeader',
   component: EndlessHeader,
   parameters: { layout: 'fullscreen', surface: 'none' },
   render: (args) => (
@@ -13,6 +13,7 @@ const meta: Meta<typeof EndlessHeader> = {
     </GameSheet>
   ),
   args: {
+    className: 'px-4 pt-3 md:grid md:grid-cols-2 md:px-6 md:pt-5',
     position: 12,
     correct: 9,
     canFinish: true,

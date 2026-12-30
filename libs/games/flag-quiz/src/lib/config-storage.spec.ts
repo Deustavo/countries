@@ -1,14 +1,14 @@
 import { getCountries } from '@countries/countries';
+import { type ConfigStorage, DEFAULT_SETTINGS, DIFFICULTIES } from '@countries/game-kit';
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
 import {
   CONFIG_STORAGE_KEY,
-  type ConfigStorage,
   loadDifficulty,
   loadSettings,
   parseStoredSettings,
   saveSettings,
 } from './config-storage';
-import { DEFAULT_SETTINGS, DIFFICULTIES, type QuizSettings } from './difficulty';
+import { type QuizSettings } from './difficulty';
 
 const knownCodes = new Set(getCountries().map((c) => c.code));
 

@@ -1,4 +1,5 @@
 import { getCountries, getCountry } from '@countries/countries';
+import { seededRng } from '@countries/game-kit';
 import {
   type ChoiceQuestion,
   createRound,
@@ -21,7 +22,6 @@ import {
   totalQuestions,
   wrongAnswers,
 } from './round-state';
-import { seededRng } from './rng';
 
 const questions = createRound(getCountries(), seededRng(7), {
   types: ['flag-to-name'],

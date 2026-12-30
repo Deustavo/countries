@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { flagUrl, getCountries, getCountry } from './countries';
+import { getCountries, getCountry } from './countries';
+import { flagUrl } from './flag-url';
 import { normalizeName } from './normalize-name';
 
 // Lista oficial dos 193 Estados-membros da ONU (independente da fonte de geração).

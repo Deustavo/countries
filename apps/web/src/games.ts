@@ -12,11 +12,11 @@ type GameInfo = {
 
 export type PlayableGame = GameInfo & {
   comingSoon?: false;
-  /** Códigos das 4 bandeiras mostradas na ilustração do cartão. */
-  previewFlags: string[];
+  /** Ilustração do cartão: 4 bandeiras, pelos códigos, ou uma imagem de `public/`. */
+  preview: { flags: string[] } | { image: string };
   /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
   configurable?: boolean;
-  /** Se o botão "Jogar" mostra, numa segunda linha, a dificuldade guardada do jogo de bandeiras. */
+  /** Se o botão "Jogar" mostra, numa segunda linha, a dificuldade guardada do jogo (`difficulty.tsx`). */
   showsDifficulty?: boolean;
 };
 
@@ -31,15 +31,17 @@ export const games: GameEntry[] = [
     title: 'Bandeiras do mundo',
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
-    previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
+    preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
     configurable: true,
     showsDifficulty: true,
   },
   {
     slug: 'mapa',
     title: 'Países no mapa',
-    description: 'Encontre cada país no mapa do mundo.',
-    comingSoon: true,
+    description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
+    preview: { image: '/globe/world-map.svg' },
+    configurable: true,
+    showsDifficulty: true,
   },
 ];
 
@@ -55,5 +57,12 @@ export function gameSettingsHref(game: PlayableGame): string {
 export function getGame(slug: string): GameEntry {
   const game = games.find((g) => g.slug === slug);
   if (!game) throw new Error(`Jogo não registrado: ${slug}`);
+  return game;
+}
+
+/** O jogo registrado com esse `slug`, que precisa ter rota. */
+export function getPlayableGame(slug: string): PlayableGame {
+  const game = getGame(slug);
+  if (game.comingSoon) throw new Error(`Jogo ainda não disponível: ${slug}`);
   return game;
 }

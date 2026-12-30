@@ -1,6 +1,6 @@
 import type { Country } from '@countries/countries';
+import { drawUnrepeated, type Rng, sample, shuffle } from '@countries/game-kit/settings';
 import { areLookalikes, type LookalikeScope } from './lookalikes';
-import { type Rng, sample, shuffle } from './rng';
 
 /** O mínimo do catálogo que o jogo precisa. */
 export type QuizCountry = Pick<Country, 'code' | 'name' | 'aliases' | 'region' | 'sovereign'>;
@@ -44,8 +44,6 @@ export const ROUND_SIZE = 10;
 export const OPTIONS_PER_QUESTION = 4;
 /** Quantos distratores, no máximo, vêm da mesma região da resposta. */
 export const SAME_REGION_DISTRACTORS = 2;
-/** Na rodada infinita, por quantas perguntas um país não volta a ser sorteado, no máximo. */
-export const MAX_REPEAT_DISTANCE = 10;
 
 /**
  * Sequência de tipos: blocos com todos os tipos, cada um embaralhado, cortados no tamanho.
@@ -152,8 +150,7 @@ export type EndlessBlockOptions = {
 
 /**
  * Sorteia mais perguntas para a rodada infinita: uma de cada tipo, em ordem aleatória. Um país
- * pode voltar, mas não nas perguntas seguintes: a distância é de `MAX_REPEAT_DISTANCE` ou, nos
- * conjuntos pequenos, metade do conjunto, para sempre sobrar mais de um candidato.
+ * pode voltar, mas não logo em seguida (`drawUnrepeated`).
  */
 export function createEndlessBlock(
   pool: readonly QuizCountry[],
@@ -161,16 +158,10 @@ export function createEndlessBlock(
   { types = QUESTION_TYPES, previous = [], separate = 'all' }: EndlessBlockOptions = {},
 ): Question[] {
   assertPlayable(pool, types, 1);
-  const distance = Math.min(MAX_REPEAT_DISTANCE, Math.floor(pool.length / 2));
-  const recent = previous.slice(-distance).map((q) => q.answer.code);
+  const recent = previous.map((q) => q.answer.code);
 
   return shuffle(types, rng).map((type) => {
-    const blocked = new Set(recent.slice(-distance));
-    const [answer] = sample(
-      pool.filter((c) => !blocked.has(c.code)),
-      1,
-      rng,
-    );
+    const answer = drawUnrepeated(pool, recent, rng);
     recent.push(answer.code);
     return createQuestion(type, answer, pool, rng, separate);
   });

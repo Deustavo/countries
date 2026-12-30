@@ -1,16 +1,16 @@
 # apps/web — site (Next.js, App Router)
 
-Tag Nx: `type:app`. Pode importar `type:feature` (jogos), `type:ui` e `type:data`.
+Tag Nx: `type:app`. Pode importar `type:feature` (jogos), `type:game-kit`, `type:ui` e `type:data`.
 
 O app só **compõe**: rotas, metadados, layout e o registro de jogos. Regra de jogo,
 componentes visuais e dados ficam nas libs.
 
-| Fica no app                                                   | Fica nas libs                                     |
-| ------------------------------------------------------------- | ------------------------------------------------- |
-| Rotas (`src/app/**/page.tsx`), `layout.tsx`, metadados        | Lógica e tela de cada jogo (`libs/games/<nome>`)  |
-| Registro de jogos (`src/games.ts`)                            | Componentes visuais (`libs/ui`)                   |
-| CSS de entrada (`src/app/global.css`)                         | Tokens de design (`libs/ui/src/styles/theme.css`) |
-| Arquivos estáticos (`public/`) — as bandeiras são **geradas** | Catálogo de países (`libs/countries`)             |
+| Fica no app                                                        | Fica nas libs                                     |
+| ------------------------------------------------------------------ | ------------------------------------------------- |
+| Rotas (`src/app/**/page.tsx`), `layout.tsx`, metadados             | Lógica e tela de cada jogo (`libs/games/<nome>`)  |
+| Registro de jogos (`src/games.ts`)                                 | Componentes visuais (`libs/ui`)                   |
+| CSS de entrada (`src/app/global.css`)                              | Tokens de design (`libs/ui/src/styles/theme.css`) |
+| Arquivos estáticos (`public/`) — bandeiras e mapas são **gerados** | Catálogo de países (`libs/countries`)             |
 
 ## Rotas
 
@@ -19,12 +19,15 @@ componentes visuais e dados ficam nas libs.
 | `/`                           | `src/app/page.tsx`                            | Capa do site: título e um `GameCard` por item de `games`, com "Jogar" e, se `configurable`, a engrenagem |
 | `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizScreen` com `startAt="round"`: começa direto uma rodada com a última configuração guardada      |
 | `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizScreen` com `startAt="setup"`: abre na configuração da rodada                                   |
+| `/jogos/mapa`                 | `src/app/jogos/mapa/page.tsx`                 | `MapGlobeScreen` com `startAt="round"`                                                                   |
+| `/jogos/mapa/configurar`      | `src/app/jogos/mapa/configurar/page.tsx`      | `MapGlobeScreen` com `startAt="setup"`                                                                   |
 
-- As duas usam `FlagQuizScreen` (`src/flag-quiz-screen.tsx`). "Começar" e "Mudar configuração"
-  trocam de tela sem carregar outra página, e ele põe no navegador o endereço e o título da rota
-  da tela aberta (`history.replaceState`).
-- As duas rotas do jogo são estáticas e usam o mesmo catálogo reduzido (`code`, `name`,
-  `aliases`, `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
+- As duas rotas de cada jogo usam o mesmo Client Component (`src/flag-quiz-screen.tsx` e
+  `src/map-globe-screen.tsx`). "Começar" e "Mudar configuração" trocam de tela sem carregar outra
+  página, e `showGameRoute` (`src/game-routes.ts`) põe no navegador o endereço e o título da rota da
+  tela aberta (`history.replaceState`).
+- As rotas são estáticas, e cada jogo recebe só os campos do catálogo que usa, montados no
+  `catalog.ts` da pasta dele. O do mapa não tem `aliases` nem as nações do Reino Unido.
 - Páginas são Server Components; a tela do jogo é um Client Component que vem da lib.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
@@ -34,7 +37,10 @@ componentes visuais e dados ficam nas libs.
   página inicial repete o nome.
 - O ícone do site é `src/app/icon.svg`. `favicon.ico` (16, 32 e 48 px) e `apple-icon.png` (180 px,
   sem cantos arredondados), na mesma pasta, são cópias dele: mudou o SVG, gere os dois de novo.
-- `public/flags/*.svg` é gerado por `npx nx run countries:generate`: não edite à mão.
+- `public/flags/*.svg` é gerado por `npx nx run countries:generate`, e `public/globe/*`, por
+  `npx nx run map-globe:generate`: não edite à mão.
+- A página inicial não baixa o three.js, o mapa do globo nem o catálogo, nem ao adiantar as páginas
+  dos jogos. `apps/web-e2e/src/map-globe-setup.spec.ts` confere; no build, é onde isso importa.
 
 ## Capa e papel
 
@@ -50,8 +56,8 @@ componentes visuais e dados ficam nas libs.
   em `page.tsx`): dê os dois a todo elemento novo. Ao sair, `HomeScreen` (`src/home-screen.tsx`)
   desce inteira e só depois navega: nos links para outras páginas, use `LeaveLink`, e não `Link`.
   Com movimento reduzido, tudo é imediato. Nos testes e2e, espere `homeOpened(page)` antes de medir.
-- A ilustração do cartão é montada em `page.tsx`: as 4 `previewFlags` em grade 2×2 sobre o
-  brasão (`Guilloche` com `variant="crest"`). O `GameCard` já a esconde de leitores de tela.
+- A ilustração do cartão é montada em `page.tsx`, conforme o `preview` do jogo: 4 bandeiras em grade
+  2×2 ou uma imagem, sobre o brasão (`Guilloche` com `variant="crest"`). O `GameCard` já a esconde de leitores de tela.
 - A página inicial cabe em 1000×1000 sem rolagem vertical, e nenhuma página tem rolagem
   horizontal em 320 px. `apps/web-e2e/src/layout.spec.ts` confere.
 
@@ -79,15 +85,17 @@ export const games: GameEntry[] = [
     title: 'Bandeiras do mundo',
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
-    previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
+    preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
     configurable: true,
     showsDifficulty: true,
   },
   {
     slug: 'mapa',
     title: 'Países no mapa',
-    description: 'Encontre cada país no mapa do mundo.',
-    comingSoon: true,
+    description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
+    preview: { image: '/globe/world-map.svg' },
+    configurable: true,
+    showsDifficulty: true,
   },
 ];
 ```
@@ -95,12 +103,12 @@ export const games: GameEntry[] = [
 A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`,
 que sempre começa a jogar, e `gameSettingsHref(game)` monta `/jogos/<slug>/configurar`. O
 cartão só mostra a engrenagem, que leva à configuração, nos jogos com `configurable: true`.
-Com `showsDifficulty: true`, o botão "Jogar" mostra, numa segunda linha menor, a dificuldade guardada do jogo de
-bandeiras (`src/difficulty.tsx`). Ela só é conhecida no cliente: o HTML do servidor reserva a linha
-vazia. Importe de `@countries/flag-quiz/difficulty`, e não de `@countries/flag-quiz`, que traria o
-jogo e o catálogo para a página inicial.
+Com `showsDifficulty: true`, o botão "Jogar" mostra, numa segunda linha menor, a dificuldade guardada
+daquele jogo, lida pela função do `slug` em `loaders` (`src/difficulty.tsx`). Ela só é conhecida no
+cliente: o HTML do servidor reserva a linha vazia. Importe da entrada `/difficulty` do jogo (ex.:
+`@countries/flag-quiz/difficulty`), e não da principal, que traria o jogo para a página inicial.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
-dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
+dos botões, e não tem rota nem `preview` (a ilustração é o `MapIcon`). Hoje nenhum jogo está assim.
 `getGame(slug)` fornece título e descrição aos metadados da rota. O cartão só mostra a descrição dos
 jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustrationSize`, em `page.tsx`).
 
@@ -109,17 +117,19 @@ jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustra
 1. Crie a lib do jogo seguindo `libs/games/flag-quiz/AGENTS.md` (lógica pura +
    Client Component + testes + stories) e exporte o componente no `index.ts` dela.
 2. Adicione a entrada em `games` (`src/games.ts`) com `slug`, `title`,
-   `description` e 4 `previewFlags`. Se o jogo tiver tela de configuração, use também
-   `configurable: true`. Se o jogo já estava anunciado, troque `comingSoon` por `previewFlags`.
+   `description` e `preview` (4 bandeiras ou uma imagem). Se o jogo tiver tela de configuração, use
+   também `configurable: true`. Se tiver dificuldade guardada, use `showsDifficulty: true` e
+   acrescente a leitura dela a `loaders`, em `src/difficulty.tsx`. Se o jogo já estava anunciado,
+   troque `comingSoon` por `preview`.
 3. Crie a rota `src/app/jogos/<slug>/page.tsx`:
 
    ```tsx
    import { getCountries } from '@countries/countries';
    import { MeuJogo } from '@countries/meu-jogo';
    import type { Metadata } from 'next';
-   import { getGame } from '../../../games';
+   import { getPlayableGame } from '../../../games';
 
-   const game = getGame('<slug>');
+   const game = getPlayableGame('<slug>');
    export const metadata: Metadata = {
      title: game.title, // o layout acrescenta "— Devorador de países"
      description: game.description,
@@ -131,7 +141,8 @@ jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustra
    ```
 
    Com `configurable: true`, crie também `src/app/jogos/<slug>/configurar/page.tsx`, com
-   título próprio nos metadados.
+   título próprio nos metadados (`settingsTitle`), e um Client Component que chame
+   `showGameRoute` ao trocar de tela, como `src/map-globe-screen.tsx`.
 
 4. Escreva os testes e2e em `apps/web-e2e/src/<slug>.spec.ts` (home → jogo → fim
    da rodada).

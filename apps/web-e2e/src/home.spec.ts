@@ -36,13 +36,36 @@ test.describe('página inicial', () => {
     }
   });
 
-  test('"Países no mapa" aparece por último, inativo e com "Em breve"', async ({ page }) => {
+  test('"Países no mapa" vem depois, com "Jogar", a engrenagem e o mapa-múndi', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const card = page.getByRole('article').last();
-    await expect(card.getByRole('heading', { name: 'Países no mapa' })).toBeVisible();
-    await expect(card.getByText('Em breve')).toBeVisible();
-    await expect(card.getByRole('link')).toHaveCount(0);
-    await expect(card.getByRole('button')).toHaveCount(0);
+    const cards = page.getByRole('article');
+    await expect(cards.getByRole('heading')).toHaveText(['Bandeiras do mundo', 'Países no mapa']);
+    await expect(page.getByText('Em breve')).toHaveCount(0);
+
+    const card = cards.last();
+    await expect(card.getByRole('paragraph')).toHaveCount(0);
+    await expect(card.getByRole('link', { name: 'Jogar Países no mapa' })).toBeVisible();
+    await expect(card.getByRole('link', { name: 'Configurar Países no mapa' })).toBeVisible();
+    await expect(card.getByRole('img')).toHaveCount(0);
+
+    const map = card.locator('img');
+    for (const width of [1280, 412, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [cardBox, mapBox] = [await box(card), await box(map)];
+      expect(mapBox.x).toBeGreaterThan(cardBox.x);
+      expect(mapBox.x + mapBox.width).toBeLessThan(cardBox.x + cardBox.width);
+      expect(mapBox.width).toBeGreaterThan(cardBox.width * 0.4);
+      // Inteiro: a proporção é a do arquivo.
+      const natural = await map.evaluate(
+        (el: HTMLImageElement) => el.naturalWidth / el.naturalHeight,
+      );
+      expect(mapBox.width / mapBox.height).toBeCloseTo(natural, 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
   });
 
   test('"Jogar" abre direto a primeira pergunta de uma rodada', async ({ page }) => {
@@ -115,7 +138,8 @@ test.describe('página inicial', () => {
       });
     });
     await page.goto('/');
-    await expect(page.getByText('Fácil')).toBeVisible();
+    // Um "Fácil" em cada cartão.
+    await expect(page.getByRole('article').getByText('Fácil')).toHaveCount(2);
   });
 
   test('a engrenagem abre a configuração da rodada', async ({ page }) => {

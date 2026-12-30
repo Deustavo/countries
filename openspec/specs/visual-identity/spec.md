@@ -33,14 +33,22 @@ A página inicial SHALL mostrar os jogos em uma grade abaixo do título, com um 
 - **THEN** o título, no cabeçalho, começa na mesma margem da grade de cartões, e o ícone do tema termina na borda direita da grade
 
 ### Requirement: Telas de jogo sobre papel
-A configuração, a pergunta e o resultado SHALL ser exibidos sobre uma página de papel de passaporte. O papel MUST ter as mesmas cores nos dois temas.
+A configuração, a pergunta e o resultado SHALL ser exibidos sobre uma página de papel de passaporte. O papel MUST ter as mesmas cores nos dois temas. A pergunta do jogo "Países no mapa" é a exceção: o globo MUST ocupar a tela, sobre o fundo do site.
 
 #### Scenario: Papel nos dois temas
 - **WHEN** o usuário abre o jogo no tema escuro e depois no claro
 - **THEN** o papel é igual nos dois, e só o fundo em volta dele muda
 
+#### Scenario: Pergunta no globo
+- **WHEN** uma pergunta de "Países no mapa" é exibida
+- **THEN** ela ocupa a tela inteira, sem folha de papel, e a configuração e o resultado desse jogo continuam sobre o papel
+
+#### Scenario: Globo nos dois temas
+- **WHEN** o usuário vê o globo no tema escuro e depois no claro
+- **THEN** as cores do globo são as mesmas, e o texto da pergunta é legível nos dois
+
 ### Requirement: Página dupla e página única
-Em telas a partir de 768 px de largura, a pergunta e o resultado SHALL usar uma página dupla, com uma dobra no centro. Em telas menores, o conteúdo SHALL ficar em uma página única, sem dobra. Nenhuma tela MUST ter rolagem horizontal.
+Em telas a partir de 768 px de largura, a pergunta e o resultado SHALL usar uma página dupla, com uma dobra no centro, exceto a pergunta do jogo "Países no mapa". Em telas menores, o conteúdo SHALL ficar em uma página única, sem dobra. Nenhuma tela MUST ter rolagem horizontal.
 
 #### Scenario: Pergunta no desktop
 - **WHEN** uma pergunta de "Escolher o país" ou "Escrever o nome" é exibida em uma tela de 1280 px de largura
@@ -92,11 +100,11 @@ Ao abrir a configuração ou uma rodada, a folha de papel SHALL subir a partir d
 - **THEN** a folha sobe até o lugar, com a pergunta nela
 
 #### Scenario: Da última pergunta ao resultado
-- **WHEN** o usuário continua depois da última pergunta
+- **WHEN** o usuário continua depois da última pergunta de "Bandeiras do mundo"
 - **THEN** o resultado aparece na mesma folha, que não se move
 
 ### Requirement: Folha que desce ao fechar
-Ao sair do jogo ou trocar de tela, a folha SHALL descer até sair da tela, e a próxima etapa MUST começar somente depois disso. Enquanto desce, a folha não responde a ações.
+Ao sair do jogo ou trocar de tela, a folha SHALL descer até sair da tela, e a próxima etapa MUST começar somente depois disso. Enquanto desce, a folha não responde a ações. A tela do globo SHALL subir e descer do mesmo modo que a folha.
 
 #### Scenario: Trocar de tela
 - **WHEN** o usuário aciona "Começar", "Jogar novamente" ou "Mudar configuração"
@@ -109,6 +117,10 @@ Ao sair do jogo ou trocar de tela, a folha SHALL descer até sair da tela, e a p
 #### Scenario: Voltar pelo navegador
 - **WHEN** o usuário sai do jogo e volta com o botão do navegador
 - **THEN** a folha está visível
+
+#### Scenario: Da pergunta no globo ao resultado
+- **WHEN** o usuário continua depois da última pergunta de "Países no mapa"
+- **THEN** a tela do globo desce e, depois, a folha do resultado sobe
 
 ### Requirement: Folha com movimento reduzido
 Quando o sistema do usuário pede movimento reduzido, as telas de jogo MUST abrir e fechar imediatamente, sem animação.

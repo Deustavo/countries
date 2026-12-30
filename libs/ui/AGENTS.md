@@ -61,7 +61,8 @@ src/
   (`success`, `danger`, `brand`) servem só para bordas e decoração.
 - Borda de botão, chip e interruptor é `ink`; `line-strong` fica para campos e seções.
 - `short:` vale em celulares baixos (menos de 45rem de altura): use para compactar o que
-  precisa caber na tela sem rolar. Está definido em `theme.css`.
+  precisa caber na tela sem rolar. `flat:` vale com o celular deitado (menos de 30rem de altura). As
+  duas estão definidas em `theme.css`.
 - Bandeira com cantos bem arredondados: máscara por cima, como em `FlagImage`. Cortar a
   imagem com `border-radius` deixa vazar a cor de baixo do SVG (ex.: Gibraltar).
 - Checkbox oculto num bloco grande: `absolute inset-0 opacity-0`, e não `sr-only`, para o
@@ -89,6 +90,8 @@ src/
 - Mais conteúdo fora da tela: use `ScrollHint`, um por borda. O `top` vem antes de todo o conteúdo, e o
   `bottom`, dentro da barra `sticky` do rodapé. `targetRef` é o primeiro ou o último item. Ele cobre
   48 px do conteúdo: some essa altura ao `scroll-mt`/`scroll-mb` dos itens que recebem foco.
+- Resultado de uma resposta: `FeedbackPanel`. A partir de `md` ele perde o fundo e fica no fluxo; com `band`,
+  continua uma faixa colorida, para telas que ocupam a altura toda.
 - Confirmação antes de descartar algo: use `ConfirmDialog` (`<dialog>` modal nativo), controlado
   por `open`. O foco começa em cancelar, e Esc cancela. Deixe-o montado e mude só `open`: é o
   fechamento que devolve o foco. O jsdom não tem `showModal`; `src/test-setup.ts` o simula.
@@ -180,5 +183,5 @@ npm run test:storybook:light   # o mesmo, no tema claro
 npx nx lint ui
 ```
 
-O Storybook serve `apps/web/public/flags` em `/flags`, então as stories podem usar
-`/flags/br.svg`.
+O Storybook serve `apps/web/public/flags` em `/flags` e `apps/web/public/globe` em `/globe`, então as
+stories podem usar `/flags/br.svg`.

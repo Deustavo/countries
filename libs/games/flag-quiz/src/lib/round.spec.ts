@@ -1,5 +1,6 @@
 import { getCountries } from '@countries/countries';
-import { DEFAULT_CONFIG, effectiveRoundSize, type QuizConfig, selectPool } from './config';
+import { effectiveRoundSize, type Rng, seededRng, selectPool } from '@countries/game-kit';
+import { DEFAULT_CONFIG, type QuizConfig } from './config';
 import {
   type ChoiceQuestion,
   createEndlessBlock,
@@ -12,7 +13,6 @@ import {
   type RoundOptions,
 } from './round';
 import { areLookalikes, type LookalikeScope } from './lookalikes';
-import { type Rng, seededRng } from './rng';
 
 const catalog = getCountries();
 

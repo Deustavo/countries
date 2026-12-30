@@ -17,6 +17,9 @@
 /* Celular baixo (ex.: 320×568, 375×667): as telas se compactam para caber sem rolar. */
 @custom-variant short (@media (width < 48rem) and (height < 45rem));
 
+/* Celular deitado (ex.: 568×320, 844×390): sobra largura e falta altura. */
+@custom-variant flat (@media (orientation: landscape) and (height < 30rem));
+
 /* Controle que pode ser acionado: nem `disabled`, nem `aria-disabled`. */
 @custom-variant available (&:not(:disabled, [aria-disabled='true']));
 

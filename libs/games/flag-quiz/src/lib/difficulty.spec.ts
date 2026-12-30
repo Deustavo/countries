@@ -1,15 +1,14 @@
 import { getCountries } from '@countries/countries';
-import { DEFAULT_CONFIG, type QuizConfig, selectPool } from './config';
 import {
-  activeConfig,
   customize,
   DEFAULT_SETTINGS,
   type DifficultyLevel,
   EASY_CODES,
-  levelConfig,
   MEDIUM_EXTRA_CODES,
-  selectDifficulty,
-} from './difficulty';
+  selectPool,
+} from '@countries/game-kit';
+import { DEFAULT_CONFIG, type QuizConfig } from './config';
+import { activeConfig, levelConfig, selectDifficulty } from './difficulty';
 
 const catalog = getCountries();
 const pool = (level: DifficultyLevel) =>

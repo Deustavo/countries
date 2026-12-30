@@ -3,8 +3,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Playwright acessa o servidor de desenvolvimento por 127.0.0.1.
-  allowedDevOrigins: ['127.0.0.1'],
+  // Playwright usa 127.0.0.1; o celular, o endereço do computador na rede local.
+  allowedDevOrigins: ['127.0.0.1', '192.168.*.*'],
 };
 
 export default nextConfig;

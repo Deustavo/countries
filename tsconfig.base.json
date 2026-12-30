@@ -18,7 +18,11 @@
     "paths": {
       "@countries/ui": ["./libs/ui/src/index.ts"],
       "@countries/countries": ["./libs/countries/src/index.ts"],
+      "@countries/game-kit": ["./libs/games/game-kit/src/index.ts"],
+      "@countries/game-kit/settings": ["./libs/games/game-kit/src/settings.ts"],
       "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"],
+      "@countries/map-globe": ["./libs/games/map-globe/src/index.ts"],
+      "@countries/map-globe/difficulty": ["./libs/games/map-globe/src/difficulty.ts"],
       "@countries/flag-quiz/difficulty": ["./libs/games/flag-quiz/src/difficulty.ts"]
     }
   },

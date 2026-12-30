@@ -1,11 +1,10 @@
 import { getCountries, getCountry } from '@countries/countries';
+import { type ConfigStorage, EASY_CODES, seededRng } from '@countries/game-kit';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { QuizConfig } from './config';
-import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
-import { EASY_CODES } from './difficulty';
+import { CONFIG_STORAGE_KEY } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
-import { seededRng } from './rng';
 
 const catalog = getCountries();
 

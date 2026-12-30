@@ -26,9 +26,14 @@ export default [
           depConstraints: [
             {
               sourceTag: 'type:app',
-              onlyDependOnLibsWithTags: ['type:feature', 'type:ui', 'type:data'],
+              onlyDependOnLibsWithTags: ['type:feature', 'type:game-kit', 'type:ui', 'type:data'],
             },
-            { sourceTag: 'type:feature', onlyDependOnLibsWithTags: ['type:ui', 'type:data'] },
+            {
+              sourceTag: 'type:feature',
+              onlyDependOnLibsWithTags: ['type:game-kit', 'type:ui', 'type:data'],
+            },
+            // O que os jogos têm em comum: não conhece nenhum jogo.
+            { sourceTag: 'type:game-kit', onlyDependOnLibsWithTags: ['type:ui', 'type:data'] },
             { sourceTag: 'type:ui', onlyDependOnLibsWithTags: [] },
             { sourceTag: 'type:data', onlyDependOnLibsWithTags: [] },
             { sourceTag: 'type:e2e', onlyDependOnLibsWithTags: ['type:data'] },

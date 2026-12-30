@@ -20,6 +20,17 @@ export default defineConfig(async (configEnv) => {
     { ...viteConfig, test: undefined },
     {
       root: import.meta.dirname,
+      // O globo só importa o three.js depois de abrir: descoberto no meio dos testes, o Vite recarregaria
+      // a página e eles falhariam.
+      optimizeDeps: {
+        include: [
+          'three',
+          'three/examples/jsm/lines/LineMaterial.js',
+          'three/examples/jsm/lines/LineSegments2.js',
+          'three/examples/jsm/lines/LineSegmentsGeometry.js',
+          'topojson-client',
+        ],
+      },
       plugins: [storybookTest({ configDir: join(import.meta.dirname, '.storybook') })],
       test: {
         name: 'storybook',

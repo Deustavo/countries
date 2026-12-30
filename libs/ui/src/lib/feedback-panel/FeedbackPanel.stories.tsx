@@ -25,6 +25,16 @@ export const Erro: Story = {
 export const RotuloPersonalizado: Story = {
   args: { variant: 'success', title: 'Mandou bem!', continueLabel: 'Ver resultado' },
 };
+/** A faixa ocupa a largura toda também no desktop. */
+export const Faixa: Story = {
+  args: {
+    band: true,
+    variant: 'success',
+    title: 'Mandou bem!',
+    message: 'Você encontrou: Moldávia.',
+    className: 'fixed inset-x-0 bottom-0',
+  },
+};
 /** Faixa fixa no rodapé, com o nome mais longo do catálogo. */
 export const NoCelular: Story = {
   args: {

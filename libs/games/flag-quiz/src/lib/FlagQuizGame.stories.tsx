@@ -1,10 +1,10 @@
 import { getCountries, getCountry } from '@countries/countries';
+import { type ConfigStorage, seededRng } from '@countries/game-kit';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { QuizConfig } from './config';
-import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
+import { CONFIG_STORAGE_KEY } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
-import { seededRng } from './rng';
 
 const catalog = getCountries();
 

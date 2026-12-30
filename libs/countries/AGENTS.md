@@ -8,6 +8,8 @@ Fonte de verdade única com os países e territórios usados pelos jogos. Export
 - `getCountries()` — todas as entradas, ordenadas por código
 - `getCountry(code)` — busca por código (sem diferenciar maiúsculas)
 - `flagUrl(code)` — caminho público do SVG (`/flags/<código-minúsculo>.svg`)
+  Fica em arquivo próprio: o que as telas importam não pode depender de `countries.json`, ou o
+  catálogo inteiro vai para o navegador. As telas recebem os países do servidor, por props
 - `normalizeName(text)` — forma de comparar nomes sem maiúsculas, acentos, pontuação nem
   espaços a mais; o gerador e os jogos usam a mesma
 - `foldAccents(text)` — só tira acentos e maiúsculas (para buscas por trecho)

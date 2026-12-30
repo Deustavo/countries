@@ -61,6 +61,13 @@ describe('FeedbackPanel', () => {
     );
   });
 
+  it('com `band`, continua uma faixa colorida em telas largas', () => {
+    render(<FeedbackPanel band variant="error" title="Errou" onContinue={() => undefined} />);
+    const panel = screen.getByRole('region', { name: 'Resultado da resposta' });
+    expect(panel.className).toContain('bg-danger-soft');
+    expect(panel.className).not.toContain('md:bg-transparent');
+  });
+
   it('só desliza de baixo no celular; no desktop aparece no lugar', () => {
     render(<FeedbackPanel variant="success" title="Mandou bem!" onContinue={() => undefined} />);
     const panel = screen.getByRole('region', { name: 'Resultado da resposta' });

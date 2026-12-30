@@ -1,5 +1,5 @@
 import { getCountries, getCountry } from '@countries/countries';
-import { REGIONS } from './config';
+import { REGIONS } from '@countries/game-kit';
 import { continentHint, continentTag, flagLabel, REGION_TAGS } from './continent-hint';
 import type { Question, QuizCountry } from './round';
 

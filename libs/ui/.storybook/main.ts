@@ -18,8 +18,11 @@ const config: StorybookConfig = {
       },
     },
   },
-  // As bandeiras são servidas pelo app; o Storybook usa a mesma pasta.
-  staticDirs: [{ from: '../../../apps/web/public/flags', to: '/flags' }],
+  // As bandeiras e o mapa do globo são servidos pelo app; o Storybook usa a mesma pasta.
+  staticDirs: [
+    { from: '../../../apps/web/public/flags', to: '/flags' },
+    { from: '../../../apps/web/public/globe', to: '/globe' },
+  ],
 };
 
 function getAbsolutePath(value: string): string {

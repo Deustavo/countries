@@ -2,25 +2,28 @@
 
 Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
 mundo. O primeiro jogo é **Bandeiras do mundo**: rodadas que misturam escolher o país, escolher a
-bandeira, escrever o nome e ligar os pares.
+bandeira, escrever o nome e ligar os pares. O segundo é **Países no mapa**: encontrar cada país num globo 3D.
 
 Este arquivo é a fonte das convenções para agentes e pessoas. Cada projeto tem o
 seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
 
 ## Mapa de projetos
 
-| Projeto Nx  | Pasta                  | Tag            | O que é                                                           | Detalhes                                                         |
-| ----------- | ---------------------- | -------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `web`       | `apps/web`             | `type:app`     | Next.js (App Router): rotas, layout, registro de jogos            | [apps/web/AGENTS.md](apps/web/AGENTS.md)                         |
-| `web-e2e`   | `apps/web-e2e`         | `type:e2e`     | Testes Playwright do fluxo completo                               | —                                                                |
-| `ui`        | `libs/ui`              | `type:ui`      | Design system + Storybook (único, carrega também `libs/games/*`)  | [libs/ui/AGENTS.md](libs/ui/AGENTS.md)                           |
-| `countries` | `libs/countries`       | `type:data`    | Catálogo gerado de países/bandeiras + helpers                     | [libs/countries/AGENTS.md](libs/countries/AGENTS.md)             |
-| `flag-quiz` | `libs/games/flag-quiz` | `type:feature` | Lógica pura + tela do jogo de bandeiras (modelo para novos jogos) | [libs/games/flag-quiz/AGENTS.md](libs/games/flag-quiz/AGENTS.md) |
+| Projeto Nx  | Pasta                  | Tag             | O que é                                                                      | Detalhes                                                         |
+| ----------- | ---------------------- | --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `web`       | `apps/web`             | `type:app`      | Next.js (App Router): rotas, layout, registro de jogos                       | [apps/web/AGENTS.md](apps/web/AGENTS.md)                         |
+| `web-e2e`   | `apps/web-e2e`         | `type:e2e`      | Testes Playwright do fluxo completo                                          | —                                                                |
+| `ui`        | `libs/ui`              | `type:ui`       | Design system + Storybook (único, carrega também `libs/games/*`)             | [libs/ui/AGENTS.md](libs/ui/AGENTS.md)                           |
+| `countries` | `libs/countries`       | `type:data`     | Catálogo gerado de países/bandeiras + helpers                                | [libs/countries/AGENTS.md](libs/countries/AGENTS.md)             |
+| `game-kit`  | `libs/games/game-kit`  | `type:game-kit` | O que os jogos têm em comum: conjunto, níveis, gravação, configuração, folha | [libs/games/game-kit/AGENTS.md](libs/games/game-kit/AGENTS.md)   |
+| `flag-quiz` | `libs/games/flag-quiz` | `type:feature`  | Lógica pura + tela do jogo de bandeiras (modelo para novos jogos)            | [libs/games/flag-quiz/AGENTS.md](libs/games/flag-quiz/AGENTS.md) |
+| `map-globe` | `libs/games/map-globe` | `type:feature`  | Lógica pura + tela do jogo do globo 3D (three.js)                            | [libs/games/map-globe/AGENTS.md](libs/games/map-globe/AGENTS.md) |
 
-Outras pastas: `tools/scripts/` (gerador do catálogo), `openspec/` (specs e mudanças).
+Outras pastas: `tools/scripts/` (geradores do catálogo e dos mapas), `openspec/` (specs e mudanças).
 
 Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
-`@countries/countries`, `@countries/flag-quiz` (e `@countries/flag-quiz/difficulty`, sem as telas).
+`@countries/countries`, `@countries/game-kit`, `@countries/flag-quiz` e `@countries/map-globe`. Sem as
+telas, para a página inicial: `@countries/game-kit/settings` e `/difficulty` de cada jogo.
 
 ## Regras de dependência
 
@@ -28,11 +31,12 @@ O `@nx/enforce-module-boundaries` (em `eslint.config.mjs`) faz o lint falhar se
 estas regras forem quebradas:
 
 ```
-type:app     → type:feature, type:ui, type:data
-type:feature → type:ui, type:data
-type:ui      → (nada interno)   componentes sem lógica de domínio
-type:data    → (nada interno)
-type:e2e     → type:data
+type:app      → type:feature, type:game-kit, type:ui, type:data
+type:feature  → type:game-kit, type:ui, type:data   (um jogo não importa outro)
+type:game-kit → type:ui, type:data
+type:ui       → (nada interno)   componentes sem lógica de domínio
+type:data     → (nada interno)
+type:e2e      → type:data
 ```
 
 Novo jogo = nova lib `libs/games/<nome>` (`type:feature`) + entrada em
@@ -41,7 +45,7 @@ Novo jogo = nova lib `libs/games/<nome>` (`type:feature`) + entrada em
 ## Stack
 
 Nx 24 · npm workspaces · Next.js 16 · React 19 · TypeScript (estrito) ·
-Tailwind CSS v4 · Vitest + Testing Library · Storybook 11 (React + Vite, a11y) ·
+Tailwind CSS v4 · three.js · Vitest + Testing Library · Storybook 11 (React + Vite, a11y) ·
 Playwright · ESLint (flat config) · Prettier.
 
 ## Comandos
@@ -61,6 +65,7 @@ npm run test:storybook:light    # o mesmo, no tema claro (o padrão é o escuro)
 npx nx build-storybook ui       # Storybook estático
 
 npx nx run countries:generate   # regenera catálogo + SVGs das bandeiras
+npx nx run map-globe:generate   # regenera os mapas do globo e do cartão
 npx nx graph                    # grafo de dependências entre projetos
 ```
 
@@ -72,14 +77,15 @@ Antes do primeiro `e2e` ou `test-storybook`, rode `npx playwright install chromi
 - **Idioma:** todo texto de interface, documentação e artefatos OpenSpec em pt-BR.
   Código (identificadores) em inglês.
 - **Lógica pura separada da UI;** aleatoriedade injetável (`rng`) para testes
-  determinísticos. Veja `libs/games/flag-quiz/AGENTS.md`.
+  determinísticos. Veja `libs/games/game-kit/AGENTS.md` e `libs/games/flag-quiz/AGENTS.md`.
 - **Componentes de UI:** genéricos, com story para cada variação e teste. Veja
   `libs/ui/AGENTS.md`.
 - **Acessibilidade:** elementos nativos, nome acessível, operável por teclado,
   `motion-safe:`/`motion-reduce:` nas animações, contraste ≥ 4.5:1.
 - **Arquivos gerados** (`libs/countries/src/data/countries.json`,
   `apps/web/public/flags/*.svg`) são versionados e só mudam via
-  `npx nx run countries:generate`.
+  `npx nx run countries:generate`. Os de `apps/web/public/globe/`, só via
+  `npx nx run map-globe:generate`.
 - Formatação: Prettier (`.prettierrc`), `.editorconfig`. Exports nomeados; sem
   `export default`, exceto onde o framework exige (páginas Next, configs, stories).
 

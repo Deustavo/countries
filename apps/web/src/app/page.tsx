@@ -71,9 +71,12 @@ function GameListCard({ game }: { game: GameEntry }) {
           <Guilloche variant="crest" className="absolute inset-0 size-full" />
           {game.comingSoon ? (
             <MapIcon className="relative size-1/2" />
+          ) : 'image' in game.preview ? (
+            // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno
+            <img src={game.preview.image} alt="" className="relative w-full" />
           ) : (
             <div className="relative grid w-2/3 grid-cols-2 gap-1">
-              {game.previewFlags.map((code) => (
+              {game.preview.flags.map((code) => (
                 // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno
                 <img
                   key={code}
@@ -111,7 +114,7 @@ function PlayActions({ game }: { game: PlayableGame }) {
         aria-describedby={game.showsDifficulty ? difficultyId : undefined}
       >
         Jogar
-        {game.showsDifficulty && <DifficultyCaption id={difficultyId} />}
+        {game.showsDifficulty && <DifficultyCaption id={difficultyId} slug={game.slug} />}
       </LeaveLink>
       {game.configurable && (
         <LeaveLink

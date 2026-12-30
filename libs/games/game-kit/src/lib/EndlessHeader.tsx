@@ -1,6 +1,5 @@
 import { Button, cx } from '@countries/ui';
 import { ExitButton } from './GameSheet';
-import { SPREAD_COLUMNS } from './questions/layout';
 
 export type EndlessHeaderProps = {
   /** Número da pergunta atual, a partir de 1. */
@@ -10,6 +9,8 @@ export type EndlessHeaderProps = {
   canFinish: boolean;
   onExit: () => void;
   onFinish: () => void;
+  /** Margens e colunas, iguais às do resto da tela do jogo. */
+  className?: string;
 };
 
 /** Cabeçalho da rodada infinita: sem um total, o placar fica no lugar do progresso. */
@@ -19,9 +20,10 @@ export function EndlessHeader({
   canFinish,
   onExit,
   onFinish,
+  className,
 }: EndlessHeaderProps) {
   return (
-    <header className={cx('flex items-center gap-3 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
+    <header className={cx('flex items-center gap-3', className)}>
       <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
         <ExitButton label="Sair da rodada" onClick={onExit} />
         {/* Não é uma região viva: o painel de feedback já anuncia o resultado da resposta. */}

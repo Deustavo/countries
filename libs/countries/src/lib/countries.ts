@@ -20,7 +20,6 @@ export type Country = {
 };
 
 const countries = data as Country[];
-const byCode = new Map(countries.map((c) => [c.code, c]));
 
 /** Todos os países e territórios do catálogo, ordenados por código. */
 export function getCountries(): readonly Country[] {
@@ -28,10 +27,6 @@ export function getCountries(): readonly Country[] {
 }
 
 export function getCountry(code: string): Country | undefined {
-  return byCode.get(code.toUpperCase());
-}
-
-/** Caminho público do SVG da bandeira, servido pelo próprio site. */
-export function flagUrl(code: string): string {
-  return `/flags/${code.toLowerCase()}.svg`;
+  const wanted = code.toUpperCase();
+  return countries.find((c) => c.code === wanted);
 }

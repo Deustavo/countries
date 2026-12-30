@@ -1,9 +1,10 @@
 import { getCountries } from '@countries/countries';
+import { customize } from '@countries/game-kit';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
-import { activeConfig, customize, type QuizSettings, selectDifficulty } from './difficulty';
+import { activeConfig, type QuizSettings, selectDifficulty } from './difficulty';
 import { FlagQuizSetup } from './FlagQuizSetup';
 
 const catalog = getCountries();
