@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
+
+async function box(locator: Locator) {
+  const rect = await locator.boundingBox();
+  if (!rect) throw new Error('elemento não visível');
+  return rect;
+}
 
 test.describe('página inicial', () => {
   test('lista o jogo "Bandeiras" com descrição e botão Jogar', async ({ page }) => {
@@ -14,13 +20,43 @@ test.describe('página inicial', () => {
     await expect(card.getByRole('link', { name: /Jogar/ })).toHaveText('Jogar');
   });
 
-  test('"Jogar" leva a /jogos/bandeiras e abre a configuração da rodada', async ({ page }) => {
+  test('"Jogar" abre direto a primeira pergunta de uma rodada', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /Jogar/ }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page).toHaveTitle('Bandeiras — Países');
+    await expect(
+      page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
+    ).toBeFocused();
+    await expect(
+      page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button'),
+    ).toHaveCount(4);
+    // Primeira visita: a rodada usa a configuração padrão.
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
+    await expect(page.getByRole('button', { name: 'Começar' })).toHaveCount(0);
+  });
+
+  test('a engrenagem abre a configuração da rodada', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
+    await expect(page).toHaveURL(/\/jogos\/bandeiras\/configurar$/);
+    await expect(page).toHaveTitle('Configurar Bandeiras — Países');
     await expect(page.getByRole('heading', { name: 'Configure sua rodada' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Opções de resposta' })).toHaveCount(0);
+  });
+
+  test('"Jogar" e a engrenagem ficam lado a lado, com a mesma altura', async ({ page }) => {
+    await page.goto('/');
+    const play = page.getByRole('link', { name: 'Jogar Bandeiras' });
+    const settings = page.getByRole('link', { name: 'Configurar Bandeiras' });
+    await expect(settings).toHaveText('');
+
+    const playBox = await box(play);
+    const settingsBox = await box(settings);
+    expect(settingsBox.y).toBeCloseTo(playBox.y, 1);
+    expect(settingsBox.height).toBeCloseTo(playBox.height, 1);
+    expect(settingsBox.width).toBeCloseTo(settingsBox.height, 1);
+    expect(settingsBox.x).toBeGreaterThan(playBox.x + playBox.width);
   });
 });

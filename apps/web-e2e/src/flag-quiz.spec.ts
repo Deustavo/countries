@@ -31,8 +31,11 @@ function feedbackText(correct: boolean): string {
 test.describe('jogo de bandeiras', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/jogos/bandeiras');
-    await page.getByRole('button', { name: 'Começar' }).click();
     await expect(options(page)).toHaveCount(4);
+    // O foco no título indica que os atalhos de teclado também já estão ativos.
+    await expect(
+      page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
+    ).toBeFocused();
   });
 
   test('a bandeira não revela a resposta no texto alternativo', async ({ page }) => {

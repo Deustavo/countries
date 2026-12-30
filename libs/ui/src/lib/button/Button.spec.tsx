@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { GearIcon } from '../icons/GearIcon';
 import { Button, buttonClasses } from './Button';
 
 describe('Button', () => {
@@ -19,5 +20,18 @@ describe('Button', () => {
   it('aplica as classes da variante', () => {
     expect(buttonClasses({ variant: 'success' })).toContain('bg-success-strong');
     expect(buttonClasses({ fullWidth: true })).toContain('w-full');
+  });
+
+  it('shape "square" troca o padding por um tamanho fixo', () => {
+    render(
+      <Button shape="square" aria-label="Configurar">
+        <GearIcon />
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Configurar' });
+    expect(button).toHaveClass('size-12', 'shrink-0');
+    expect(button).not.toHaveClass('px-6');
+    expect(button).not.toHaveAttribute('shape');
+    expect(buttonClasses()).toContain('px-6');
   });
 });

@@ -18,6 +18,16 @@ function memoryStorage(initial?: Partial<QuizConfig> & { version?: number }) {
   } satisfies ConfigStorage;
 }
 
+/** Armazenamento bloqueado: toda operação lança. */
+const brokenStorage: ConfigStorage = {
+  getItem: () => {
+    throw new Error('SecurityError');
+  },
+  setItem: () => {
+    throw new Error('QuotaExceededError');
+  },
+};
+
 function stored(storage: ReturnType<typeof memoryStorage>) {
   return JSON.parse(storage.data.get(CONFIG_STORAGE_KEY) ?? 'null');
 }
@@ -254,7 +264,7 @@ describe('FlagQuizGame', () => {
       expect(checked).toHaveLength(1);
       expect(checked[0]).toHaveAccessibleName(/^Ásia/);
       expect(screen.getByRole('radio', { name: '20' })).toBeChecked();
-      await user.click(screen.getByText(/^Escolher bandeiras/));
+      await user.click(screen.getByRole('button', { name: /^Escolher bandeiras/ }));
       expect(
         within(screen.getByRole('group', { name: 'Bandeiras' })).getByRole('checkbox', {
           name: 'Japão',
@@ -285,15 +295,7 @@ describe('FlagQuizGame', () => {
     });
 
     it('armazenamento que lança não quebra: abre no padrão e a rodada começa', async () => {
-      const broken: ConfigStorage = {
-        getItem: () => {
-          throw new Error('SecurityError');
-        },
-        setItem: () => {
-          throw new Error('QuotaExceededError');
-        },
-      };
-      const user = await renderSetup(1, broken);
+      const user = await renderSetup(1, brokenStorage);
       expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
         '241 bandeiras selecionadas · Rodada de 10 perguntas',
       );
@@ -309,6 +311,71 @@ describe('FlagQuizGame', () => {
       await user.click(screen.getByRole('button', { name: 'Começar' }));
       expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').size).toBe('all');
       window.localStorage.clear();
+    });
+  });
+
+  describe('início direto (startAt="round")', () => {
+    function renderRound(storage: ConfigStorage) {
+      render(
+        <FlagQuizGame
+          catalog={catalog}
+          rng={seededRng(1)}
+          storage={storage}
+          startAt="round"
+          exitHref="/"
+        />,
+      );
+    }
+
+    it('começa a rodada com a configuração guardada, sem passar pela configuração', async () => {
+      const user = userEvent.setup();
+      renderRound(memoryStorage({ regions: ['Europa'], size: 5 }));
+      expect(await screen.findByRole('group', { name: 'Opções de resposta' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument();
+      expect(progress()).toHaveAttribute('aria-valuemax', '5');
+      const europe = new Set(catalog.filter((c) => c.region === 'Europa').map((c) => c.name));
+      for (let i = 0; i < 5; i++) {
+        for (const b of options()) {
+          expect(europe.has(b.textContent?.replace(/^\d/, '') ?? '')).toBe(true);
+        }
+        await user.click(correctOption());
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      expect(screen.getByText(/de 5 acertos/)).toHaveTextContent('5 de 5 acertos');
+
+      await user.click(screen.getByRole('button', { name: 'Mudar configuração' }));
+      expect(screen.getByRole('radio', { name: '5' })).toBeChecked();
+    });
+
+    it('sem nada guardado, usa a configuração padrão e não grava', async () => {
+      const storage = memoryStorage();
+      renderRound(storage);
+      expect(await screen.findByRole('group', { name: 'Opções de resposta' })).toBeInTheDocument();
+      expect(progress()).toHaveAttribute('aria-valuemax', '10');
+      expect(storage.data.size).toBe(0);
+    });
+
+    it('armazenamento que lança: a rodada começa com a configuração padrão', async () => {
+      renderRound(brokenStorage);
+      expect(await screen.findByRole('group', { name: 'Opções de resposta' })).toBeInTheDocument();
+      expect(progress()).toHaveAttribute('aria-valuemax', '10');
+    });
+
+    it('leva o foco ao título da pergunta', async () => {
+      renderRound(memoryStorage());
+      expect(
+        await screen.findByRole('heading', { name: 'Qual é o país desta bandeira?' }),
+      ).toHaveFocus();
+    });
+
+    it('configuração guardada insuficiente: abre a configuração com a mensagem', async () => {
+      renderRound(memoryStorage({ regions: ['Antártida'] }));
+      expect(await screen.findByRole('button', { name: 'Começar' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.getByText('Selecione pelo menos 4 bandeiras para começar')).toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Opções de resposta' })).not.toBeInTheDocument();
     });
   });
 });

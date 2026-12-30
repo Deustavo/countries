@@ -1,7 +1,7 @@
-import { getCountries } from '@countries/countries';
 import { FlagQuizGame } from '@countries/flag-quiz';
 import type { Metadata } from 'next';
 import { getGame } from '../../../games';
+import { getFlagQuizCatalog } from './catalog';
 
 const game = getGame('bandeiras');
 
@@ -10,13 +10,7 @@ export const metadata: Metadata = {
   description: game.description,
 };
 
+/** Começa direto uma rodada com a última configuração guardada. */
 export default function FlagQuizPage() {
-  // Só o necessário para o jogo vai ao cliente.
-  const catalog = getCountries().map(({ code, name, region, sovereign }) => ({
-    code,
-    name,
-    region,
-    sovereign,
-  }));
-  return <FlagQuizGame catalog={catalog} exitHref="/" />;
+  return <FlagQuizGame catalog={getFlagQuizCatalog()} startAt="round" exitHref="/" />;
 }

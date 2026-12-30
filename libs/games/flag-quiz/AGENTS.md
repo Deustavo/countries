@@ -23,9 +23,16 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
   mapeia o estado para props (`optionState()`), despacha ações e cuida de
   teclado e foco.
 - **Fases do jogo** (`useState` em `FlagQuizGame`, separado do reducer):
-  `loading` (servidor e primeiro render) → `setup` (`FlagQuizSetup`) → `playing`
-  (a rodada). "Começar" salva a configuração e vai para `playing`; "Mudar
-  configuração", no resultado, volta para `setup` com a mesma configuração.
+  `loading` (servidor e primeiro render) → `setup` (`FlagQuizSetup`) ou `playing`
+  (a rodada), conforme a prop `startAt`:
+  - `startAt="setup"` (padrão): abre na configuração.
+  - `startAt="round"`: começa direto uma rodada com a configuração guardada, ou com a
+    padrão se não houver nenhuma. Se `canStart` for falso, cai em `setup`, com a
+    mensagem de bandeiras insuficientes.
+
+  "Começar" salva a configuração e vai para `playing`; "Mudar configuração", no
+  resultado, volta para `setup` com a mesma configuração, na mesma página.
+
 - **Estado da rodada:** `loading` → `answering` → `feedback` → (`answering` |
   `finished`). Ações: `select`, `continue`, `restart`. Ação fora do estado
   esperado devolve o **mesmo** objeto de estado (o reducer ignora).
@@ -49,7 +56,8 @@ rng, effectiveRoundSize(config, pool.length))`. Uma bandeira excluída nunca
 
 - Chave `countries:flag-quiz:config` (`CONFIG_STORAGE_KEY`), valor JSON
   `{ "version": 1, "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10 }`.
-- Só é gravada ao acionar "Começar". `parseStoredConfig` valida campo a campo: o
+- Só é gravada ao acionar "Começar": nem o início direto nem sair pelo "×" gravam.
+  `parseStoredConfig` valida campo a campo: o
   campo inválido volta ao padrão; continentes e códigos desconhecidos são
   descartados; `regions` vazio volta ao padrão; JSON corrompido ou outra `version`
   → padrão inteiro. `loadConfig`/`saveConfig` nunca lançam.
@@ -70,9 +78,9 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
 
 - Testes e stories usam `seededRng(n)`, por isso são determinísticos.
 - `FlagQuizGame` recebe `rng` por prop (padrão `Math.random`).
-- **Hidratação:** a configuração guardada é lida num `useEffect`, só no cliente, e
-  a rodada só é sorteada ao "Começar". O HTML do servidor mostra o esqueleto
-  `loading`, então servidor e cliente nunca divergem.
+- **Hidratação:** a configuração guardada é lida num `useEffect`, só no cliente, e é
+  nele, ou ao "Começar", que a rodada é sorteada. O HTML do servidor mostra o esqueleto
+  `loading`, então servidor e cliente nunca divergem, inclusive no início direto.
 
 ## Comportamentos que os testes garantem
 
@@ -86,11 +94,13 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
   começar"; o rodapé (`aria-live`) mostra "N bandeiras selecionadas · Rodada de X
   perguntas"; armazenamento que lança não quebra o jogo.
+- Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
+  montadas na primeira abertura, e fechar não perde a busca nem as exclusões.
 - A bandeira usa `alt="Bandeira a identificar"`: nunca o nome do país.
 - Escolher já avalia (não há botão "Verificar"). Acerto: verde + "Mandou bem!".
   Erro: escolha em vermelho com `shake`, correta em verde com `bounce-reveal` (ou
   anel estático com movimento reduzido) + "Resposta correta: X".
-- Teclado: `1`–`4` escolhem; `Enter` continua. Ao começar e a cada pergunta, o foco
+- Teclado: `1`–`4` escolhem; `Enter` continua. Ao começar (também no início direto) e a cada pergunta, o foco
   vai para o título da pergunta; o foco vai para "Continuar" quando o
   feedback aparece; com o foco num botão, o Enter global é ignorado, para não
   avançar duas vezes.

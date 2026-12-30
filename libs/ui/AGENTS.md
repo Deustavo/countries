@@ -55,6 +55,13 @@ src/
   `*-ink` sobre `*-soft`. Os tons base (`success`, `danger`, `brand`) servem só para
   bordas e decoração.
 - Botão "3D": `shadow-press*` + `active:translate-y-1 active:shadow-none`.
+- Botão só com ícone: `shape: 'square'` em `Button`/`buttonClasses()`, com `aria-label` e um
+  ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
+- Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em
+  todas as páginas. Não compense a largura da barra com `100vw` ou padding.
+- Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão
+  (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
+  com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.
 
 ### Temas
 

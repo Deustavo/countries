@@ -3,6 +3,7 @@
 import { flagUrl, type Region } from '@countries/countries';
 import {
   Button,
+  Disclosure,
   SearchField,
   SegmentedControl,
   SelectableTile,
@@ -152,20 +153,8 @@ export function FlagQuizSetup({
           onChange={(value) => update({ size: parseSize(value) })}
         />
 
-        <details className="group rounded-card border-2 border-line">
-          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-card px-4 py-3 text-base font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            <span>
-              Escolher bandeiras ({poolSize} de {candidates.length})
-            </span>
-            <span
-              aria-hidden="true"
-              className="text-muted motion-safe:transition-transform group-open:rotate-180"
-            >
-              ▾
-            </span>
-          </summary>
-
-          <div className="flex flex-col gap-4 border-t-2 border-line p-4">
+        <Disclosure title={`Escolher bandeiras (${poolSize} de ${candidates.length})`}>
+          <div className="flex flex-col gap-4">
             <SearchField
               label="Buscar bandeira"
               placeholder="Ex.: Brasil"
@@ -211,7 +200,7 @@ export function FlagQuizSetup({
               ))}
             </div>
           </div>
-        </details>
+        </Disclosure>
       </main>
 
       <footer className="sticky bottom-0 border-t-2 border-line bg-surface">

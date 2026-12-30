@@ -1,6 +1,12 @@
 export { cx } from './lib/cx';
 export { Button, buttonClasses } from './lib/button/Button';
-export type { ButtonProps, ButtonVariant, ButtonStyleOptions } from './lib/button/Button';
+export type {
+  ButtonProps,
+  ButtonShape,
+  ButtonStyleOptions,
+  ButtonVariant,
+} from './lib/button/Button';
+export { GearIcon } from './lib/icons/GearIcon';
 export { OptionButton } from './lib/option-button/OptionButton';
 export type { OptionButtonProps, OptionButtonState } from './lib/option-button/OptionButton';
 export { ProgressBar } from './lib/progress-bar/ProgressBar';
@@ -13,6 +19,8 @@ export { GameCard } from './lib/game-card/GameCard';
 export type { GameCardProps } from './lib/game-card/GameCard';
 export { ResultSummary, resultHeadline } from './lib/result-summary/ResultSummary';
 export type { ResultSummaryProps, ResultMistake } from './lib/result-summary/ResultSummary';
+export { Disclosure } from './lib/disclosure/Disclosure';
+export type { DisclosureProps } from './lib/disclosure/Disclosure';
 export { ToggleChip } from './lib/toggle-chip/ToggleChip';
 export type { ToggleChipProps } from './lib/toggle-chip/ToggleChip';
 export { Switch } from './lib/switch/Switch';

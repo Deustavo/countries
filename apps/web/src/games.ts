@@ -9,6 +9,8 @@ export type GameEntry = {
   description: string;
   /** Códigos de bandeiras mostradas na ilustração do cartão. */
   previewFlags: string[];
+  /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
+  configurable?: boolean;
 };
 
 export const games: GameEntry[] = [
@@ -18,11 +20,17 @@ export const games: GameEntry[] = [
     description:
       'Veja a bandeira e escolha o país certo. Escolha os continentes e o tamanho da rodada.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
+    configurable: true,
   },
 ];
 
 export function gameHref(game: GameEntry): string {
   return `/jogos/${game.slug}`;
+}
+
+/** Endereço da tela de configuração, para jogos com `configurable`. */
+export function gameSettingsHref(game: GameEntry): string {
+  return `${gameHref(game)}/configurar`;
 }
 
 export function getGame(slug: string): GameEntry {

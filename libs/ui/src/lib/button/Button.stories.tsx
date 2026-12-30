@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { GearIcon } from '../icons/GearIcon';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -16,6 +17,15 @@ export const Primary: Story = { args: { variant: 'primary', children: 'Jogar' } 
 export const Secondary: Story = { args: { variant: 'secondary', children: 'Voltar' } };
 export const Success: Story = { args: { variant: 'success' } };
 export const Danger: Story = { args: { variant: 'danger' } };
+/** Só um ícone: o nome acessível vem de `aria-label`. */
+export const Quadrado: Story = {
+  args: {
+    variant: 'secondary',
+    shape: 'square',
+    'aria-label': 'Configurar',
+    children: <GearIcon />,
+  },
+};
 export const FullWidth: Story = {
   args: { fullWidth: true },
   decorators: [(Story) => <div className="w-80">{Story()}</div>],

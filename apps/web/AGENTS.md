@@ -14,11 +14,14 @@ componentes visuais e dados ficam nas libs.
 
 ## Rotas
 
-| Rota               | Arquivo                            | O que faz                                                                                                       |
-| ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `/`                | `src/app/page.tsx`                 | Cabeçalho do site e um `GameCard` por item de `games`                                                           |
-| `/jogos/bandeiras` | `src/app/jogos/bandeiras/page.tsx` | Renderiza `FlagQuizGame` com o catálogo (`code`, `name`, `region`, `sovereign`); abre na configuração da rodada |
+| Rota                          | Arquivo                                       | O que faz                                                                                             |
+| ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/`                           | `src/app/page.tsx`                            | Cabeçalho do site e um `GameCard` por item de `games`, com "Jogar" e, se `configurable`, a engrenagem |
+| `/jogos/bandeiras`            | `src/app/jogos/bandeiras/page.tsx`            | `FlagQuizGame` com `startAt="round"`: começa direto uma rodada com a última configuração guardada     |
+| `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizGame` com `startAt="setup"`: abre na configuração da rodada                                  |
 
+- As duas rotas do jogo são estáticas e usam o mesmo catálogo reduzido (`code`, `name`,
+  `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
 - Páginas são Server Components; a tela do jogo é um Client Component que vem da lib.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
@@ -47,11 +50,14 @@ export const games: GameEntry[] = [
     description:
       'Veja a bandeira e escolha o país certo. Escolha os continentes e o tamanho da rodada.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
+    configurable: true,
   },
 ];
 ```
 
-A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`, e
+A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`,
+que sempre começa a jogar, e `gameSettingsHref(game)` monta `/jogos/<slug>/configurar`. O
+cartão só mostra a engrenagem, que leva à configuração, nos jogos com `configurable: true`.
 `getGame(slug)` fornece título e descrição aos metadados da rota.
 
 ## Como adicionar um jogo
@@ -59,8 +65,10 @@ A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`
 1. Crie a lib do jogo seguindo `libs/games/flag-quiz/AGENTS.md` (lógica pura +
    Client Component + testes + stories) e exporte o componente no `index.ts` dela.
 2. Adicione a entrada em `games` (`src/games.ts`) com `slug`, `title`,
-   `description` e `previewFlags`.
+   `description` e `previewFlags`. Se o jogo tiver tela de configuração, use também
+   `configurable: true`.
 3. Crie a rota `src/app/jogos/<slug>/page.tsx`:
+
    ```tsx
    import { getCountries } from '@countries/countries';
    import { MeuJogo } from '@countries/meu-jogo';
@@ -77,6 +85,10 @@ A página inicial lista `games` na ordem. `gameHref(game)` monta `/jogos/<slug>`
      return <MeuJogo catalog={getCountries()} exitHref="/" />;
    }
    ```
+
+   Com `configurable: true`, crie também `src/app/jogos/<slug>/configurar/page.tsx`, com
+   título próprio nos metadados.
+
 4. Escreva os testes e2e em `apps/web-e2e/src/<slug>.spec.ts` (home → jogo → fim
    da rodada).
 5. Verifique: `npx nx build web` e `npx nx e2e web-e2e`.

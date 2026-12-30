@@ -7,6 +7,7 @@ const continents = (page: Page) => page.getByRole('group', { name: 'Continentes'
 const chip = (page: Page, region: Region) =>
   continents(page).getByRole('checkbox', { name: new RegExp(`^${region}(\\s|\\(|$)`) });
 const flagList = (page: Page) => page.getByRole('group', { name: 'Bandeiras' });
+const listToggle = (page: Page) => page.getByRole('button', { name: /^Escolher bandeiras/ });
 const startButton = (page: Page) => page.getByRole('button', { name: 'Começar' });
 const summary = (page: Page) => page.locator('footer [aria-live="polite"]');
 const options = (page: Page) =>
@@ -36,7 +37,8 @@ async function keepOnly(page: Page, keep: Region[]) {
 }
 
 async function openList(page: Page) {
-  await page.getByText(/^Escolher bandeiras/).click();
+  await listToggle(page).click();
+  await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'true');
 }
 
 /** Nomes das 4 opções e o código da bandeira exibida. */
@@ -66,7 +68,7 @@ async function tabTo(page: Page, target: Locator, limit = 40) {
 
 test.describe('configuração do jogo de bandeiras', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/jogos/bandeiras');
+    await page.goto('/jogos/bandeiras/configurar');
     await expect(startButton(page)).toBeVisible();
   });
 
@@ -169,7 +171,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('radio', { name: '20' })).toBeChecked();
 
-    await tabTo(page, page.locator('summary'));
+    await tabTo(page, listToggle(page));
     await page.keyboard.press('Enter');
     await tabTo(page, page.getByRole('searchbox', { name: 'Buscar bandeira' }));
     await page.keyboard.type('brasil');
@@ -183,5 +185,158 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(
       page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeFocused();
+  });
+
+  test('só Europa e tamanho 5: "Jogar" na página inicial repete a configuração', async ({
+    page,
+  }) => {
+    await keepOnly(page, ['Europa']);
+    await select(page.getByRole('radio', { name: '5' }));
+    await startButton(page).click();
+    await expect(options(page)).toHaveCount(4);
+
+    await page.getByRole('link', { name: 'Sair da rodada' }).click();
+    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+    await expect(startButton(page)).toHaveCount(0);
+    for (let i = 0; i < 5; i++) {
+      const { code, names } = await currentQuestion(page);
+      for (const name of names) expect(byName.get(name)?.region).toBe('Europa');
+      await answerCorrectly(page, code);
+    }
+    await expect(page.getByText(/de 5 acertos/)).toHaveText('5 de 5 acertos');
+  });
+
+  test('sair pelo "×" não salva as mudanças', async ({ page }) => {
+    await select(page.getByRole('radio', { name: '5' }));
+    await page.getByRole('link', { name: 'Sair do jogo' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.getByRole('link', { name: 'Configurar Bandeiras' }).click();
+    await expect(page.getByRole('radio', { name: '10' })).toBeChecked();
+    await page.goto('/jogos/bandeiras');
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
+  });
+});
+
+/**
+ * Aciona o título da lista e mede a altura do conteúdo a cada quadro, até a transição
+ * terminar. Com `reverse`, aciona o título de novo no primeiro quadro no meio do caminho e
+ * devolve as alturas a partir daí.
+ */
+function toggleAndSample(page: Page, { reverse = false } = {}) {
+  return listToggle(page).evaluate(
+    (button: HTMLButtonElement, reverseMidway) =>
+      new Promise<{ start: number; heights: number[] }>((resolve, reject) => {
+        const content = document.getElementById(button.getAttribute('aria-controls') ?? '');
+        if (!content) return reject(new Error('conteúdo da lista não encontrado'));
+        const height = () => content.getBoundingClientRect().height;
+        const initial = height();
+        let start = initial;
+        let heights: number[] = [];
+        let reversed = false;
+        let idleFrames = 0;
+        const sample = () => {
+          const current = height();
+          // Alguns quadros seguidos sem transição: a primeira só começa no quadro seguinte.
+          idleFrames = content.getAnimations().length > 0 ? 0 : idleFrames + 1;
+          heights.push(current);
+          if (reverseMidway && !reversed && Math.abs(current - initial) > 1) {
+            reversed = true;
+            start = current;
+            heights = [];
+            idleFrames = 0;
+            button.click();
+          }
+          if (idleFrames > 5) resolve({ start, heights });
+          else requestAnimationFrame(sample);
+        };
+        button.click();
+        requestAnimationFrame(sample);
+      }),
+    reverse,
+  );
+}
+
+const isSorted = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]);
+
+test.describe('lista "Escolher bandeiras" recolhível', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/jogos/bandeiras/configurar');
+    await expect(startButton(page)).toBeVisible();
+  });
+
+  test('abre e fecha animando a altura, sem saltos para trás', async ({ page }) => {
+    const opening = await toggleAndSample(page);
+    const full = opening.heights.at(-1) ?? 0;
+    expect(opening.start).toBe(0);
+    expect(full).toBeGreaterThan(500);
+    expect(opening.heights.some((h) => h > 0 && h < full)).toBe(true);
+    expect(isSorted(opening.heights)).toBe(true);
+
+    const closing = await toggleAndSample(page);
+    expect(closing.start).toBe(full);
+    expect(closing.heights.at(-1)).toBe(0);
+    expect(closing.heights.some((h) => h > 0 && h < full)).toBe(true);
+    expect(isSorted(closing.heights.toReversed())).toBe(true);
+  });
+
+  test('acionar no meio da animação a inverte a partir da altura atual', async ({ page }) => {
+    const full = (await toggleAndSample(page)).heights.at(-1) ?? 0;
+
+    // Fecha e, no meio do caminho, reabre.
+    const reopened = await toggleAndSample(page, { reverse: true });
+    expect(reopened.start).toBeGreaterThan(0);
+    expect(reopened.start).toBeLessThan(full);
+    expect(Math.min(...reopened.heights)).toBeGreaterThan(0);
+    expect(reopened.heights.at(-1)).toBe(full);
+    await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'true');
+
+    // Fecha de vez; depois abre e, no meio do caminho, fecha.
+    await toggleAndSample(page);
+    const reclosed = await toggleAndSample(page, { reverse: true });
+    expect(reclosed.start).toBeGreaterThan(0);
+    expect(Math.max(...reclosed.heights)).toBeLessThan(full);
+    expect(reclosed.heights.at(-1)).toBe(0);
+    await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('Tab pula o conteúdo da lista fechada, mesmo depois de aberta uma vez', async ({ page }) => {
+    await listToggle(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(startButton(page)).toBeFocused();
+
+    await openList(page);
+    await listToggle(page).click();
+    await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(listToggle(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(startButton(page)).toBeFocused();
+  });
+
+  test('nenhuma bandeira da lista é pedida antes da primeira abertura', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/flags/')) requested.push(request.url());
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(startButton(page)).toBeVisible();
+    expect(requested).toEqual([]);
+
+    await openList(page);
+    await expect.poll(() => requested.length).toBeGreaterThan(0);
+  });
+
+  test.describe('com movimento reduzido', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('abre e fecha de uma vez', async ({ page }) => {
+      const opening = await toggleAndSample(page);
+      expect(opening.heights[0]).toBeGreaterThan(500);
+      expect(new Set(opening.heights).size).toBe(1);
+      const closing = await toggleAndSample(page);
+      expect(new Set(closing.heights)).toEqual(new Set([0]));
+    });
   });
 });

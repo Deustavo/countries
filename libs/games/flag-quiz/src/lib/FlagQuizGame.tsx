@@ -12,7 +12,13 @@ import {
   ResultSummary,
 } from '@countries/ui';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, effectiveRoundSize, type QuizConfig, selectPool } from './config';
+import {
+  canStart,
+  DEFAULT_CONFIG,
+  effectiveRoundSize,
+  type QuizConfig,
+  selectPool,
+} from './config';
 import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
 import { FlagQuizSetup } from './FlagQuizSetup';
 import { createRound, type Question, type QuizCountry } from './round';
@@ -37,6 +43,11 @@ export type FlagQuizGameProps = {
   exitHref?: string;
   /** Onde lembrar a configuração; padrão `window.localStorage`. Injete um armazenamento em memória em testes e stories. */
   storage?: ConfigStorage;
+  /**
+   * Por onde o jogo começa: na configuração (padrão) ou direto numa rodada com a última
+   * configuração guardada. Se ela tiver bandeiras de menos, abre a configuração.
+   */
+  startAt?: 'setup' | 'round';
 };
 
 type Phase = 'loading' | 'setup' | 'playing';
@@ -72,14 +83,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Tela do jogo de bandeiras: configuração da rodada (`setup`), depois a rodada
- * (`playing`) com feedback imediato e resultado.
+ * Tela do jogo de bandeiras: configuração da rodada (`setup`) e a rodada (`playing`),
+ * com feedback imediato e resultado. `startAt` define por qual das duas começa.
  */
 export function FlagQuizGame({
   catalog,
   rng = Math.random,
   exitHref = '/',
   storage,
+  startAt = 'setup',
 }: FlagQuizGameProps) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG);
@@ -90,22 +102,33 @@ export function FlagQuizGame({
   const storageRef = useRef<ConfigStorage | undefined>(undefined);
   const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
 
-  // Lê a configuração guardada só no cliente, depois de montar: o HTML do servidor
-  // mostra o esqueleto de carregamento e nunca diverge.
+  const deal = useCallback(
+    (roundConfig: QuizConfig) => {
+      const pool = selectPool(catalog, roundConfig);
+      dispatch({
+        type: 'restart',
+        questions: createRound(pool, rng, effectiveRoundSize(roundConfig, pool.length)),
+      });
+    },
+    [catalog, rng],
+  );
+
+  // Lê a configuração guardada (e, no início direto, sorteia a rodada) só no cliente,
+  // depois de montar: o HTML do servidor mostra o esqueleto de carregamento e nunca diverge.
   useEffect(() => {
     const resolved = storage ?? browserStorage();
     storageRef.current = resolved;
-    setConfig(resolved ? loadConfig(resolved, knownCodes) : DEFAULT_CONFIG);
-    setPhase('setup');
-  }, [storage, knownCodes]);
+    const loaded = resolved ? loadConfig(resolved, knownCodes) : DEFAULT_CONFIG;
+    setConfig(loaded);
+    if (startAt === 'round' && canStart(selectPool(catalog, loaded).length)) {
+      deal(loaded);
+      setPhase('playing');
+    } else {
+      setPhase('setup');
+    }
+  }, [storage, knownCodes, startAt, catalog, deal]);
 
-  const newRound = useCallback(() => {
-    const pool = selectPool(catalog, config);
-    dispatch({
-      type: 'restart',
-      questions: createRound(pool, rng, effectiveRoundSize(config, pool.length)),
-    });
-  }, [catalog, config, rng]);
+  const newRound = useCallback(() => deal(config), [deal, config]);
 
   const start = useCallback(() => {
     if (storageRef.current) saveConfig(storageRef.current, config);
@@ -122,8 +145,8 @@ export function FlagQuizGame({
   const answer = currentAnswer(state);
   const index = state.status === 'answering' || state.status === 'feedback' ? state.index : -1;
 
-  // A cada nova pergunta, leva o foco ao título para leitores de tela. A rodada sempre
-  // começa por uma ação do usuário ("Começar" ou "Jogar novamente"), cujo botão some.
+  // A cada nova pergunta, leva o foco ao título para leitores de tela. Vale também para a
+  // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
   useEffect(() => {
     if (phase === 'playing' && state.status === 'answering') questionRef.current?.focus();
   }, [phase, index, state.status]);

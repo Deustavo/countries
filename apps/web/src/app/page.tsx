@@ -1,7 +1,7 @@
 import { flagUrl } from '@countries/countries';
-import { buttonClasses, GameCard } from '@countries/ui';
+import { buttonClasses, cx, GameCard, GearIcon } from '@countries/ui';
 import Link from 'next/link';
-import { gameHref, games } from '../games';
+import { gameHref, games, gameSettingsHref } from '../games';
 import { ThemeSwitcher } from '../theme';
 
 export default function HomePage() {
@@ -44,13 +44,24 @@ export default function HomePage() {
                   </div>
                 }
                 action={
-                  <Link
-                    href={gameHref(game)}
-                    className={buttonClasses({ fullWidth: true })}
-                    aria-label={`Jogar ${game.title}`}
-                  >
-                    Jogar
-                  </Link>
+                  <div className="flex gap-3">
+                    <Link
+                      href={gameHref(game)}
+                      className={cx(buttonClasses(), 'flex-1')}
+                      aria-label={`Jogar ${game.title}`}
+                    >
+                      Jogar
+                    </Link>
+                    {game.configurable && (
+                      <Link
+                        href={gameSettingsHref(game)}
+                        className={buttonClasses({ variant: 'secondary', shape: 'square' })}
+                        aria-label={`Configurar ${game.title}`}
+                      >
+                        <GearIcon />
+                      </Link>
+                    )}
+                  </div>
                 }
               />
             </li>

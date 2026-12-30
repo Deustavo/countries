@@ -154,6 +154,8 @@
     color: var(--color-ink);
     background: var(--color-surface);
     font-family: var(--font-sans);
+    /* Reserva o espaço da barra de rolagem: quando ela aparece, nada se move. */
+    scrollbar-gutter: stable;
   }
   html[data-theme='light'] {
     color-scheme: light;

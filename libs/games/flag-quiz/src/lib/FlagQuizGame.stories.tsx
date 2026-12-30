@@ -74,6 +74,16 @@ export const Pergunta: Story = {
   },
 };
 
+export const InicioDireto: Story = {
+  args: { startAt: 'round', storage: memoryStorage({ regions: ['Europa'], size: 5 }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await expect(canvas.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+  },
+};
+
 export const AposAcerto: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

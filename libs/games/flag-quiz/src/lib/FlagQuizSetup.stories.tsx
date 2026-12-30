@@ -33,7 +33,8 @@ export const ListaAberta: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText(/^Escolher bandeiras/));
-    await userEvent.type(canvas.getByRole('searchbox', { name: 'Buscar bandeira' }), 'bra');
+    // A lista só fica acessível quando a animação de abrir começa.
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Buscar bandeira' }), 'bra');
     await expect(canvas.getByRole('checkbox', { name: 'Brasil' })).not.toBeChecked();
   },
 };

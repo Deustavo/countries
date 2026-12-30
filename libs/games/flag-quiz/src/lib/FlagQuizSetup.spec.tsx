@@ -39,8 +39,11 @@ const startButton = () => screen.getByRole('button', { name: 'Começar' });
 const flagList = () => screen.getByRole('group', { name: 'Bandeiras' });
 const tile = (name: string) => within(flagList()).getByRole('checkbox', { name });
 
-async function openList(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByText(/^Escolher bandeiras/));
+const listToggle = () => screen.getByRole('button', { name: /^Escolher bandeiras/ });
+
+/** Alterna a lista "Escolher bandeiras", que começa fechada e sem as bandeiras montadas. */
+async function toggleList(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(listToggle());
 }
 
 async function onlyRegion(user: ReturnType<typeof userEvent.setup>, keep: string) {
@@ -94,7 +97,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     await onlyRegion(user, 'Europa');
     expect(changes.at(-1)?.regions).toEqual(['Europa']);
     expect(summary()).toHaveTextContent('56 bandeiras selecionadas');
-    await openList(user);
+    await toggleList(user);
     const tiles = within(flagList()).getAllByRole('checkbox');
     expect(tiles).toHaveLength(56);
     expect(screen.getByRole('group', { name: 'Europa' })).toBeInTheDocument();
@@ -104,14 +107,14 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     const { user } = renderSetup();
     await user.click(screen.getByRole('switch', { name: 'Só países soberanos' }));
     expect(summary()).toHaveTextContent('194 bandeiras selecionadas');
-    await openList(user);
+    await toggleList(user);
     expect(within(flagList()).queryByRole('checkbox', { name: 'Groenlândia' })).toBeNull();
     expect(within(flagList()).queryByRole('checkbox', { name: 'Aruba' })).toBeNull();
   });
 
   it('desmarcar uma bandeira a exclui e atualiza o resumo', async () => {
     const { user, changes } = renderSetup();
-    await openList(user);
+    await toggleList(user);
     expect(tile('Brasil')).toBeChecked();
     await user.click(tile('Brasil'));
     expect(tile('Brasil')).not.toBeChecked();
@@ -122,7 +125,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
   it('a exclusão sobrevive a desmarcar e remarcar as Américas', async () => {
     const { user } = renderSetup();
-    await openList(user);
+    await toggleList(user);
     await user.click(tile('Brasil'));
     await user.click(chip('Américas'));
     expect(within(flagList()).queryByRole('checkbox', { name: 'Brasil' })).toBeNull();
@@ -132,7 +135,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
   it('a busca ignora acentos e não muda quais estão marcadas', async () => {
     const { user, changes } = renderSetup();
-    await openList(user);
+    await toggleList(user);
     await user.type(screen.getByRole('searchbox', { name: 'Buscar bandeira' }), 'sao');
     const names = within(flagList())
       .getAllByRole('checkbox')
@@ -145,7 +148,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
   it('"Excluir todas" e "Incluir todas" valem só para as visíveis', async () => {
     const { user } = renderSetup();
-    await openList(user);
+    await toggleList(user);
     const search = screen.getByRole('searchbox', { name: 'Buscar bandeira' });
     await user.type(search, 'ilhas');
     const visible = within(flagList()).getAllByRole('checkbox');
@@ -200,7 +203,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     expect(startButton()).toHaveAttribute('aria-disabled', 'true');
     await user.click(startButton());
     expect(onStart).not.toHaveBeenCalled();
-    await openList(user);
+    await toggleList(user);
     expect(screen.getByText(/^Escolher bandeiras/)).toHaveTextContent('(0 de 0)');
   });
 
@@ -211,8 +214,29 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     expect(onStart).toHaveBeenCalledOnce();
   });
 
-  it('acessibilidade: grupos rotulados e resumo anunciado', () => {
+  it('a lista começa fechada, sem nenhuma bandeira montada', () => {
     renderSetup();
+    expect(listToggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'Bandeiras' })).not.toBeInTheDocument();
+    expect(document.querySelector('img')).toBeNull();
+  });
+
+  it('fechar e reabrir a lista mantém a busca e as exclusões', async () => {
+    const { user } = renderSetup();
+    await toggleList(user);
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar bandeira' }), 'bra');
+    await user.click(tile('Brasil'));
+    await toggleList(user);
+    expect(listToggle()).toHaveAttribute('aria-expanded', 'false');
+    await toggleList(user);
+    expect(listToggle()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('searchbox', { name: 'Buscar bandeira' })).toHaveValue('bra');
+    expect(tile('Brasil')).not.toBeChecked();
+  });
+
+  it('acessibilidade: grupos rotulados e resumo anunciado', async () => {
+    const { user } = renderSetup();
+    await toggleList(user);
     expect(screen.getByRole('group', { name: 'Continentes' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Tamanho da rodada' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Bandeiras' })).toBeInTheDocument();
