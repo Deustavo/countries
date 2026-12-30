@@ -19,7 +19,7 @@ export function Paper({ spread = false, className, children, ...props }: PaperPr
     <div
       {...props}
       data-surface="paper"
-      className={cx('relative isolate rounded-card bg-surface', className)}
+      className={cx('relative isolate rounded-card bg-surface ring-1 ring-line', className)}
     >
       <div
         aria-hidden="true"

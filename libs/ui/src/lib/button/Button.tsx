@@ -19,7 +19,7 @@ const shapes: Record<ButtonShape, string> = {
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand-strong text-on-brand not-aria-disabled:hover:brightness-110',
-  secondary: 'border border-line-strong text-ink not-aria-disabled:hover:bg-brand-soft',
+  secondary: 'border border-ink text-ink not-aria-disabled:hover:bg-brand-soft',
   success: 'bg-success-strong text-white not-aria-disabled:hover:brightness-110',
   danger: 'bg-danger-strong text-white not-aria-disabled:hover:brightness-110',
 };

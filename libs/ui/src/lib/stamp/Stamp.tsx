@@ -14,7 +14,7 @@ export function Stamp({ tone, title, detail, className }: StampProps) {
     <span
       aria-hidden="true"
       className={cx(
-        'pointer-events-none inline-block w-max max-w-52 -rotate-13 rounded-xl border-5 border-double border-current bg-canvas/94 px-4 py-2.5 text-center text-xl leading-tight font-bold text-balance motion-safe:animate-stamp md:max-w-64 md:text-[1.625rem]',
+        'pointer-events-none inline-block w-max max-w-52 -rotate-13 rounded-xl border-5 border-double border-current bg-canvas/94 px-4 py-2.5 short:px-3 short:py-1 short:text-base text-center text-xl leading-tight font-bold text-balance motion-safe:animate-stamp md:max-w-64 md:text-[1.625rem]',
         tone === 'success' ? 'text-success-ink' : 'text-danger-ink',
         className,
       )}

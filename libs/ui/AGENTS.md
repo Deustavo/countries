@@ -56,6 +56,13 @@ src/
   branco sobre `success-strong`/`danger-strong`, ou `*-ink` sobre `*-soft`. Nunca
   `text-white` sobre `brand-strong`: na capa escura ele é dourado. Os tons base
   (`success`, `danger`, `brand`) servem só para bordas e decoração.
+- Borda de botão, chip e interruptor é `ink`; `line-strong` fica para campos e seções.
+- `short:` vale em celulares baixos (menos de 45rem de altura): use para compactar o que
+  precisa caber na tela sem rolar. Está definido em `theme.css`.
+- Bandeira com cantos bem arredondados: máscara por cima, como em `FlagImage`. Cortar a
+  imagem com `border-radius` deixa vazar a cor de baixo do SVG (ex.: Gibraltar).
+- Checkbox oculto num bloco grande: `absolute inset-0 opacity-0`, e não `sr-only`, para o
+  navegador rolar até o bloco inteiro ao focar (ex.: `SelectableTile`).
 - Botões são planos, sem sombra nem deslocamento; pressionado usa `brightness`.
 - Fontes: Archivo Narrow (`font-sans`, até o peso 700: use `font-bold`, não
   `font-extrabold`) e Cousine 700 (`font-mono`, só no `CodeStrip`). `text-base` tem 18 px.
@@ -63,6 +70,9 @@ src/
   ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
 - Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em
   todas as páginas. Não compense a largura da barra com `100vw` ou padding.
+- Confirmação antes de descartar algo: use `ConfirmDialog` (`<dialog>` modal nativo), controlado
+  por `open`. O foco começa em cancelar, e Esc cancela. Deixe-o montado e mude só `open`: é o
+  fechamento que devolve o foco. O jsdom não tem `showModal`; `src/test-setup.ts` o simula.
 - Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão
   (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
   com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.
@@ -76,6 +86,8 @@ src/
   por superfície.
 - Sobre o degradê do papel, `success-ink` e `danger-ink` precisam de fundo liso (`canvas`
   ou `*-soft`), porque as linhas da guilhoché reduzem o contraste.
+- A folha (`Paper`) tem um contorno fino, e a capa clara é mais escura que o papel: sem os
+  dois, a folha some no fundo do tema claro.
 - Componentes decorativos, sempre `aria-hidden` e sem capturar cliques: `Guilloche` (linhas),
   `Stamp` (carimbo) e `CodeStrip` (faixa de código). O que eles informam precisa existir
   também em texto acessível.

@@ -5,6 +5,7 @@ import {
   Button,
   buttonClasses,
   CodeStrip,
+  ConfirmDialog,
   cx,
   FeedbackPanel,
   FlagImage,
@@ -14,7 +15,15 @@ import {
   ResultSummary,
   Stamp,
 } from '@countries/ui';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import {
   canStart,
   DEFAULT_CONFIG,
@@ -24,7 +33,7 @@ import {
 } from './config';
 import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
 import { FlagQuizSetup } from './FlagQuizSetup';
-import { ExitLink, GameSheet } from './GameSheet';
+import { ExitButton, ExitLink, exitLinkHandler, GameSheet } from './GameSheet';
 import { createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
@@ -52,9 +61,15 @@ export type FlagQuizGameProps = {
    * configuração guardada. Se ela tiver bandeiras de menos, abre a configuração.
    */
   startAt?: 'setup' | 'round';
+  /** Vai para `exitHref` depois que a folha desce; padrão: carrega a página. Injete em testes. */
+  navigate?: (href: string) => void;
 };
 
 type Phase = 'loading' | 'setup' | 'playing';
+
+function loadPage(href: string) {
+  window.location.assign(href);
+}
 
 /** `window.localStorage`, ou nada se o navegador o bloquear (acessar pode lançar). */
 function browserStorage(): ConfigStorage | undefined {
@@ -69,10 +84,20 @@ const QUESTION_TITLE = 'Qual é o país desta bandeira?';
 
 /** Margens e colunas do cabeçalho e da pergunta: com elas iguais, a dobra cai entre as páginas. */
 const SPREAD_COLUMNS = 'px-4 md:grid-cols-2 md:gap-x-14 md:px-6 lg:gap-x-20 lg:px-10 xl:gap-x-28';
-/** Uma coluna no celular; a partir de `md`, bandeira à esquerda e o resto à direita. */
-const QUESTION_GRID = cx('grid flex-1 content-start gap-y-4 md:content-center', SPREAD_COLUMNS);
+/**
+ * Uma coluna no celular; a partir de `md`, bandeira à esquerda e o resto à direita, com o
+ * título no alto e o feedback no pé da página: a linha das opções fica com a sobra.
+ */
+const QUESTION_GRID = cx(
+  'grid flex-1 content-start gap-y-4 short:gap-y-3 md:grid-rows-[auto_1fr_auto] md:content-stretch',
+  SPREAD_COLUMNS,
+);
+/** Em celulares baixos, a bandeira encolhe para o painel de feedback não cobrir as opções. */
+const FLAG_WIDTH =
+  'mx-auto w-full max-w-60 short:max-w-[clamp(8rem,(100svh_-_29.5rem)*4/3,15rem)] md:max-w-lg';
 const FLAG_CELL = 'row-start-1 md:col-start-1 md:row-span-2 md:self-center';
-const OPTIONS_CELL = 'row-start-3 md:col-start-2 md:row-start-2';
+const OPTIONS_CELL =
+  'grid content-start gap-3 short:gap-2 row-start-3 md:col-start-2 md:row-start-2';
 
 function optionState(
   option: QuizCountry,
@@ -103,13 +128,20 @@ export function FlagQuizGame({
   exitHref = '/',
   storage,
   startAt = 'setup',
+  navigate = loadPage,
 }: FlagQuizGameProps) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG);
   /** Se a configuração foi reaberta pelo resultado (para levar o foco ao título). */
   const [returnedToSetup, setReturnedToSetup] = useState(false);
   const [state, dispatch] = useReducer(roundReducer, initialRoundState);
+  /** O que fazer quando a folha terminar de descer; enquanto existe, ela está fechando. */
+  const [closing, setClosing] = useState<{ next: () => void; leaves: boolean } | null>(null);
+  /** `key` da folha: uma nova folha é montada, e sobe, a cada tela aberta. */
+  const [sheetKey, setSheetKey] = useState(0);
+  const [confirmingExit, setConfirmingExit] = useState(false);
   const questionRef = useRef<HTMLHeadingElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
   const storageRef = useRef<ConfigStorage | undefined>(undefined);
   const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
 
@@ -139,18 +171,51 @@ export function FlagQuizGame({
     }
   }, [storage, knownCodes, startAt, catalog, deal]);
 
-  const newRound = useCallback(() => deal(config), [deal, config]);
-
-  const start = useCallback(() => {
-    if (storageRef.current) saveConfig(storageRef.current, config);
-    newRound();
-    setPhase('playing');
-  }, [config, newRound]);
-
-  const changeConfig = useCallback(() => {
-    setReturnedToSetup(true);
-    setPhase('setup');
+  const openSheet = useCallback(() => {
+    setClosing(null);
+    setSheetKey((key) => key + 1);
+    // A tela anterior pode ter ficado rolada (ex.: com a lista de bandeiras aberta).
+    document.documentElement.scrollTop = 0;
   }, []);
+
+  const onClosed = useCallback(() => {
+    if (!closing) return;
+    closing.next();
+    // Ao sair do jogo, a folha fica embaixo até a outra página aparecer.
+    if (!closing.leaves) openSheet();
+  }, [closing, openSheet]);
+
+  // Ao voltar pelo navegador, a página pode reaparecer como ficou, com a folha embaixo.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) openSheet();
+    }
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [openSheet]);
+
+  const closeThen = (next: () => void) => setClosing({ next, leaves: false });
+
+  const exit = () => {
+    setConfirmingExit(false);
+    setClosing({ next: () => navigate(exitHref), leaves: true });
+  };
+
+  const newRound = () => closeThen(() => deal(config));
+
+  const start = () => {
+    if (storageRef.current) saveConfig(storageRef.current, config);
+    closeThen(() => {
+      deal(config);
+      setPhase('playing');
+    });
+  };
+
+  const changeConfig = () =>
+    closeThen(() => {
+      setReturnedToSetup(true);
+      setPhase('setup');
+    });
 
   const question = currentQuestion(state);
   const answer = currentAnswer(state);
@@ -163,12 +228,20 @@ export function FlagQuizGame({
   // A cada nova pergunta, leva o foco ao título para leitores de tela. Vale também para a
   // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
   useEffect(() => {
-    if (phase === 'playing' && state.status === 'answering') questionRef.current?.focus();
+    // Na primeira, a folha ainda está subindo: rolar até o título tiraria a tela do lugar.
+    if (phase === 'playing' && state.status === 'answering')
+      questionRef.current?.focus({ preventScroll: index === 0 });
   }, [phase, index, state.status]);
+
+  // No fim da rodada, "Continuar" some com o foco: ele vai para o título do resultado.
+  useEffect(() => {
+    if (phase === 'playing' && state.status === 'finished') resultRef.current?.focus();
+  }, [phase, state.status]);
 
   // Atalhos: 1–4 escolhem uma opção; Enter continua após o feedback.
   useEffect(() => {
-    if (phase !== 'playing') return;
+    // Com a janela de confirmação aberta ou a folha descendo, a rodada não responde.
+    if (phase !== 'playing' || confirmingExit || closing) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (isTypingTarget(event.target)) return;
@@ -189,31 +262,46 @@ export function FlagQuizGame({
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, state.status, question]);
+  }, [phase, state.status, question, confirmingExit, closing]);
 
-  if (phase === 'loading') return <LoadingSheet spread={startAt === 'round'} />;
+  // Todas as telas usam a mesma folha: ela só é remontada, e só sobe, quando `sheetKey` muda.
+  const sheet = (spread: boolean, content: ReactNode) => (
+    <GameSheet key={sheetKey} spread={spread} closing={closing !== null} onClosed={onClosed}>
+      {content}
+    </GameSheet>
+  );
+
+  if (phase === 'loading') {
+    const spread = startAt === 'round';
+    return sheet(spread, <LoadingContent spread={spread} />);
+  }
 
   if (phase === 'setup') {
-    return (
+    return sheet(
+      false,
       <FlagQuizSetup
         catalog={catalog}
         config={config}
         onChange={setConfig}
         onStart={start}
         exitHref={exitHref}
+        onExit={exit}
         focusHeadingOnMount={returnedToSetup}
-      />
+      />,
     );
   }
 
   if (state.status === 'finished') {
-    return (
-      <GameSheet spread>
+    return sheet(
+      true,
+      <>
         <header className="px-4 pt-3 md:px-6 md:pt-5 lg:px-10">
-          <ExitLink href={exitHref} label="Sair da rodada" />
+          <ExitLink href={exitHref} label="Sair da rodada" onExit={exit} />
         </header>
         <main className="flex flex-1 flex-col px-4 pt-4 pb-8 md:justify-center md:px-8 lg:px-20">
-          <h1 className="sr-only">Resultado da rodada de bandeiras</h1>
+          <h1 ref={resultRef} tabIndex={-1} className="sr-only">
+            Resultado da rodada de bandeiras
+          </h1>
           <ResultSummary
             correct={correctCount(state)}
             total={totalQuestions(state)}
@@ -232,6 +320,7 @@ export function FlagQuizGame({
                 </Button>
                 <a
                   href={exitHref}
+                  onClick={exitLinkHandler(exit)}
                   className={buttonClasses({ variant: 'secondary', fullWidth: true })}
                 >
                   Voltar ao início
@@ -240,20 +329,21 @@ export function FlagQuizGame({
             }
           />
         </main>
-      </GameSheet>
+      </>,
     );
   }
 
-  if (!question) return <LoadingSheet spread />;
+  if (!question) return sheet(true, <LoadingContent spread />);
 
   const total = totalQuestions(state);
   const position = `${index + 1} de ${total}`;
 
-  return (
-    <GameSheet spread>
+  return sheet(
+    true,
+    <>
       <header className={cx('flex items-center gap-4 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <ExitLink href={exitHref} label="Sair da rodada" />
+          <ExitButton label="Sair da rodada" onClick={() => setConfirmingExit(true)} />
           <ProgressBar
             value={answeredCount(state)}
             max={total}
@@ -275,12 +365,12 @@ export function FlagQuizGame({
           tabIndex={-1}
           // A margem de rolagem cobre a bandeira, que no celular fica acima do título: ao
           // receber o foco, ele não a deixa fora da tela.
-          className="row-start-2 text-2xl leading-tight font-bold outline-none max-md:scroll-mt-80 md:col-start-2 md:row-start-1 md:text-3xl"
+          className="row-start-2 text-2xl leading-tight font-bold outline-none short:text-xl max-md:scroll-mt-80 md:col-start-2 md:row-start-1 md:text-3xl lg:pb-4"
         >
           {QUESTION_TITLE}
         </h1>
 
-        <div className={cx('relative mx-auto w-full max-w-60 md:max-w-lg', FLAG_CELL)}>
+        <div className={cx('relative', FLAG_WIDTH, FLAG_CELL)}>
           <FlagImage
             // key força recriar a <img>, evitando mostrar a bandeira anterior enquanto a nova carrega
             key={question.answer.code}
@@ -297,11 +387,7 @@ export function FlagQuizGame({
           )}
         </div>
 
-        <div
-          role="group"
-          aria-label="Opções de resposta"
-          className={cx('grid content-start gap-3', OPTIONS_CELL)}
-        >
+        <div role="group" aria-label="Opções de resposta" className={OPTIONS_CELL}>
           {question.options.map((option, i) => (
             <OptionButton
               key={option.code}
@@ -315,7 +401,7 @@ export function FlagQuizGame({
 
         {/* Reserva a altura do painel, para ele aparecer sem mexer no resto da tela. No
             celular ele é fixo e cobre também a faixa de código, que completa a reserva. */}
-        <div className="row-start-4 min-h-36 md:col-start-2 md:row-start-3 lg:min-h-26">
+        <div className="row-start-4 min-h-36 short:min-h-26 md:max-lg:grid md:max-lg:content-end md:col-start-2 md:row-start-3 lg:min-h-26">
           {answer && (
             <FeedbackPanel
               key={index}
@@ -330,45 +416,51 @@ export function FlagQuizGame({
       </main>
 
       <CodeStrip text={`P Bandeiras  Pergunta ${position}`} />
-    </GameSheet>
+
+      <ConfirmDialog
+        open={confirmingExit}
+        title="Abandonar a rodada?"
+        message="A rodada está em andamento, e o seu progresso nela será perdido."
+        cancelLabel="Continuar jogando"
+        confirmLabel="Abandonar rodada"
+        onCancel={() => setConfirmingExit(false)}
+        onConfirm={exit}
+      />
+    </>,
   );
 }
 
 const SKELETON = 'bg-line/50 motion-safe:animate-pulse';
 
 /** Esqueleto mostrado pelo servidor e no primeiro render, no formato da tela que vem depois. */
-function LoadingSheet({ spread }: { spread: boolean }) {
-  return (
-    <GameSheet spread={spread}>
-      {spread ? (
-        <main
-          aria-busy="true"
-          aria-label="Preparando o jogo"
-          className={cx('pt-17 pb-6', QUESTION_GRID)}
-        >
-          <div
-            className={cx(
-              'mx-auto aspect-[4/3] w-full max-w-60 rounded-xl md:max-w-lg',
-              SKELETON,
-              FLAG_CELL,
-            )}
-          />
-          <div className={cx('grid content-start gap-3', OPTIONS_CELL)}>
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className={cx('h-14 rounded-button md:h-15', SKELETON)} />
-            ))}
-          </div>
-        </main>
-      ) : (
-        <main
-          aria-busy="true"
-          aria-label="Preparando o jogo"
-          className="flex flex-1 flex-col gap-8 px-4 py-6 md:px-10 md:py-8"
-        >
-          <div className={cx('h-9 w-2/3 rounded-button', SKELETON)} />
-          <div className={cx('h-32 rounded-button', SKELETON)} />
-        </main>
-      )}
-    </GameSheet>
+function LoadingContent({ spread }: { spread: boolean }) {
+  return spread ? (
+    <main
+      aria-busy="true"
+      aria-label="Preparando o jogo"
+      className={cx('pt-17 pb-6 md:pt-22', QUESTION_GRID)}
+    >
+      <div className={cx('aspect-[4/3] rounded-xl', FLAG_WIDTH, SKELETON, FLAG_CELL)} />
+      <div
+        className={cx(
+          'row-start-2 h-7.5 rounded-button short:h-6 md:col-start-2 md:row-start-1 md:h-9',
+          SKELETON,
+        )}
+      />
+      <div className={OPTIONS_CELL}>
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className={cx('h-14 rounded-button short:h-12 md:h-15', SKELETON)} />
+        ))}
+      </div>
+    </main>
+  ) : (
+    <main
+      aria-busy="true"
+      aria-label="Preparando o jogo"
+      className="flex flex-1 flex-col gap-8 px-4 py-6 md:px-10 md:py-8"
+    >
+      <div className={cx('h-9 w-2/3 rounded-button', SKELETON)} />
+      <div className={cx('h-32 rounded-button', SKELETON)} />
+    </main>
   );
 }

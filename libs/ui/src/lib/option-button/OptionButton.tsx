@@ -59,8 +59,8 @@ export function OptionButton({
       aria-keyshortcuts={shortcut !== undefined ? String(shortcut) : undefined}
       onClick={interactive ? onSelect : undefined}
       className={cx(
-        'flex min-h-14 w-full items-center gap-3 rounded-button border px-3 py-2 text-left md:min-h-15 lg:px-4',
-        'text-lg leading-tight font-semibold transition-[background-color,border-color,filter] duration-100 lg:text-xl',
+        'flex min-h-14 short:min-h-12 w-full items-center gap-3 rounded-button border px-3 py-2 text-left md:min-h-15 lg:px-4',
+        'text-[1.3125rem] leading-tight font-semibold transition-[background-color,border-color,filter] duration-100',
         'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
         interactive ? 'cursor-pointer' : 'cursor-default',
         stateClasses[state],

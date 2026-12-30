@@ -16,7 +16,7 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 | `src/lib/config-storage.ts` | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                      | não (recebe o `storage`) |
 | `src/lib/FlagQuizSetup.tsx` | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                         | sim                      |
 | `src/lib/FlagQuizGame.tsx`  | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                          | sim                      |
-| `src/lib/GameSheet.tsx`     | `GameSheet` (mesa + folha `Paper`, comum às telas) e `ExitLink` ("×")                                                      | sim                      |
+| `src/lib/GameSheet.tsx`     | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                      | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
   (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
@@ -42,10 +42,20 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Composição das telas
 
-Toda tela, inclusive o esqueleto `loading`, fica dentro de um `GameSheet`. A folha tem uma
+Toda tela, inclusive o esqueleto `loading`, fica dentro do `GameSheet` que `FlagQuizGame` monta
+(`sheet()`); `FlagQuizSetup` só traz o conteúdo. A folha tem uma
 altura mínima e é centralizada por essa medida: quando o conteúdo cresce, ela só aumenta
 para baixo.
 
+- **Abrir e fechar a folha:** ela sobe ao ser montada e desce com `closing`. Para trocar de
+  tela, use `closeThen(next)`: a folha desce, `next` muda o estado e outra folha sobe. Para sair
+  do jogo, `exit()`: ela desce e só então `navigate(exitHref)` carrega a página. Da última
+  pergunta para o resultado, a folha é a mesma e não se move. Com movimento reduzido, tudo é
+  imediato.
+- **Sair:** durante a rodada, o "×" (`ExitButton`) abre um `ConfirmDialog`; na configuração e no
+  resultado, sai direto (`ExitLink`). Com a janela aberta ou a folha descendo, os atalhos ficam
+  desligados.
+- Nos testes e2e, espere `sheetOpened(page)` antes de medir posições.
 - **Pergunta** (`spread`): cabeçalho com "×", `ProgressBar` e posição ("4 de 10"); `main` em
   grid; `CodeStrip` como último filho da folha. A partir de `md`, a bandeira fica à esquerda,
   e título, opções e feedback, à direita. No celular, uma coluna: bandeira, título e opções.
@@ -54,7 +64,8 @@ para baixo.
   entre as duas páginas. Mude só ali.
 - **Resultado** (`spread`): `ResultSummary`, que já se divide em duas colunas.
 - **Configuração**: página única e mais estreita. O rodapé `sticky` tem fundo liso, porque o
-  conteúdo rola por baixo dele.
+  conteúdo rola por baixo dele. O `scroll-mb` dos itens do `main` acompanha a altura dele,
+  para não cobrir o foco do teclado: mudou o rodapé, confira.
 - **Progresso:** `results` vem de `answers`; `current={index}` impede que a pergunta seguinte
   seja destacada durante o feedback. Até 10 perguntas, uma marca por pergunta; acima disso,
   barra contínua. A posição tem "Pergunta" em `sr-only`, para não se confundir com o total
@@ -62,6 +73,9 @@ para baixo.
 - **Carimbo:** `Stamp` sobre a bandeira só durante o feedback ("Visto concedido" ou "Visto
   negado" + país correto). É decorativo: o mesmo resultado está no nome acessível das opções
   e no `FeedbackPanel`.
+- **Celulares baixos** (`short:`, até 45rem de altura): a bandeira encolhe com a altura da tela
+  (`FLAG_WIDTH`), e opções e painel ficam mais compactos, para o feedback não cobrir as opções.
+  Com nomes muito longos, ainda pode ser preciso rolar.
 - **Nada se move ao responder:** o feedback tem altura reservada. A partir de `md`, ele fica no
   fluxo; no celular, é fixo no rodapé, e a reserva é o espaço vazio mais a `CodeStrip`.
   Mudou margens ou textos? Confira com o maior nome do catálogo em 320, 768 e 1024 px.
@@ -133,7 +147,7 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   vai para o título da pergunta; o foco vai para "Continuar" quando o
   feedback aparece; com o foco num botão, o Enter global é ignorado, para não
   avançar duas vezes.
-- Tela final: "N de M acertos" (M = tamanho da rodada), lista de erros com bandeira
+- Tela final: o foco vai para o título (`sr-only`); "N de M acertos" (M = tamanho da rodada), lista de erros com bandeira
   e nome, "Jogar novamente" (nova rodada com a mesma configuração), "Mudar
   configuração" (volta à configuração preenchida, com foco no título) e "Voltar ao
   início".

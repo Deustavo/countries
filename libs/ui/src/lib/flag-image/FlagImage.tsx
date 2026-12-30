@@ -20,6 +20,10 @@ const sizes = {
 /**
  * Bandeira em proporção 4:3, com moldura branca (fina em `sm`). O fundo é branco nos dois
  * temas, porque algumas bandeiras têm áreas transparentes (ex.: Nepal).
+ *
+ * Os cantos são arredondados por uma máscara branca sobre a imagem, e não cortando a imagem:
+ * o corte suaviza cada camada do SVG em separado, e a cor de baixo vaza (ex.: Gibraltar, com
+ * branco sobre vermelho, ficava com um fio rosado).
  */
 export function FlagImage({ src, alt, size = 'lg', className }: FlagImageProps) {
   const small = size === 'sm';
@@ -33,7 +37,11 @@ export function FlagImage({ src, alt, size = 'lg', className }: FlagImageProps) 
       )}
     >
       <div
-        className={cx('aspect-[4/3] overflow-hidden bg-white', small ? 'rounded-xs' : 'rounded-md')}
+        className={cx(
+          'relative aspect-[4/3] overflow-hidden bg-white',
+          'after:pointer-events-none after:absolute after:inset-0 after:ring-4 after:ring-white',
+          small ? 'after:rounded-xs' : 'after:rounded-md',
+        )}
       >
         <img src={src} alt={alt} draggable={false} className="size-full object-cover" />
       </div>

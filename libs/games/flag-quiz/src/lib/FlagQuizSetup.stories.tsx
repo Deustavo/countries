@@ -4,12 +4,17 @@ import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
 import { FlagQuizSetup, type FlagQuizSetupProps } from './FlagQuizSetup';
+import { GameSheet } from './GameSheet';
 
 const catalog = getCountries();
 
 function Controlled(args: FlagQuizSetupProps) {
   const [config, setConfig] = useState<QuizConfig>(args.config);
-  return <FlagQuizSetup {...args} config={config} onChange={setConfig} />;
+  return (
+    <GameSheet>
+      <FlagQuizSetup {...args} config={config} onChange={setConfig} />
+    </GameSheet>
+  );
 }
 
 const meta: Meta<typeof FlagQuizSetup> = {

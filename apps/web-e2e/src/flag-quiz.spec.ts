@@ -1,5 +1,6 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { sheetOpened } from './game-sheet';
 
 const options = (page: Page) =>
   page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button');
@@ -57,6 +58,7 @@ test.describe('jogo de bandeiras', () => {
     await expect(
       page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeFocused();
+    await sheetOpened(page);
   });
 
   test('a bandeira não revela a resposta no texto alternativo', async ({ page }) => {
@@ -198,6 +200,7 @@ test.describe('jogo de bandeiras', () => {
     }
 
     await expect(page.getByText(/de 10 acertos/)).toHaveText('5 de 10 acertos');
+    await expect(page.getByRole('heading', { name: /^Resultado da rodada/ })).toBeFocused();
     await expect(page.getByRole('listitem')).toHaveText(names.filter((_, i) => !plan[i]));
 
     await page.getByRole('button', { name: 'Jogar novamente' }).click();
@@ -213,12 +216,48 @@ test.describe('jogo de bandeiras', () => {
     await expect(page.getByRole('status')).toHaveCount(0);
     await expect(options(page).first()).not.toHaveAttribute('aria-disabled');
   });
+});
 
-  test('o botão de fechar volta para a página inicial', async ({ page }) => {
-    await page.getByRole('link', { name: 'Sair da rodada' }).click();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Bandeiras' })).toBeVisible();
+test.describe('celulares pequenos', () => {
+  test.beforeEach(async ({ page }) => {
+    // Só nomes curtos: com os mais longos, as opções ocupam mais linhas.
+    const excluded = getCountries()
+      .filter((c) => c.name.length > 10)
+      .map((c) => c.code);
+    await page.addInitScript(
+      (value) => localStorage.setItem('countries:flag-quiz:config', value),
+      JSON.stringify({ version: 1, excluded, size: 5 }),
+    );
   });
+
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [375, 667],
+  ]) {
+    test(`o feedback não cobre as opções em ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/jogos/bandeiras');
+      await expect(options(page)).toHaveCount(4);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await sheetOpened(page);
+      await answerWithoutScrolling(page, false);
+      const next = page.getByRole('button', { name: 'Continuar' });
+      await expect(next).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+      const group = await box(page.getByRole('group', { name: 'Opções de resposta' }));
+      const panel = page.getByRole('region', { name: 'Resultado da resposta' });
+      // O painel sobe com animação: espera ele encostar no pé da tela.
+      await expect
+        .poll(async () => {
+          const { y, height: panelHeight } = await box(panel);
+          return Math.round(y + panelHeight);
+        })
+        .toBe(height);
+      expect(group.y + group.height).toBeLessThanOrEqual((await box(panel)).y);
+    });
+  }
 });
 
 test.describe('sem rolagem horizontal', () => {
@@ -291,6 +330,7 @@ test.describe('nomes mais longos do catálogo', () => {
         pageHeight: await page.evaluate(() => document.documentElement.scrollHeight),
       });
       await expect(progress(page)).toHaveAttribute('aria-valuemax', '4');
+      await sheetOpened(page);
       for (let question = 0; question < 4; question++) {
         await expect(options(page)).toHaveCount(4);
         const before = await layout();

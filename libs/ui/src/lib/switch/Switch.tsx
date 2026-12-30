@@ -42,7 +42,7 @@ export function Switch({ label, checked, onChange, description, className }: Swi
           'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
           checked
             ? 'border-brand-strong bg-brand-strong'
-            : 'border-line-strong bg-canvas hover:border-brand',
+            : 'border-ink bg-canvas hover:bg-brand-soft',
         )}
       >
         <span
@@ -50,7 +50,7 @@ export function Switch({ label, checked, onChange, description, className }: Swi
           className={cx(
             'size-5.5 rounded-[3px]',
             'motion-safe:transition-transform motion-safe:duration-150',
-            checked ? 'translate-x-7.5 bg-on-brand' : 'translate-x-1 bg-line-strong',
+            checked ? 'translate-x-7.5 bg-on-brand' : 'translate-x-1 bg-ink',
           )}
         />
       </button>

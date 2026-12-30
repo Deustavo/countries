@@ -51,12 +51,12 @@ export function SegmentedControl({
                 'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
                 checked
                   ? 'border-brand-strong bg-brand-strong text-on-brand'
-                  : 'border-line-strong bg-canvas text-ink',
+                  : 'border-ink bg-canvas text-ink',
                 option.disabled
                   ? 'cursor-not-allowed opacity-50'
                   : cx(
                       'cursor-pointer active:brightness-90',
-                      checked ? 'hover:brightness-110' : 'hover:border-brand',
+                      checked ? 'hover:brightness-110' : 'hover:bg-brand-soft',
                     ),
               )}
             >

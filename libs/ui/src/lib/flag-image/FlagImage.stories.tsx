@@ -14,3 +14,5 @@ export const Grande: Story = { args: { size: 'lg' } };
 export const Media: Story = { args: { size: 'md', src: '/flags/gb-sct.svg' } };
 export const Pequena: Story = { args: { size: 'sm', src: '/flags/np.svg', alt: 'Nepal' } };
 export const ComTransparencia: Story = { args: { src: '/flags/np.svg' } };
+/** Branco sobre vermelho no SVG: os cantos não podem mostrar um fio rosado. */
+export const CantosComCamadas: Story = { args: { src: '/flags/gi.svg' } };

@@ -199,7 +199,8 @@ test.describe('configuração do jogo de bandeiras', () => {
     await startButton(page).click();
     await expect(options(page)).toHaveCount(4);
 
-    await page.getByRole('link', { name: 'Sair da rodada' }).click();
+    await page.getByRole('button', { name: 'Sair da rodada' }).click();
+    await page.getByRole('button', { name: 'Abandonar rodada' }).click();
     await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
@@ -317,6 +318,28 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
     await expect(listToggle(page)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(startButton(page)).toBeFocused();
+  });
+
+  test('o rodapé fixo não cobre o item com foco do teclado', async ({ page }) => {
+    await openList(page);
+    await listToggle(page).focus();
+    let tiles = 0;
+    for (let i = 0; i < 24; i++) {
+      await page.keyboard.press('Tab');
+      const { covered, tile } = await page.evaluate(() => {
+        const focused = document.activeElement;
+        const footer = document.querySelector('footer');
+        if (!focused || !footer) throw new Error('sem foco ou sem rodapé');
+        const item = focused.closest('label') ?? focused;
+        return {
+          covered: item.getBoundingClientRect().bottom - footer.getBoundingClientRect().top,
+          tile: focused.matches('[aria-label="Bandeiras"] input'),
+        };
+      });
+      expect(covered).toBeLessThanOrEqual(0);
+      if (tile) tiles++;
+    }
+    expect(tiles).toBeGreaterThan(10);
   });
 
   test('nenhuma bandeira da lista é pedida antes da primeira abertura', async ({ page }) => {

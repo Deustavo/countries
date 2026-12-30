@@ -6,6 +6,8 @@ export type {
   ButtonStyleOptions,
   ButtonVariant,
 } from './lib/button/Button';
+export { ConfirmDialog } from './lib/confirm-dialog/ConfirmDialog';
+export type { ConfirmDialogProps } from './lib/confirm-dialog/ConfirmDialog';
 export { CloseIcon } from './lib/icons/CloseIcon';
 export { GearIcon } from './lib/icons/GearIcon';
 export { MapIcon } from './lib/icons/MapIcon';

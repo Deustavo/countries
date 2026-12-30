@@ -33,9 +33,11 @@ export function SelectableTile({
         className,
       )}
     >
+      {/* Do tamanho do bloco, e não `sr-only`: ao receber o foco, o navegador rola até o bloco
+          inteiro aparecer, e não só até um ponto dele. */}
       <input
         type="checkbox"
-        className="sr-only"
+        className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
         checked={checked}
         onChange={(event) => onChange?.(event.target.checked)}
       />

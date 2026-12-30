@@ -1,6 +1,6 @@
 import { getCountries, getCountry } from '@countries/countries';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { QuizConfig } from './config';
 import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
@@ -81,6 +81,19 @@ export const InicioDireto: Story = {
     await canvas.findByRole('group', { name: 'Opções de resposta' });
     await expect(canvas.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument();
     await expect(canvas.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+  },
+};
+
+/** O "×" durante a rodada pede confirmação. */
+export const ConfirmarSaida: Story = {
+  args: { startAt: 'round' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Sair da rodada' }));
+    const dialog = await canvas.findByRole('alertdialog');
+    // A janela aparece aos poucos.
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(canvas.getByRole('button', { name: 'Continuar jogando' })).toHaveFocus();
   },
 };
 

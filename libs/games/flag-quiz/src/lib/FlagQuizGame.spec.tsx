@@ -1,5 +1,5 @@
 import { getCountries, getCountry } from '@countries/countries';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { QuizConfig } from './config';
 import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
@@ -179,6 +179,7 @@ describe('FlagQuizGame', () => {
     }
 
     expect(screen.getByText(/de 10 acertos/)).toHaveTextContent('6 de 10 acertos');
+    expect(screen.getByRole('heading', { name: /^Resultado da rodada/ })).toHaveFocus();
     const items = screen.getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual(missed);
 
@@ -250,9 +251,106 @@ describe('FlagQuizGame', () => {
     expect(screen.getByText('2 de 20')).toBeInTheDocument();
   });
 
-  it('o botão de sair leva à página inicial', async () => {
-    await renderGame();
-    expect(screen.getByRole('link', { name: 'Sair da rodada' })).toHaveAttribute('href', '/');
+  describe('sair e trocar de tela', () => {
+    const exitButton = () => screen.getByRole('button', { name: 'Sair da rodada' });
+    const dialog = () => screen.queryByRole('alertdialog', { name: 'Abandonar a rodada?' });
+
+    async function renderWithNavigate(startAt: 'setup' | 'round') {
+      const navigate = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <FlagQuizGame
+          catalog={catalog}
+          rng={seededRng(1)}
+          storage={memoryStorage({ size: 5 })}
+          startAt={startAt}
+          exitHref="/inicio"
+          navigate={navigate}
+        />,
+      );
+      await screen.findByRole('heading', { level: 1 });
+      return { user, navigate };
+    }
+
+    /** O jsdom não tem transições: simula uma, que termina ao chamar `finish`. */
+    function fakeTransition() {
+      let finish: () => void = () => undefined;
+      const finished = new Promise<void>((resolve) => (finish = resolve));
+      Element.prototype.getAnimations = () => [{ finished } as unknown as Animation];
+      return () => act(async () => finish());
+    }
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).getAnimations;
+    });
+
+    it('rodada em andamento: pede confirmação, e continuar mantém a rodada', async () => {
+      const { user, navigate } = await renderWithNavigate('round');
+      await user.click(correctOption());
+      await user.click(exitButton());
+      expect(dialog()).toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: 'Continuar jogando' }));
+      expect(dialog()).not.toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(progress()).toHaveAttribute('aria-valuenow', '1');
+    });
+
+    it('com a janela aberta, os atalhos da rodada não respondem', async () => {
+      const { user } = await renderWithNavigate('round');
+      await user.click(exitButton());
+      await user.keyboard('1');
+      expect(progress()).toHaveAttribute('aria-valuenow', '0');
+      await user.click(screen.getByRole('button', { name: 'Continuar jogando' }));
+      await user.keyboard('1');
+      expect(progress()).toHaveAttribute('aria-valuenow', '1');
+    });
+
+    it('abandonar: só sai quando a folha termina de descer', async () => {
+      const { user, navigate } = await renderWithNavigate('round');
+      const finish = fakeTransition();
+      await user.click(exitButton());
+      await user.click(screen.getByRole('button', { name: 'Abandonar rodada' }));
+      expect(dialog()).not.toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+      await finish();
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/inicio');
+    });
+
+    it('"Começar": a pergunta só aparece quando a configuração termina de descer', async () => {
+      const { user } = await renderWithNavigate('setup');
+      const finish = fakeTransition();
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(screen.getByText('Configure sua rodada')).toBeInTheDocument();
+      await finish();
+      expect(screen.queryByText('Configure sua rodada')).not.toBeInTheDocument();
+      expect(options()).toHaveLength(4);
+    });
+
+    it('configuração e resultado saem sem confirmação', async () => {
+      const { user, navigate } = await renderWithNavigate('setup');
+      await user.click(screen.getByRole('link', { name: 'Sair do jogo' }));
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/inicio');
+      cleanup();
+
+      const result = await renderWithNavigate('round');
+      for (let i = 0; i < 5; i++) {
+        await result.user.click(correctOption());
+        await result.user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      await result.user.click(screen.getByRole('link', { name: 'Sair da rodada' }));
+      expect(result.navigate).toHaveBeenCalledExactlyOnceWith('/inicio');
+    });
+
+    it('reabre a folha quando o navegador restaura a página depois de sair', async () => {
+      const { user } = await renderWithNavigate('setup');
+      await user.click(screen.getByRole('link', { name: 'Sair do jogo' }));
+      const sheet = () => document.querySelector('[data-game-sheet]');
+      expect(sheet()).toHaveAttribute('inert');
+      const restored = Object.assign(new Event('pageshow'), { persisted: true });
+      act(() => void window.dispatchEvent(restored));
+      expect(sheet()).not.toHaveAttribute('inert');
+    });
   });
 
   describe('configuração', () => {

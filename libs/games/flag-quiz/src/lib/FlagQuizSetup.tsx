@@ -24,7 +24,7 @@ import {
   type RoundSizeOption,
   selectPool,
 } from './config';
-import { ExitLink, GameSheet } from './GameSheet';
+import { ExitLink } from './GameSheet';
 import type { QuizCountry } from './round';
 
 export type FlagQuizSetupProps = {
@@ -35,6 +35,8 @@ export type FlagQuizSetupProps = {
   onStart: () => void;
   /** Para onde o botão "×" (sair) leva. */
   exitHref?: string;
+  /** Sai no lugar da navegação do "×", para a tela se despedir antes. */
+  onExit?: () => void;
   /** Leva o foco ao título ao montar (ao voltar do resultado). */
   focusHeadingOnMount?: boolean;
 };
@@ -52,20 +54,21 @@ function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
-/** Tela de configuração da rodada de Bandeiras (componente controlado). */
+/** Tela de configuração da rodada de Bandeiras (componente controlado), para dentro de um `GameSheet`. */
 export function FlagQuizSetup({
   catalog,
   config,
   onChange,
   onStart,
   exitHref = '/',
+  onExit,
   focusHeadingOnMount = false,
 }: FlagQuizSetupProps) {
   const [query, setQuery] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (focusHeadingOnMount) headingRef.current?.focus();
+    if (focusHeadingOnMount) headingRef.current?.focus({ preventScroll: true });
   }, [focusHeadingOnMount]);
 
   const candidates = useMemo(() => filterCandidates(catalog, config), [catalog, config]);
@@ -106,15 +109,17 @@ export function FlagQuizSetup({
   })).filter((g) => g.items.length > 0);
 
   return (
-    <GameSheet>
+    <>
       <header className="flex items-center gap-3 px-4 pt-3 md:px-10 md:pt-7">
-        <ExitLink href={exitHref} label="Sair do jogo" />
+        <ExitLink href={exitHref} label="Sair do jogo" onExit={onExit} />
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
           Configure sua rodada
         </h1>
       </header>
 
-      <main className="flex flex-1 flex-col gap-8 px-4 py-6 md:px-10 md:py-8">
+      {/* A margem de rolagem tem a altura do rodapé fixo: o item que recebe o foco pelo teclado
+          para acima dele, e não por baixo. */}
+      <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mb-40 sm:**:scroll-mb-26 md:px-10 md:py-8">
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Continentes</legend>
           <div className="flex flex-wrap gap-2">
@@ -209,6 +214,6 @@ export function FlagQuizSetup({
           </Button>
         </div>
       </footer>
-    </GameSheet>
+    </>
   );
 }

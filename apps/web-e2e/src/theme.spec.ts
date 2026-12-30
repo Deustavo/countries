@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const DARK = 'rgb(32, 44, 76)';
-const LIGHT = 'rgb(233, 237, 244)';
+const LIGHT = 'rgb(211, 219, 232)';
 const STORAGE_KEY = 'countries:theme';
 
 const toggle = (page: Page) => page.getByRole('switch', { name: 'Tema escuro' });

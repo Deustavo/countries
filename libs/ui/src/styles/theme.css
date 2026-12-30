@@ -12,6 +12,9 @@
  * `:root[data-theme='light']` a capa clara, e `[data-surface='paper']` o papel, igual
  * nos dois temas. Mudou uma cor num deles? Confira os outros.
  */
+/* Celular baixo (ex.: 320×568, 375×667): as telas se compactam para caber sem rolar. */
+@custom-variant short (@media (width < 48rem) and (height < 45rem));
+
 @theme static {
   --font-sans:
     'Archivo Narrow Variable', 'Archivo Narrow', 'Arial Narrow', system-ui, -apple-system,
@@ -144,7 +147,7 @@
     --color-muted: #475172;
     --color-line: #b9c0cf;
     --color-line-strong: #6b7590;
-    --color-surface: #e9edf4;
+    --color-surface: #d3dbe8;
     --color-canvas: #ffffff;
 
     /* Marca / seleção */

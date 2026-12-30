@@ -31,12 +31,12 @@ export function ToggleChip({
         'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
         checked
           ? 'border-brand-strong bg-brand-strong text-on-brand'
-          : 'border-line-strong bg-canvas text-ink',
+          : 'border-ink bg-canvas text-ink',
         disabled
           ? 'cursor-not-allowed opacity-50'
           : cx(
               'cursor-pointer active:brightness-90',
-              checked ? 'hover:brightness-110' : 'hover:border-brand',
+              checked ? 'hover:brightness-110' : 'hover:bg-brand-soft',
             ),
         className,
       )}
@@ -51,7 +51,7 @@ export function ToggleChip({
       {checked ? (
         <CheckIcon />
       ) : (
-        <span aria-hidden="true" className="size-4 shrink-0 rounded-xs border border-line-strong" />
+        <span aria-hidden="true" className="size-4 shrink-0 rounded-xs border border-ink" />
       )}
       <span>{label}</span>
       {count !== undefined && (
