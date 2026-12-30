@@ -37,7 +37,7 @@ type OpenRound = {
   index: number;
   answers: AnswerRecord[];
   pairs: PairsProgress;
-  /** Quantos nomes cada pergunta "Escrever o nome" aceita antes de contar como erro. */
+  /** Quantos nomes cada pergunta "Escrever o nome" aceita antes de contar como erro; `Infinity`: sem limite. */
   maxAttempts: number;
   /** Nomes errados já tentados na pergunta atual de "Escrever o nome". */
   misses: string[];

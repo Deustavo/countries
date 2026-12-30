@@ -15,6 +15,17 @@ describe('attemptsHint', () => {
     ],
     ['texto mudado depois de errar', { ...missed, left: 2 }, 'Restam 2 tentativas'],
     ['texto mudado, no singular', { ...missed, left: 1 }, 'Resta 1 tentativa'],
+    ['sem limite', { ...base, left: Infinity }, 'Você tem tentativas infinitas'],
+    [
+      'sem limite, depois de errar',
+      { ...missed, left: Infinity, rejected: true },
+      'Nome errado. Tente de novo',
+    ],
+    [
+      'sem limite, texto mudado depois de errar',
+      { ...missed, left: Infinity },
+      'Você tem tentativas infinitas',
+    ],
     ['respondida sem erros', { ...base, answered: true }, ''],
     ['respondida depois de errar', { ...missed, left: 0, rejected: true, answered: true }, ''],
   ])('%s', (_, situation, expected) => {

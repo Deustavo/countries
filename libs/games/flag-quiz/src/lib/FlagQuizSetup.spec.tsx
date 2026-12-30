@@ -39,7 +39,10 @@ const sizeRadio = (name: string) =>
 const attemptsGroup = () => screen.getByRole('group', { name: 'Tentativas para escrever o nome' });
 const typesGroup = () => screen.getByRole('group', { name: 'Tipos de pergunta' });
 const typeChip = (name: string) => within(typesGroup()).getByRole('checkbox', { name });
-const summary = () => screen.getByText(/bandeiras? selecionadas?|Selecione pelo menos/);
+const summary = () =>
+  screen
+    .getByText(/bandeiras? selecionadas?|Selecione pelo menos/)
+    .closest<HTMLElement>('[aria-live="polite"]');
 const startButton = () => screen.getByRole('button', { name: 'Começar' });
 const flagList = () => screen.getByRole('group', { name: 'Bandeiras' });
 const tile = (name: string) => within(flagList()).getByRole('checkbox', { name });
@@ -77,7 +80,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     const chips = within(group).getAllByRole('checkbox');
     expect(chips).toHaveLength(6);
     for (const c of chips) expect(c).toBeChecked();
-    expect(summary()).toHaveTextContent('241 bandeiras selecionadas · Rodada de 10 perguntas');
+    expect(summary()).toHaveTextContent('241 bandeiras selecionadas Rodada de 10 perguntas');
     expect(screen.getByText(/^Escolher bandeiras/)).toHaveTextContent(
       'Escolher bandeiras (241 de 241)',
     );
@@ -212,17 +215,22 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     expect(summary()).toHaveTextContent('Rodada de 5 perguntas');
   });
 
-  it('tentativas: de 1 a 5, com 3 por padrão', () => {
+  it('tentativas: 1, 2, 3 ou infinitas, com 3 por padrão', () => {
     renderSetup();
     const radios = within(attemptsGroup()).getAllByRole('radio');
-    expect(radios.map((r) => r.closest('label')?.textContent)).toEqual(['1', '2', '3', '4', '5']);
+    expect(radios.map((r) => r.closest('label')?.textContent)).toEqual([
+      '1',
+      '2',
+      '3',
+      'Infinitas',
+    ]);
     expect(within(attemptsGroup()).getByRole('radio', { name: '3' })).toBeChecked();
   });
 
-  it('escolher 5 tentativas muda só essa quantidade', async () => {
+  it('escolher tentativas infinitas muda só essa quantidade', async () => {
     const { user, changes } = renderSetup();
-    await user.click(within(attemptsGroup()).getByRole('radio', { name: '5' }));
-    expect(changes).toEqual([{ ...DEFAULT_CONFIG, maxAttempts: 5 }]);
+    await user.click(within(attemptsGroup()).getByRole('radio', { name: 'Infinitas' }));
+    expect(changes).toEqual([{ ...DEFAULT_CONFIG, maxAttempts: 'unlimited' }]);
     expect(sizeRadio('10')).toBeChecked();
   });
 
@@ -234,14 +242,32 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
   it('conjunto menor que o tamanho: a rodada usa o conjunto', () => {
     const oceania = catalog.filter((c) => c.region === 'Oceania').map((c) => c.code);
     renderSetup({ regions: ['Oceania'], excluded: oceania.slice(7) });
-    expect(summary()).toHaveTextContent('7 bandeiras selecionadas · Rodada de 7 perguntas');
+    expect(summary()).toHaveTextContent('7 bandeiras selecionadas Rodada de 7 perguntas');
+  });
+
+  it('só o número que muda pisca e quica, e nenhum ao abrir', async () => {
+    const { user } = renderSetup();
+    const animation = 'motion-safe:animate-count-change';
+    const count = (n: string) => within(summary() as HTMLElement).getByText(n);
+    expect(count('241')).not.toHaveClass(animation);
+    expect(count('10')).not.toHaveClass(animation);
+
+    await user.click(sizeRadio('5'));
+    const five = count('5');
+    expect(five).toHaveClass(animation);
+    expect(count('241')).not.toHaveClass(animation);
+
+    // Elemento novo a cada mudança: a animação recomeça, também ao voltar ao valor inicial.
+    await user.click(sizeRadio('10'));
+    expect(count('10')).toHaveClass(animation);
+    expect(five).not.toBeInTheDocument();
   });
 
   it('"Todas" usa uma pergunta por bandeira do conjunto', async () => {
     const { user, changes } = renderSetup({ regions: ['Oceania'] });
     await user.click(sizeRadio('Todas'));
     expect(changes.at(-1)?.size).toBe('all');
-    expect(summary()).toHaveTextContent('26 bandeiras selecionadas · Rodada de 26 perguntas');
+    expect(summary()).toHaveTextContent('26 bandeiras selecionadas Rodada de 26 perguntas');
   });
 
   it('só a Antártida bloqueia "Começar" com a mensagem', async () => {
@@ -318,7 +344,7 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
 
     within(attemptsGroup()).getByRole('radio', { name: '3' }).focus();
     await user.keyboard('{ArrowRight}');
-    expect(changes.at(-1)?.maxAttempts).toBe(4);
+    expect(changes.at(-1)?.maxAttempts).toBe('unlimited');
 
     startButton().focus();
     await user.keyboard('{Enter}');

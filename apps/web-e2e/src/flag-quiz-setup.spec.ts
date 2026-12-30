@@ -98,7 +98,7 @@ test.describe('configuração do jogo de bandeiras', () => {
   test('só Europa e tamanho 5: 5 perguntas europeias e "N de 5 acertos"', async ({ page }) => {
     await keepOnly(page, ['Europa']);
     await select(sizeRadio(page, '5'));
-    await expect(summary(page)).toHaveText('56 bandeiras selecionadas · Rodada de 5 perguntas');
+    await expect(summary(page)).toHaveText('56 bandeiras selecionadas Rodada de 5 perguntas');
     await startButton(page).click();
 
     for (let i = 0; i < 5; i++) {
@@ -116,7 +116,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await openList(page);
     await unselect(flagList(page).getByRole('checkbox', { name: 'Brasil' }));
     await select(sizeRadio(page, 'Todas'));
-    await expect(summary(page)).toHaveText('48 bandeiras selecionadas · Rodada de 48 perguntas');
+    await expect(summary(page)).toHaveText('48 bandeiras selecionadas Rodada de 48 perguntas');
     await startButton(page).click();
 
     for (let i = 0; i < 48; i++) {
@@ -161,7 +161,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     }
     await openList(page);
     await expect(flagList(page).getByRole('checkbox', { name: 'Japão' })).not.toBeChecked();
-    await expect(summary(page)).toHaveText('49 bandeiras selecionadas · Rodada de 20 perguntas');
+    await expect(summary(page)).toHaveText('49 bandeiras selecionadas Rodada de 20 perguntas');
   });
 
   test('2 tentativas: valem na rodada, ao recarregar e na rodada direta', async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe('configuração do jogo de bandeiras', () => {
       'true',
     );
     await expect(sizeRadio(page, '5')).toBeChecked();
-    await expect(summary(page)).toHaveText('14 bandeiras selecionadas · Rodada de 5 perguntas');
+    await expect(summary(page)).toHaveText('14 bandeiras selecionadas Rodada de 5 perguntas');
   });
 
   test('só com o teclado: configura, exclui uma bandeira e começa', async ({ page }) => {
@@ -233,7 +233,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
     await tabTo(page, attemptsRadio(page, '3'));
     await page.keyboard.press('ArrowRight');
-    await expect(attemptsRadio(page, '4')).toBeChecked();
+    await expect(attemptsRadio(page, 'Infinitas')).toBeChecked();
 
     await tabTo(page, listToggle(page));
     await page.keyboard.press('Enter');
@@ -305,7 +305,7 @@ test.describe('tipos de pergunta na configuração', () => {
       size: 5,
     });
     await page.goto('/jogos/bandeiras/configurar');
-    await expect(summary(page)).toHaveText('56 bandeiras selecionadas · Rodada de 5 perguntas');
+    await expect(summary(page)).toHaveText('56 bandeiras selecionadas Rodada de 5 perguntas');
     await expect(chip(page, 'Europa')).toBeChecked();
     await expect(chip(page, 'Ásia')).not.toBeChecked();
     for (const type of QUESTION_TYPES) await expect(typeChip(page, type)).toBeChecked();
@@ -319,7 +319,7 @@ test.describe('tipos de pergunta na configuração', () => {
       size: 5,
     });
     await page.goto('/jogos/bandeiras/configurar');
-    await expect(summary(page)).toHaveText('56 bandeiras selecionadas · Rodada de 5 perguntas');
+    await expect(summary(page)).toHaveText('56 bandeiras selecionadas Rodada de 5 perguntas');
     for (const region of REGIONS) {
       await expect(chip(page, region)).toBeChecked({ checked: region === 'Europa' });
     }

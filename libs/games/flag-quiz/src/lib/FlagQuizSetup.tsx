@@ -50,7 +50,10 @@ const SIZE_OPTIONS = ROUND_SIZE_OPTIONS.map((size) => ({
   label: size === 'all' ? 'Todas' : String(size),
 }));
 
-const ATTEMPTS_OPTIONS = MAX_ATTEMPTS_OPTIONS.map((n) => ({ value: String(n), label: String(n) }));
+const ATTEMPTS_OPTIONS = MAX_ATTEMPTS_OPTIONS.map((n) => ({
+  value: String(n),
+  label: n === 'unlimited' ? 'Infinitas' : String(n),
+}));
 
 function parseAttempts(value: string): MaxAttemptsOption {
   return MAX_ATTEMPTS_OPTIONS.find((n) => String(n) === value) ?? DEFAULT_CONFIG.maxAttempts;
@@ -66,8 +69,24 @@ const BLOCKER_MESSAGES = {
   types: 'Selecione pelo menos um tipo de pergunta para começar',
 };
 
-function plural(count: number, singular: string, pluralForm: string): string {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
+/** Número em destaque no resumo do rodapé. Pisca e quica quando muda, mas não ao aparecer. */
+function SummaryCount({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const [changed, setChanged] = useState(false);
+  if (value !== shown) {
+    setShown(value);
+    setChanged(true);
+  }
+
+  return (
+    // A `key` recria o elemento a cada valor, para a animação recomeçar.
+    <strong
+      key={value}
+      className={`inline-block text-2xl leading-none font-bold text-ink tabular-nums ${changed ? 'motion-safe:animate-count-change' : ''}`}
+    >
+      {value}
+    </strong>
+  );
 }
 
 /** Tela de configuração da rodada de Bandeiras (componente controlado), para dentro de um `GameSheet`. */
@@ -245,10 +264,22 @@ export function FlagQuizSetup({
       {/* Fundo liso: o conteúdo da folha rola por baixo dele. */}
       <footer className="sticky bottom-0 rounded-b-card border-t border-line bg-canvas">
         <div className="flex flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
-          <p aria-live="polite" className="text-base font-bold">
-            {blocker
-              ? BLOCKER_MESSAGES[blocker]
-              : `${plural(poolSize, 'bandeira selecionada', 'bandeiras selecionadas')} · Rodada de ${plural(roundSize, 'pergunta', 'perguntas')}`}
+          {/* `aria-atomic`: o leitor de tela anuncia as frases inteiras, e não só o número que mudou. */}
+          <p aria-live="polite" aria-atomic="true" className="text-base">
+            {blocker ? (
+              <span className="font-bold">{BLOCKER_MESSAGES[blocker]}</span>
+            ) : (
+              <>
+                <span className="block text-muted">
+                  <SummaryCount value={poolSize} />{' '}
+                  {poolSize === 1 ? 'bandeira selecionada' : 'bandeiras selecionadas'}
+                </span>{' '}
+                <span className="block text-muted">
+                  Rodada de <SummaryCount value={roundSize} />{' '}
+                  {roundSize === 1 ? 'pergunta' : 'perguntas'}
+                </span>
+              </>
+            )}
           </p>
           <Button
             aria-disabled={blocker ? true : undefined}

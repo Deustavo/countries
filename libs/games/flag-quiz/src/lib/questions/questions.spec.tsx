@@ -230,6 +230,21 @@ describe('Escrever o nome', () => {
     expect(field()).toHaveValue('');
   });
 
+  it('com tentativas infinitas, só o acerto ou "Não sei" encerra a pergunta', async () => {
+    const user = await renderRound('type-name', undefined, 'unlimited');
+    const name = flagName();
+    expect(hint()).toHaveTextContent(/^Você tem tentativas infinitas$/);
+    for (const wrong of ['Atlântida', 'Lemúria', 'Eldorado', 'Nárnia', 'Oz', 'Gondor']) {
+      await user.clear(field());
+      await user.keyboard(`${wrong}{Enter}`);
+      expect(answered()).toBe(false);
+      expect(hint()).toHaveTextContent(/^Nome errado\. Tente de novo$/);
+    }
+    await user.clear(field());
+    await user.keyboard(`${name}{Enter}`);
+    expect(status()).toHaveTextContent('Mandou bem!');
+  });
+
   it('"Não sei" depois de errar encerra a pergunta', async () => {
     const user = await renderRound('type-name');
     await user.keyboard('Atlântida{Enter}');

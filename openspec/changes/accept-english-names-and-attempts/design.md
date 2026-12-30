@@ -89,6 +89,8 @@ Alternativa para o estado: contar em `TypeNameQuestion`. Descartada: é regra do
 | Sem erros | "Você tem 3 tentativas" / "Você tem 1 tentativa" | `idle` |
 | Depois de errar | "Nome errado. Restam 2 tentativas" / "Nome errado. Resta 1 tentativa" | `error` até o texto mudar |
 | Texto mudado depois de errar | "Restam 2 tentativas" / "Resta 1 tentativa" | `idle` |
+| Sem limite, sem erros ou texto mudado | "Você tem tentativas infinitas" | `idle` |
+| Sem limite, depois de errar | "Nome errado. Tente de novo" | `error` até o texto mudar |
 | Pergunta respondida | vazio | `success` ou `error` |
 
 Os textos saem de uma função pura, `attemptsHint`. Todos cabem em uma linha a 320 px. Reenviar um nome repetido volta à situação "depois de errar".
@@ -99,7 +101,7 @@ Alternativa: usar o `FeedbackPanel`. Descartada: ele traz "Continuar", recebe o 
 
 ### 6. Configuração
 
-- `QuizConfig.maxAttempts: 1 | 2 | 3 | 4 | 5`, com `MAX_ATTEMPTS_OPTIONS` e padrão 3. Uma faixa curta permite usar o `SegmentedControl`, sem campo numérico nem validação de texto.
+- `QuizConfig.maxAttempts: 1 | 2 | 3 | 'unlimited'`, com `MAX_ATTEMPTS_OPTIONS` e padrão 3. `'unlimited'` aparece como "Infinitas" e vira `Infinity` no `restart`, porque o JSON não guarda `Infinity`. Poucas opções permitem usar o `SegmentedControl`, sem campo numérico nem validação de texto.
 - Legenda: "Tentativas para escrever o nome". O controle fica sempre visível e ativo, mesmo sem o tipo marcado: a legenda já diz a que se aplica, e a tela não muda de altura ao marcar tipos.
 - Fica ao lado de "Tamanho da rodada" a partir de `sm`, e embaixo dele no celular. Assim a configuração continua cabendo em 1000 × 1000 sem rolar, o que `layout.spec.ts` já verifica.
 

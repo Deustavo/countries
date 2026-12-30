@@ -142,7 +142,7 @@ para baixo.
 ## Configuração da rodada
 
 - `QuizConfig = { questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`, com `size`
-  em `5 | 10 | 20 | 'all'` e `maxAttempts` de 1 a 5. Padrão: todos os tipos, os 6 continentes, sem
+  em `5 | 10 | 20 | 'all'` e `maxAttempts` em `1 | 2 | 3 | 'unlimited'` (na tela, "Infinitas"; no estado da rodada, `Infinity`). Padrão: todos os tipos, os 6 continentes, sem
   filtro, sem exclusões, 10 perguntas e 3 tentativas.
 - `maxAttempts` só vale para "Escrever o nome"; o controle fica sempre ativo, mesmo sem esse tipo.
 - `filterCandidates` aplica continente + soberania (é o que a lista mostra);
@@ -198,8 +198,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   continente considera a soberania; busca ignora maiúsculas e acentos; "Incluir
   todas"/"Excluir todas" valem só para as visíveis; com menos de 4 bandeiras,
   "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
-  começar"; o rodapé (`aria-live`) mostra "N bandeiras selecionadas · Rodada de X
-  perguntas"; armazenamento que lança não quebra o jogo.
+  começar"; o rodapé (`aria-live`) mostra, uma por linha e com os números em
+  destaque, "N bandeiras selecionadas" e "Rodada de X perguntas" (o número que muda pisca e quica, não ao abrir); armazenamento que lança não quebra o jogo.
 - Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
   montadas na primeira abertura, e fechar não perde a busca nem as exclusões. Ao abrir
   (`scrollOnOpen`), a página rola até o título dela ficar no topo da tela.

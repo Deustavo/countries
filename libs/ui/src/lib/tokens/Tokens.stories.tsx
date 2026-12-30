@@ -104,6 +104,12 @@ function Tokens() {
             >
               stamp
             </div>
+            {/* aria-hidden: a cor muda durante a animação, e o axe mediria um contraste parcial. */}
+            <div aria-hidden="true" className="px-6 py-3 text-ink">
+              <span className="inline-block motion-safe:animate-count-change motion-safe:[animation-duration:1.5s] motion-safe:[animation-iteration-count:infinite]">
+                count-change
+              </span>
+            </div>
           </div>
         </section>
       </div>

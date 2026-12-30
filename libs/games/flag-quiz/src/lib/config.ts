@@ -2,7 +2,7 @@ import { foldAccents, type Region } from '@countries/countries';
 import { OPTIONS_PER_QUESTION, QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
 export type RoundSizeOption = 5 | 10 | 20 | 'all';
-export type MaxAttemptsOption = 1 | 2 | 3 | 4 | 5;
+export type MaxAttemptsOption = 1 | 2 | 3 | 'unlimited';
 
 /** Configuração de uma rodada: tipos de pergunta, de onde vêm as bandeiras e quantas perguntas. */
 export type QuizConfig = {
@@ -39,7 +39,7 @@ export const REGIONS: readonly Region[] = [
 
 export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'all'];
 
-export const MAX_ATTEMPTS_OPTIONS: readonly MaxAttemptsOption[] = [1, 2, 3, 4, 5];
+export const MAX_ATTEMPTS_OPTIONS: readonly MaxAttemptsOption[] = [1, 2, 3, 'unlimited'];
 
 export const DEFAULT_CONFIG: QuizConfig = {
   questionTypes: [...QUESTION_TYPES],

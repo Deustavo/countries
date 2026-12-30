@@ -5,7 +5,7 @@ type StoredConfig = {
   regions?: string[];
   excluded?: string[];
   size?: number | 'all';
-  maxAttempts?: number;
+  maxAttempts?: 1 | 2 | 3 | 'unlimited';
   version?: number;
 };
 

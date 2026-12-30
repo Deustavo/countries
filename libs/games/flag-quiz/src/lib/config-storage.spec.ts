@@ -27,7 +27,7 @@ const asia: QuizConfig = {
   sovereignOnly: true,
   excluded: ['JP'],
   size: 20,
-  maxAttempts: 5,
+  maxAttempts: 'unlimited',
 };
 
 describe('armazenamento da configuração', () => {
@@ -77,14 +77,14 @@ describe('armazenamento da configuração', () => {
   });
 
   it('tentativas ausentes ou inválidas viram 3, sem perder os outros campos', () => {
-    for (const maxAttempts of [undefined, null, 0, 6, 2.5, '3', '5']) {
+    for (const maxAttempts of [undefined, null, 0, 4, 5, 2.5, '3', 'all']) {
       const config = parseStoredConfig(stored({ ...asia, maxAttempts }), knownCodes);
       expect(config, String(maxAttempts)).toEqual({ ...asia, maxAttempts: 3 });
     }
   });
 
-  it('tentativas de 1 a 5 voltam como foram guardadas', () => {
-    for (const maxAttempts of [1, 2, 3, 4, 5]) {
+  it('tentativas 1, 2, 3 e infinitas voltam como foram guardadas', () => {
+    for (const maxAttempts of [1, 2, 3, 'unlimited']) {
       const config = parseStoredConfig(stored({ ...asia, maxAttempts }), knownCodes);
       expect(config.maxAttempts).toBe(maxAttempts);
     }

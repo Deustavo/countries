@@ -137,7 +137,7 @@ export function FlagQuizGame({
           size: effectiveRoundSize(roundConfig, pool.length),
           types: roundConfig.questionTypes,
         }),
-        maxAttempts: roundConfig.maxAttempts,
+        maxAttempts: roundConfig.maxAttempts === 'unlimited' ? Infinity : roundConfig.maxAttempts,
       });
     },
     [catalog, rng],

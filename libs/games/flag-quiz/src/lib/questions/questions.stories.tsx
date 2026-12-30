@@ -4,12 +4,17 @@ import { expect, userEvent, within } from 'storybook/test';
 import { CONFIG_STORAGE_KEY, type ConfigStorage } from '../config-storage';
 import { FlagQuizGame } from '../FlagQuizGame';
 import { seededRng } from '../rng';
+import type { MaxAttemptsOption } from '../config';
 import type { QuestionType } from '../round';
 
 const catalog = getCountries();
 
 /** Configuração em memória só com um tipo de pergunta e, se for o caso, só alguns países. */
-function onlyType(type: QuestionType, only?: string[], maxAttempts = 3): ConfigStorage {
+function onlyType(
+  type: QuestionType,
+  only?: string[],
+  maxAttempts: MaxAttemptsOption = 3,
+): ConfigStorage {
   const excluded = only ? catalog.map((c) => c.code).filter((c) => !only.includes(c)) : [];
   const config = JSON.stringify({
     version: 3,
@@ -122,6 +127,15 @@ export const EscreverNomeDepoisDeErrar: Story = {
     await userEvent.type(field, 'Atlântida{Enter}');
     await expect(canvas.getByText('Nome errado. Restam 2 tentativas')).toBeVisible();
     await expect(field).toHaveFocus();
+  },
+};
+
+export const EscreverNomeTentativasInfinitas: Story = {
+  args: { storage: onlyType('type-name', undefined, 'unlimited') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByRole('textbox'), 'Atlântida{Enter}');
+    await expect(canvas.getByText('Nome errado. Tente de novo')).toBeVisible();
   },
 };
 

@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tentativas ao escrever o nome
-Em "Escrever o nome", um nome errado SHALL manter a pergunta aberta enquanto restarem tentativas, até o limite da configuração. A pergunta MUST contar como erro só quando a última tentativa falhar ou o usuário acionar "Não sei". Um acerto em qualquer tentativa MUST contar como acerto. A contagem SHALL recomeçar a cada pergunta.
+Em "Escrever o nome", um nome errado SHALL manter a pergunta aberta enquanto restarem tentativas, até o limite da configuração, se houver. A pergunta MUST contar como erro só quando a última tentativa falhar ou o usuário acionar "Não sei". Um acerto em qualquer tentativa MUST contar como acerto. A contagem SHALL recomeçar a cada pergunta.
 
 #### Scenario: Primeiro erro
 - **WHEN** o limite é 3, a bandeira é a do Japão e o usuário escreve "China" e aciona "Verificar"
@@ -25,6 +25,10 @@ Em "Escrever o nome", um nome errado SHALL manter a pergunta aberta enquanto res
 - **WHEN** o usuário gastou 2 das 3 tentativas numa pergunta e chega a outra pergunta "Escrever o nome"
 - **THEN** ela começa com 3 tentativas
 
+#### Scenario: Sem limite de tentativas
+- **WHEN** as tentativas são infinitas e o usuário escreve um nome errado
+- **THEN** a pergunta continua aberta, com o aviso de que o nome está errado e de que ele pode tentar de novo
+
 ### Requirement: Envio que não gasta tentativa
 Um envio vazio, ou de um nome errado já tentado na mesma pergunta, MUST NOT gastar tentativa. A comparação com os já tentados SHALL ignorar maiúsculas, acentos e pontuação, como a correção.
 
@@ -37,7 +41,7 @@ Um envio vazio, ou de um nome errado já tentado na mesma pergunta, MUST NOT gas
 - **THEN** só uma tentativa é gasta
 
 ### Requirement: Aviso de tentativa errada
-Enquanto a pergunta está aberta, o jogo SHALL mostrar junto ao campo quantas tentativas restam. Depois de uma tentativa errada, o campo SHALL ficar marcado como errado até o usuário mudar o texto, manter o texto escrito e receber o foco. O aviso MUST NOT depender só da cor, MUST ser anunciado a leitores de tela e MUST NOT revelar o nome do país.
+Enquanto a pergunta está aberta, o jogo SHALL mostrar junto ao campo quantas tentativas restam, ou que são infinitas. Depois de uma tentativa errada, o campo SHALL ficar marcado como errado até o usuário mudar o texto, manter o texto escrito e receber o foco. O aviso MUST NOT depender só da cor, MUST ser anunciado a leitores de tela e MUST NOT revelar o nome do país.
 
 #### Scenario: Antes da primeira tentativa
 - **WHEN** a pergunta aparece com o limite em 3

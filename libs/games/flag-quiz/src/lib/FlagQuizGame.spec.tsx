@@ -467,15 +467,15 @@ describe('FlagQuizGame', () => {
         'true',
       );
       expect(sizeRadio('5')).toBeChecked();
-      expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
-        '14 bandeiras selecionadas · Rodada de 5 perguntas',
+      expect(screen.getByText(/bandeiras selecionadas/).closest('[aria-live]')).toHaveTextContent(
+        '14 bandeiras selecionadas Rodada de 5 perguntas',
       );
     });
 
     it('armazenamento que lança não quebra: abre no padrão e a rodada começa', async () => {
       const user = await renderSetup(1, brokenStorage);
-      expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
-        '241 bandeiras selecionadas · Rodada de 10 perguntas',
+      expect(screen.getByText(/bandeiras selecionadas/).closest('[aria-live]')).toHaveTextContent(
+        '241 bandeiras selecionadas Rodada de 10 perguntas',
       );
       await user.click(screen.getByRole('button', { name: 'Começar' }));
       expect(progress()).toHaveAttribute('aria-valuemax', '10');

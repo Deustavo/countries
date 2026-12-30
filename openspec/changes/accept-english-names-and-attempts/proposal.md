@@ -9,7 +9,7 @@ Em "Escrever o nome", quem escreve "Germany" para a Alemanha erra, mesmo reconhe
 - **Nomes em inglês**: "Escrever o nome" aceita o nome do país em português ou em inglês, para todos os países e territórios do catálogo. No acerto em inglês, o feedback mostra o nome em português usado no jogo.
 - **Tentativas**: um nome errado não encerra mais a pergunta. O jogo avisa que o nome está errado, mostra quantas tentativas restam e deixa corrigir o texto. A pergunta só conta como erro, e só revela a resposta, quando as tentativas acabam ou o jogador aciona "Não sei".
 - **Acerto em qualquer tentativa**: acertar na 2ª ou na 3ª conta como acerto normal.
-- **Configuração**: um controle novo, "Tentativas para escrever o nome", de 1 a 5, com 3 por padrão. Com 1, o jogo funciona como hoje. Quem já tem uma configuração guardada mantém as escolhas e passa a ter 3 tentativas.
+- **Configuração**: um controle novo, "Tentativas para escrever o nome", com 1, 2, 3 ou infinitas, e 3 por padrão. Com 1, o jogo funciona como hoje. Quem já tem uma configuração guardada mantém as escolhas e passa a ter 3 tentativas.
 
 Fora do escopo: tentativas nos outros tipos de pergunta, tolerância automática a erros de digitação, dicas entre as tentativas, pontuação menor por acertar depois da primeira, interface em inglês e busca por nome em inglês na lista de bandeiras.
 
