@@ -2,6 +2,7 @@ import { flagUrl } from '@countries/countries';
 import { buttonClasses, GameCard } from '@countries/ui';
 import Link from 'next/link';
 import { gameHref, games } from '../games';
+import { ThemeSwitcher } from '../theme';
 
 export default function HomePage() {
   return (
@@ -12,6 +13,7 @@ export default function HomePage() {
             🌍
           </span>
           <span className="text-2xl font-black tracking-tight text-success-ink">Países</span>
+          <ThemeSwitcher className="ml-auto" />
         </div>
       </header>
 
@@ -36,7 +38,7 @@ export default function HomePage() {
                         key={code}
                         src={flagUrl(code)}
                         alt=""
-                        className="h-10 rounded-md border border-line"
+                        className="h-10 rounded-md border border-line bg-white"
                       />
                     ))}
                   </div>

@@ -15,7 +15,8 @@ export const games: GameEntry[] = [
   {
     slug: 'bandeiras',
     title: 'Bandeiras',
-    description: 'Veja a bandeira e escolha o país certo. Rodadas rápidas de 10 perguntas.',
+    description:
+      'Veja a bandeira e escolha o país certo. Escolha os continentes e o tamanho da rodada.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
   },
 ];

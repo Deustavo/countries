@@ -1,10 +1,22 @@
 import { getCountries, getCountry } from '@countries/countries';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+import type { QuizConfig } from './config';
+import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
 import { seededRng } from './rng';
 
 const catalog = getCountries();
+
+/** Armazenamento em memória, para as stories não dependerem do `localStorage` do Storybook. */
+function memoryStorage(initial?: Partial<QuizConfig>): ConfigStorage {
+  const data = new Map<string, string>();
+  if (initial) data.set(CONFIG_STORAGE_KEY, JSON.stringify({ version: 1, ...initial }));
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+  };
+}
 
 /** Botão da opção correta da pergunta exibida, descoberto pelo src da bandeira. */
 function findOption(canvas: ReturnType<typeof within>, correct: boolean) {
@@ -18,23 +30,54 @@ function findOption(canvas: ReturnType<typeof within>, correct: boolean) {
   return found;
 }
 
+/** Sai da configuração e começa a rodada. */
+async function start(canvas: ReturnType<typeof within>) {
+  await userEvent.click(await canvas.findByRole('button', { name: 'Começar' }));
+  await canvas.findByRole('group', { name: 'Opções de resposta' });
+}
+
 const meta: Meta<typeof FlagQuizGame> = {
   title: 'Jogos/Bandeiras/FlagQuizGame',
   component: FlagQuizGame,
   parameters: { layout: 'fullscreen' },
-  // rng com seed: a mesma rodada sempre que a story abre
-  render: (args) => <FlagQuizGame {...args} rng={seededRng(2026)} />,
+  // rng com seed: a mesma rodada sempre que a story abre; armazenamento novo a cada render
+  render: (args) => (
+    <FlagQuizGame {...args} rng={seededRng(2026)} storage={args.storage ?? memoryStorage()} />
+  ),
   args: { catalog, exitHref: '#' },
 };
 export default meta;
 type Story = StoryObj<typeof FlagQuizGame>;
 
-export const Pergunta: Story = {};
+export const Configuracao: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('button', { name: 'Começar' })).toBeVisible();
+  },
+};
+
+export const ConfiguracaoInsuficiente: Story = {
+  args: { storage: memoryStorage({ regions: ['Antártida'] }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = await canvas.findByRole('button', { name: 'Começar' });
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(
+      canvas.getByText('Selecione pelo menos 4 bandeiras para começar'),
+    ).toBeInTheDocument();
+  },
+};
+
+export const Pergunta: Story = {
+  play: async ({ canvasElement }) => {
+    await start(within(canvasElement));
+  },
+};
 
 export const AposAcerto: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await start(canvas);
     await userEvent.click(findOption(canvas, true));
     await expect(canvas.getByRole('status')).toHaveTextContent('Mandou bem!');
   },
@@ -43,7 +86,7 @@ export const AposAcerto: Story = {
 export const AposErro: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await start(canvas);
     await userEvent.click(findOption(canvas, false));
     await expect(canvas.getByRole('status')).toHaveTextContent('Resposta correta:');
   },
@@ -52,11 +95,12 @@ export const AposErro: Story = {
 export const Resultado: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await start(canvas);
     for (let i = 0; i < 10; i++) {
       await userEvent.click(findOption(canvas, i % 4 !== 0));
       await userEvent.click(canvas.getByRole('button', { name: 'Continuar' }));
     }
     await expect(canvas.getByText(/de 10 acertos/)).toHaveTextContent('7 de 10 acertos');
+    await expect(canvas.getByRole('button', { name: 'Mudar configuração' })).toBeVisible();
   },
 };

@@ -7,22 +7,55 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 ## Divisão: lógica pura × tela
 
-| Arquivo                    | O que é                                                         | Depende de React/DOM? |
-| -------------------------- | --------------------------------------------------------------- | --------------------- |
-| `src/lib/rng.ts`           | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                   | não                   |
-| `src/lib/round.ts`         | `createRound(catalog, rng, size = 10)`: sorteia as perguntas    | não                   |
-| `src/lib/round-state.ts`   | `roundReducer` + seletores (`currentQuestion`, `correctCount`…) | não                   |
-| `src/lib/FlagQuizGame.tsx` | Client Component que compõe os componentes de `@countries/ui`   | sim                   |
+| Arquivo                     | O que é                                                                                                                    | Depende de React/DOM?    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `src/lib/rng.ts`            | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                              | não                      |
+| `src/lib/round.ts`          | `createRound(catalog, rng, size = 10)`: sorteia as perguntas                                                               | não                      |
+| `src/lib/round-state.ts`    | `roundReducer` + seletores (`currentQuestion`, `correctCount`…)                                                            | não                      |
+| `src/lib/config.ts`         | `QuizConfig`, `DEFAULT_CONFIG`, `REGIONS`, `selectPool`, `effectiveRoundSize`, `canStart`, `regionCounts`, `matchesSearch` | não                      |
+| `src/lib/config-storage.ts` | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                      | não (recebe o `storage`) |
+| `src/lib/FlagQuizSetup.tsx` | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                         | sim                      |
+| `src/lib/FlagQuizGame.tsx`  | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                          | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
-  (`round.spec.ts`, `round-state.spec.ts`). O componente só liga estado a UI:
+  (`round.spec.ts`, `round-state.spec.ts`, `config.spec.ts`,
+  `config-storage.spec.ts`). O componente só liga estado a UI:
   mapeia o estado para props (`optionState()`), despacha ações e cuida de
   teclado e foco.
+- **Fases do jogo** (`useState` em `FlagQuizGame`, separado do reducer):
+  `loading` (servidor e primeiro render) → `setup` (`FlagQuizSetup`) → `playing`
+  (a rodada). "Começar" salva a configuração e vai para `playing`; "Mudar
+  configuração", no resultado, volta para `setup` com a mesma configuração.
 - **Estado da rodada:** `loading` → `answering` → `feedback` → (`answering` |
   `finished`). Ações: `select`, `continue`, `restart`. Ação fora do estado
   esperado devolve o **mesmo** objeto de estado (o reducer ignora).
 - **Visual vem de `@countries/ui`.** Se faltar um componente, crie-o lá (genérico,
   com story), não aqui.
+
+## Configuração da rodada
+
+- `QuizConfig = { regions, sovereignOnly, excluded, size }`, com `size` em
+  `5 | 10 | 20 | 'all'`. Padrão: os 6 continentes, sem filtro, sem exclusões, 10.
+- `filterCandidates` aplica continente + soberania (é o que a lista mostra);
+  `selectPool` tira também os `excluded`. As exclusões são códigos guardados à
+  parte dos filtros, por isso desmarcar e remarcar um continente não as perde.
+- **Distratores só do conjunto:** a rodada é `createRound(selectPool(catalog, config),
+rng, effectiveRoundSize(config, pool.length))`. Uma bandeira excluída nunca
+  aparece, nem como opção errada. Por isso o conjunto precisa de pelo menos
+  `MIN_POOL_SIZE` (4) bandeiras: `canStart(poolSize)`.
+- `effectiveRoundSize`: `min(size, conjunto)`; `'all'` usa o conjunto inteiro.
+
+### `localStorage`
+
+- Chave `countries:flag-quiz:config` (`CONFIG_STORAGE_KEY`), valor JSON
+  `{ "version": 1, "regions": [...], "sovereignOnly": false, "excluded": [...], "size": 10 }`.
+- Só é gravada ao acionar "Começar". `parseStoredConfig` valida campo a campo: o
+  campo inválido volta ao padrão; continentes e códigos desconhecidos são
+  descartados; `regions` vazio volta ao padrão; JSON corrompido ou outra `version`
+  → padrão inteiro. `loadConfig`/`saveConfig` nunca lançam.
+- `FlagQuizGame` recebe `storage?` (padrão `window.localStorage`, resolvido no
+  `useEffect`). Testes e stories injetam um armazenamento em memória. **Mudou o
+  formato?** Suba a `version` e trate a anterior em `parseStoredConfig`.
 
 ## Aleatoriedade injetável
 
@@ -37,22 +70,34 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
 
 - Testes e stories usam `seededRng(n)`, por isso são determinísticos.
 - `FlagQuizGame` recebe `rng` por prop (padrão `Math.random`).
-- **Hidratação:** a rodada é sorteada num `useEffect`, só no cliente. O HTML do
-  servidor mostra o estado `loading`, então servidor e cliente nunca divergem.
+- **Hidratação:** a configuração guardada é lida num `useEffect`, só no cliente, e
+  a rodada só é sorteada ao "Começar". O HTML do servidor mostra o esqueleto
+  `loading`, então servidor e cliente nunca divergem.
 
 ## Comportamentos que os testes garantem
 
-- 10 respostas distintas; 4 opções distintas com exatamente uma correta, em
-  posição aleatória; até 2 distratores da mesma região, o resto do catálogo geral.
+- Respostas distintas, tantas quanto `effectiveRoundSize`; 4 opções distintas com
+  exatamente uma correta, em posição aleatória; até 2 distratores da mesma região,
+  o resto do conjunto. Respostas e distratores vêm só do conjunto (só Oceania →
+  opções só da Oceania; conjunto de 4 → sempre essas 4; excluída nunca aparece).
+- Configuração: abre com o padrão ou com o que está guardado; contagem por
+  continente considera a soberania; busca ignora maiúsculas e acentos; "Incluir
+  todas"/"Excluir todas" valem só para as visíveis; com menos de 4 bandeiras,
+  "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
+  começar"; o rodapé (`aria-live`) mostra "N bandeiras selecionadas · Rodada de X
+  perguntas"; armazenamento que lança não quebra o jogo.
 - A bandeira usa `alt="Bandeira a identificar"`: nunca o nome do país.
 - Escolher já avalia (não há botão "Verificar"). Acerto: verde + "Mandou bem!".
   Erro: escolha em vermelho com `shake`, correta em verde com `bounce-reveal` (ou
   anel estático com movimento reduzido) + "Resposta correta: X".
-- Teclado: `1`–`4` escolhem; `Enter` continua. O foco vai para "Continuar" quando o
+- Teclado: `1`–`4` escolhem; `Enter` continua. Ao começar e a cada pergunta, o foco
+  vai para o título da pergunta; o foco vai para "Continuar" quando o
   feedback aparece; com o foco num botão, o Enter global é ignorado, para não
   avançar duas vezes.
-- Tela final: "N de 10 acertos", lista de erros com bandeira e nome, "Jogar
-  novamente" (nova rodada) e "Voltar ao início".
+- Tela final: "N de M acertos" (M = tamanho da rodada), lista de erros com bandeira
+  e nome, "Jogar novamente" (nova rodada com a mesma configuração), "Mudar
+  configuração" (volta à configuração preenchida, com foco no título) e "Voltar ao
+  início".
 
 ## Como criar um novo jogo seguindo este modelo
 

@@ -34,7 +34,8 @@ export function FeedbackPanel({
   const style = styles[variant];
 
   useEffect(() => {
-    if (autoFocus) buttonRef.current?.focus();
+    // O painel começa a animação fora da tela; sem preventScroll o navegador rolaria até ele.
+    if (autoFocus) buttonRef.current?.focus({ preventScroll: true });
   }, [autoFocus]);
 
   return (
@@ -46,7 +47,7 @@ export function FeedbackPanel({
         <div className="flex items-center gap-3" role="status">
           <span
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl font-black"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-2xl font-black"
           >
             {style.icon}
           </span>

@@ -12,6 +12,11 @@ export const metadata: Metadata = {
 
 export default function FlagQuizPage() {
   // Só o necessário para o jogo vai ao cliente.
-  const catalog = getCountries().map(({ code, name, region }) => ({ code, name, region }));
+  const catalog = getCountries().map(({ code, name, region, sovereign }) => ({
+    code,
+    name,
+    region,
+    sovereign,
+  }));
   return <FlagQuizGame catalog={catalog} exitHref="/" />;
 }

@@ -14,20 +14,13 @@ test.describe('página inicial', () => {
     await expect(card.getByRole('link', { name: /Jogar/ })).toHaveText('Jogar');
   });
 
-  test('"Jogar" leva a /jogos/bandeiras e começa uma rodada', async ({ page }) => {
+  test('"Jogar" leva a /jogos/bandeiras e abre a configuração da rodada', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: /Jogar/ }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page).toHaveTitle('Bandeiras — Países');
-    await expect(
-      page.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button'),
-    ).toHaveCount(4);
-    await expect(page.getByRole('progressbar', { name: 'Progresso da rodada' })).toHaveAttribute(
-      'aria-valuenow',
-      '0',
-    );
+    await expect(page.getByRole('heading', { name: 'Configure sua rodada' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Opções de resposta' })).toHaveCount(0);
   });
 });

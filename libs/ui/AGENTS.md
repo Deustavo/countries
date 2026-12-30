@@ -30,9 +30,10 @@ Componentes visuais reutilizáveis no estilo Duolingo, documentados no Storybook
 ```
 src/
   index.ts                     # API pública: exporta componentes e tipos
-  styles/theme.css             # tokens Tailwind v4 (cores, raio, sombras, animações)
+  styles/theme.css             # tokens Tailwind v4 (cores dos 2 temas, raio, sombras, animações)
   lib/
     cx.ts                      # junta classes
+    theme/theme.ts             # tema do site: ler, aplicar, guardar e script inicial
     <nome-em-kebab>/
       <NomeEmPascal>.tsx       # componente (export nomeado, nunca default)
       <NomeEmPascal>.spec.tsx  # testes
@@ -54,6 +55,20 @@ src/
   `*-ink` sobre `*-soft`. Os tons base (`success`, `danger`, `brand`) servem só para
   bordas e decoração.
 - Botão "3D": `shadow-press*` + `active:translate-y-1 active:shadow-none`.
+
+### Temas
+
+- Dois temas: **escuro (padrão)**, em `@theme` no `theme.css`, e **claro**, em
+  `:root[data-theme='light']`. Os dois declaram as mesmas cores;
+  `src/styles/theme-contrast.spec.ts` confere isso e o contraste dos pares de texto.
+- Use sempre os tokens, sem `dark:`. Cor fixa só quando não depende do tema:
+  `text-white` sobre `*-strong` e **`bg-white` atrás de bandeiras**, porque algumas têm
+  transparência (ex.: Nepal).
+- O tema é o atributo `data-theme` de `<html>`; não funciona num elemento interno.
+  `src/lib/theme/theme.ts` fica sem `'use client'`, porque o layout do app lê
+  `themeInitScript` no servidor.
+- No Storybook, troque o tema na barra de ferramentas. O axe só vê um tema por vez:
+  rode os dois comandos de `test-storybook` abaixo.
 
 ## Acessibilidade
 
@@ -77,6 +92,7 @@ npx nx test ui              # testes unitários (jsdom)
 npx nx storybook ui         # Storybook em http://localhost:6006 (inclui libs/games/*)
 npx nx build-storybook ui   # build estático em libs/ui/storybook-static
 npx nx test-storybook ui    # roda cada story no Chromium; violações de a11y falham
+npm run test:storybook:light   # o mesmo, no tema claro
 npx nx lint ui
 ```
 

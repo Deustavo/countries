@@ -16,17 +16,18 @@ npm run dev          # http://localhost:3000
 
 ## Scripts
 
-| Script                       | O que faz                                                                  |
-| ---------------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`                | Site em modo desenvolvimento (`nx dev web`)                                |
-| `npm run build`              | Build de produção do site                                                  |
-| `npm run lint`               | ESLint em todos os projetos (inclui as regras de fronteira entre libs)     |
-| `npm run test`               | Testes unitários (Vitest)                                                  |
-| `npm run e2e`                | Testes ponta a ponta (Playwright)                                          |
-| `npm run storybook`          | Storybook com o design system e as telas dos jogos (http://localhost:6006) |
-| `npm run test:storybook`     | Roda as stories no Chromium, com checagem de acessibilidade                |
-| `npm run generate:countries` | Regenera o catálogo de países e os SVGs das bandeiras                      |
-| `npm run check`              | Lint, testes, build e e2e: tudo o que precisa passar antes de entregar     |
+| Script                         | O que faz                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| `npm run dev`                  | Site em modo desenvolvimento (`nx dev web`)                                |
+| `npm run build`                | Build de produção do site                                                  |
+| `npm run lint`                 | ESLint em todos os projetos (inclui as regras de fronteira entre libs)     |
+| `npm run test`                 | Testes unitários (Vitest)                                                  |
+| `npm run e2e`                  | Testes ponta a ponta (Playwright)                                          |
+| `npm run storybook`            | Storybook com o design system e as telas dos jogos (http://localhost:6006) |
+| `npm run test:storybook`       | Roda as stories no Chromium, com checagem de acessibilidade                |
+| `npm run test:storybook:light` | O mesmo, no tema claro (o padrão é o escuro)                               |
+| `npm run generate:countries`   | Regenera o catálogo de países e os SVGs das bandeiras                      |
+| `npm run check`                | Lint, testes, build e e2e: tudo o que precisa passar antes de entregar     |
 
 Antes do primeiro `e2e` ou `test:storybook`: `npx playwright install chromium`.
 

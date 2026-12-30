@@ -11,7 +11,10 @@ import {
   ProgressBar,
   ResultSummary,
 } from '@countries/ui';
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { DEFAULT_CONFIG, effectiveRoundSize, type QuizConfig, selectPool } from './config';
+import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
+import { FlagQuizSetup } from './FlagQuizSetup';
 import { createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
@@ -32,7 +35,20 @@ export type FlagQuizGameProps = {
   rng?: Rng;
   /** Para onde o botão "×" (sair) leva. */
   exitHref?: string;
+  /** Onde lembrar a configuração; padrão `window.localStorage`. Injete um armazenamento em memória em testes e stories. */
+  storage?: ConfigStorage;
 };
+
+type Phase = 'loading' | 'setup' | 'playing';
+
+/** `window.localStorage`, ou nada se o navegador o bloquear (acessar pode lançar). */
+function browserStorage(): ConfigStorage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
 
 const QUESTION_TITLE = 'Qual é o país desta bandeira?';
 
@@ -55,32 +71,66 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** Tela do jogo de bandeiras: rodada de 10 perguntas, feedback imediato e resultado. */
-export function FlagQuizGame({ catalog, rng = Math.random, exitHref = '/' }: FlagQuizGameProps) {
+/**
+ * Tela do jogo de bandeiras: configuração da rodada (`setup`), depois a rodada
+ * (`playing`) com feedback imediato e resultado.
+ */
+export function FlagQuizGame({
+  catalog,
+  rng = Math.random,
+  exitHref = '/',
+  storage,
+}: FlagQuizGameProps) {
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG);
+  /** Se a configuração foi reaberta pelo resultado (para levar o foco ao título). */
+  const [returnedToSetup, setReturnedToSetup] = useState(false);
   const [state, dispatch] = useReducer(roundReducer, initialRoundState);
   const questionRef = useRef<HTMLHeadingElement>(null);
+  const storageRef = useRef<ConfigStorage | undefined>(undefined);
+  const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
 
-  const newRound = useCallback(
-    () => dispatch({ type: 'restart', questions: createRound(catalog, rng) }),
-    [catalog, rng],
-  );
-
-  // Sorteia só no cliente, depois de montar, para o HTML do servidor não divergir.
+  // Lê a configuração guardada só no cliente, depois de montar: o HTML do servidor
+  // mostra o esqueleto de carregamento e nunca diverge.
   useEffect(() => {
+    const resolved = storage ?? browserStorage();
+    storageRef.current = resolved;
+    setConfig(resolved ? loadConfig(resolved, knownCodes) : DEFAULT_CONFIG);
+    setPhase('setup');
+  }, [storage, knownCodes]);
+
+  const newRound = useCallback(() => {
+    const pool = selectPool(catalog, config);
+    dispatch({
+      type: 'restart',
+      questions: createRound(pool, rng, effectiveRoundSize(config, pool.length)),
+    });
+  }, [catalog, config, rng]);
+
+  const start = useCallback(() => {
+    if (storageRef.current) saveConfig(storageRef.current, config);
     newRound();
-  }, [newRound]);
+    setPhase('playing');
+  }, [config, newRound]);
+
+  const changeConfig = useCallback(() => {
+    setReturnedToSetup(true);
+    setPhase('setup');
+  }, []);
 
   const question = currentQuestion(state);
   const answer = currentAnswer(state);
   const index = state.status === 'answering' || state.status === 'feedback' ? state.index : -1;
 
-  // A cada nova pergunta (exceto a primeira), leva o foco ao título para leitores de tela.
+  // A cada nova pergunta, leva o foco ao título para leitores de tela. A rodada sempre
+  // começa por uma ação do usuário ("Começar" ou "Jogar novamente"), cujo botão some.
   useEffect(() => {
-    if (index > 0 && state.status === 'answering') questionRef.current?.focus();
-  }, [index, state.status]);
+    if (phase === 'playing' && state.status === 'answering') questionRef.current?.focus();
+  }, [phase, index, state.status]);
 
   // Atalhos: 1–4 escolhem uma opção; Enter continua após o feedback.
   useEffect(() => {
+    if (phase !== 'playing') return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (isTypingTarget(event.target)) return;
@@ -101,7 +151,7 @@ export function FlagQuizGame({ catalog, rng = Math.random, exitHref = '/' }: Fla
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state.status, question]);
+  }, [phase, state.status, question]);
 
   const exitLink = (
     <a
@@ -112,6 +162,34 @@ export function FlagQuizGame({ catalog, rng = Math.random, exitHref = '/' }: Fla
       <span aria-hidden="true">×</span>
     </a>
   );
+
+  if (phase === 'loading') {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <main
+          aria-busy="true"
+          aria-label="Preparando o jogo"
+          className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8"
+        >
+          <div className="h-10 w-2/3 motion-safe:animate-pulse rounded-card bg-line" />
+          <div className="h-32 w-full motion-safe:animate-pulse rounded-card bg-line" />
+        </main>
+      </div>
+    );
+  }
+
+  if (phase === 'setup') {
+    return (
+      <FlagQuizSetup
+        catalog={catalog}
+        config={config}
+        onChange={setConfig}
+        onStart={start}
+        exitHref={exitHref}
+        focusHeadingOnMount={returnedToSetup}
+      />
+    );
+  }
 
   if (state.status === 'finished') {
     return (
@@ -133,6 +211,9 @@ export function FlagQuizGame({ catalog, rng = Math.random, exitHref = '/' }: Fla
               <>
                 <Button fullWidth onClick={newRound}>
                   Jogar novamente
+                </Button>
+                <Button variant="secondary" fullWidth onClick={changeConfig}>
+                  Mudar configuração
                 </Button>
                 <a
                   href={exitHref}
@@ -202,10 +283,12 @@ export function FlagQuizGame({ catalog, rng = Math.random, exitHref = '/' }: Fla
         )}
       </main>
 
-      <footer className="sticky bottom-0 min-h-28">
+      {/* Reserva a altura do painel, que é fixo: assim ele aparece sem mexer no resto da tela. */}
+      <footer className="min-h-44 shrink-0 sm:min-h-28">
         {answer && question && (
           <FeedbackPanel
             key={index}
+            className="fixed inset-x-0 bottom-0"
             variant={answer.correct ? 'success' : 'error'}
             title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
             message={answer.correct ? undefined : `Resposta correta: ${question.answer.name}`}

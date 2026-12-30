@@ -31,6 +31,7 @@ function feedbackText(correct: boolean): string {
 test.describe('jogo de bandeiras', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/jogos/bandeiras');
+    await page.getByRole('button', { name: 'Começar' }).click();
     await expect(options(page)).toHaveCount(4);
   });
 
@@ -50,6 +51,45 @@ test.describe('jogo de bandeiras', () => {
       await expect(option).toHaveAttribute('aria-disabled', 'true');
     }
   });
+
+  for (const correct of [true, false]) {
+    test(`o painel de feedback não desloca a tela ao ${correct ? 'acertar' : 'errar'}`, async ({
+      page,
+    }) => {
+      // Mede a cada quadro, para pegar também deslocamentos só durante a animação.
+      await page.evaluate(() => {
+        const samples: string[] = [];
+        Object.assign(window, { layoutSamples: samples });
+        const sample = () => {
+          const top = (selector: string) =>
+            document.querySelector(selector)?.getBoundingClientRect().top;
+          samples.push(
+            JSON.stringify({
+              title: top('main h1'),
+              flag: top('main img'),
+              options: top('main [role="group"]'),
+              pageHeight: document.documentElement.scrollHeight,
+            }),
+          );
+          requestAnimationFrame(sample);
+        };
+        sample();
+      });
+      // Clique sem a rolagem automática do Playwright, que mascararia o resultado.
+      const name = await correctName(page);
+      const option = correct
+        ? options(page).filter({ hasText: name })
+        : options(page).filter({ hasNotText: name }).first();
+      await option.evaluate((button: HTMLButtonElement) => button.click());
+      await expect(page.getByRole('button', { name: 'Continuar' })).toBeFocused();
+      await page.waitForTimeout(700);
+
+      const samples = await page.evaluate(
+        () => (window as unknown as { layoutSamples: string[] }).layoutSamples,
+      );
+      expect([...new Set(samples)]).toHaveLength(1);
+    });
+  }
 
   test('rodada completa: 10 perguntas, resultado e jogar novamente', async ({ page }) => {
     // Erra as perguntas ímpares (1ª, 3ª…) e acerta as pares.

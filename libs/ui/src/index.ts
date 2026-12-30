@@ -13,3 +13,30 @@ export { GameCard } from './lib/game-card/GameCard';
 export type { GameCardProps } from './lib/game-card/GameCard';
 export { ResultSummary, resultHeadline } from './lib/result-summary/ResultSummary';
 export type { ResultSummaryProps, ResultMistake } from './lib/result-summary/ResultSummary';
+export { ToggleChip } from './lib/toggle-chip/ToggleChip';
+export type { ToggleChipProps } from './lib/toggle-chip/ToggleChip';
+export { Switch } from './lib/switch/Switch';
+export type { SwitchProps } from './lib/switch/Switch';
+export { SegmentedControl } from './lib/segmented-control/SegmentedControl';
+export type {
+  SegmentedControlProps,
+  SegmentedOption,
+} from './lib/segmented-control/SegmentedControl';
+export { SearchField } from './lib/search-field/SearchField';
+export type { SearchFieldProps } from './lib/search-field/SearchField';
+export { SelectableTile } from './lib/selectable-tile/SelectableTile';
+export type { SelectableTileProps } from './lib/selectable-tile/SelectableTile';
+export { ThemeToggle } from './lib/theme/ThemeToggle';
+export type { ThemeToggleProps } from './lib/theme/ThemeToggle';
+export {
+  applyTheme,
+  DEFAULT_THEME,
+  getTheme,
+  loadTheme,
+  parseTheme,
+  saveTheme,
+  subscribeTheme,
+  THEME_STORAGE_KEY,
+  themeInitScript,
+} from './lib/theme/theme';
+export type { Theme } from './lib/theme/theme';

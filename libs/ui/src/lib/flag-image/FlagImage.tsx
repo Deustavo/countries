@@ -17,12 +17,15 @@ const sizes = {
   lg: 'w-full max-w-sm',
 };
 
-/** Bandeira em proporção 4:3, com borda arredondada. */
+/**
+ * Bandeira em proporção 4:3, com borda arredondada. O fundo é branco nos dois temas,
+ * porque algumas bandeiras têm áreas transparentes (ex.: Nepal).
+ */
 export function FlagImage({ src, alt, size = 'lg', className }: FlagImageProps) {
   return (
     <div
       className={cx(
-        'aspect-[4/3] overflow-hidden rounded-card border-2 border-line bg-canvas',
+        'aspect-[4/3] overflow-hidden rounded-card border-2 border-line bg-white',
         size === 'sm' && 'rounded-md border',
         sizes[size],
         className,

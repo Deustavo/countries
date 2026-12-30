@@ -5,6 +5,9 @@
  *
  * Cada cor gera utilitários Tailwind: `bg-success`, `text-danger-ink`, `border-line`…
  * Texto sobre fundo: use os pares *-strong/branco ou *-ink/*-soft (contraste ≥ 4.5:1).
+ *
+ * Dois temas: `@theme` tem o escuro (padrão) e `:root[data-theme='light']`, abaixo,
+ * sobrescreve as cores com o claro. Mudou uma cor num tema? Confira o outro.
  */
 @theme static {
   --font-sans:
@@ -12,33 +15,33 @@
     sans-serif;
 
   /* Neutros */
-  --color-ink: #3c3c3c;
-  --color-muted: #6b6b6b;
-  --color-line: #e5e5e5;
-  --color-line-strong: #cfcfcf;
-  --color-surface: #ffffff;
-  --color-canvas: #f7f7f7;
+  --color-ink: #f1f5f9;
+  --color-muted: #a9b8c2;
+  --color-line: #37464f;
+  --color-line-strong: #4b5c66;
+  --color-surface: #131f24;
+  --color-canvas: #1c2b32;
 
   /* Marca / seleção */
   --color-brand: #1cb0f6;
   --color-brand-strong: #1679b8;
   --color-brand-shadow: #0f5b8c;
-  --color-brand-soft: #ddf4ff;
-  --color-brand-ink: #1d5f8f;
+  --color-brand-soft: #123a52;
+  --color-brand-ink: #8fd8ff;
 
   /* Sucesso */
   --color-success: #58cc02;
   --color-success-strong: #2f7d0a;
   --color-success-shadow: #215a06;
-  --color-success-soft: #d7ffb8;
-  --color-success-ink: #2b6a04;
+  --color-success-soft: #1f3d14;
+  --color-success-ink: #a5ed6e;
 
   /* Erro */
   --color-danger: #ff4b4b;
   --color-danger-strong: #c52b2b;
   --color-danger-shadow: #8f1d1d;
-  --color-danger-soft: #ffdfe0;
-  --color-danger-ink: #a51d1d;
+  --color-danger-soft: #4a1f24;
+  --color-danger-ink: #ffb3b3;
 
   /* Raio */
   --radius-card: 1rem;
@@ -111,10 +114,48 @@
   }
 }
 
+/* Tema claro: mesmas cores declaradas em `@theme`, com outros valores. */
+@layer theme {
+  :root[data-theme='light'] {
+    /* Neutros */
+    --color-ink: #3c3c3c;
+    --color-muted: #6b6b6b;
+    --color-line: #e5e5e5;
+    --color-line-strong: #cfcfcf;
+    --color-surface: #ffffff;
+    --color-canvas: #f7f7f7;
+
+    /* Marca / seleção */
+    --color-brand: #1cb0f6;
+    --color-brand-strong: #1679b8;
+    --color-brand-shadow: #0f5b8c;
+    --color-brand-soft: #ddf4ff;
+    --color-brand-ink: #1d5f8f;
+
+    /* Sucesso */
+    --color-success: #58cc02;
+    --color-success-strong: #2f7d0a;
+    --color-success-shadow: #215a06;
+    --color-success-soft: #d7ffb8;
+    --color-success-ink: #2b6a04;
+
+    /* Erro */
+    --color-danger: #ff4b4b;
+    --color-danger-strong: #c52b2b;
+    --color-danger-shadow: #8f1d1d;
+    --color-danger-soft: #ffdfe0;
+    --color-danger-ink: #a51d1d;
+  }
+}
+
 @layer base {
   html {
+    color-scheme: dark;
     color: var(--color-ink);
     background: var(--color-surface);
     font-family: var(--font-sans);
+  }
+  html[data-theme='light'] {
+    color-scheme: light;
   }
 }

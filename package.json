@@ -17,6 +17,7 @@
     "e2e": "nx e2e web-e2e",
     "storybook": "nx storybook ui",
     "test:storybook": "nx test-storybook ui",
+    "test:storybook:light": "VITE_STORYBOOK_THEME=light nx test-storybook ui --skip-nx-cache",
     "generate:countries": "nx run countries:generate",
     "format": "prettier --write .",
     "check": "nx run-many -t lint test build && nx e2e web-e2e"

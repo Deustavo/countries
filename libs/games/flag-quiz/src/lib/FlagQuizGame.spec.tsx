@@ -1,14 +1,39 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { QuizConfig } from './config';
+import { CONFIG_STORAGE_KEY, type ConfigStorage } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
 import { seededRng } from './rng';
 
 const catalog = getCountries();
 
-function renderGame(seed = 1) {
+function memoryStorage(initial?: Partial<QuizConfig> & { version?: number }) {
+  const data = new Map<string, string>();
+  if (initial) data.set(CONFIG_STORAGE_KEY, JSON.stringify({ version: 1, ...initial }));
+  return {
+    data,
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  } satisfies ConfigStorage;
+}
+
+function stored(storage: ReturnType<typeof memoryStorage>) {
+  return JSON.parse(storage.data.get(CONFIG_STORAGE_KEY) ?? 'null');
+}
+
+/** Renderiza o jogo na tela de configuração. */
+async function renderSetup(seed = 1, storage: ConfigStorage = memoryStorage()) {
   const user = userEvent.setup();
-  render(<FlagQuizGame catalog={catalog} rng={seededRng(seed)} />);
+  render(<FlagQuizGame catalog={catalog} rng={seededRng(seed)} storage={storage} />);
+  await screen.findByRole('button', { name: 'Começar' });
+  return user;
+}
+
+/** Renderiza o jogo e começa uma rodada com a configuração padrão. */
+async function renderGame(seed = 1) {
+  const user = await renderSetup(seed);
+  await user.click(screen.getByRole('button', { name: 'Começar' }));
   return user;
 }
 
@@ -36,8 +61,8 @@ function progress() {
 }
 
 describe('FlagQuizGame', () => {
-  it('mostra a pergunta, a bandeira com alt genérico e 4 opções', () => {
-    renderGame();
+  it('mostra a pergunta, a bandeira com alt genérico e 4 opções', async () => {
+    await renderGame();
     expect(
       screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' }),
     ).toBeInTheDocument();
@@ -45,10 +70,11 @@ describe('FlagQuizGame', () => {
     expect(img.getAttribute('alt')).not.toContain(correctName());
     expect(options()).toHaveLength(4);
     expect(progress()).toHaveAttribute('aria-valuenow', '0');
+    expect(progress()).toHaveAttribute('aria-valuemax', '10');
   });
 
   it('acerto: destaca em verde, mostra feedback positivo e bloqueia as opções', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     const option = correctOption();
     await user.click(option);
 
@@ -60,7 +86,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('erro: marca a escolha em vermelho, anima a correta e informa a resposta', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     const name = correctName();
     const wrong = wrongOption();
     await user.click(wrong);
@@ -75,7 +101,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('não aceita uma segunda escolha na mesma pergunta', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     const wrong = wrongOption();
     const right = correctOption();
     await user.click(wrong);
@@ -88,7 +114,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('"Continuar" leva à próxima pergunta sem opção selecionada', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     const first = screen.getByRole('img').getAttribute('src');
     await user.click(correctOption());
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -99,7 +125,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('teclado: tecla 2 escolhe a segunda opção e Enter continua', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     const second = options()[1];
     await user.keyboard('2');
     expect(second).toHaveAttribute('aria-disabled', 'true');
@@ -113,7 +139,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('teclado: Enter continua mesmo com o foco fora do botão', async () => {
-    const user = renderGame();
+    const user = await renderGame();
     await user.keyboard('1');
     act(() => (document.activeElement as HTMLElement).blur());
     await user.keyboard('{Enter}');
@@ -122,7 +148,7 @@ describe('FlagQuizGame', () => {
   });
 
   it('ao fim de 10 perguntas mostra o resultado, os erros e permite jogar de novo', async () => {
-    const user = renderGame(5);
+    const user = await renderGame(5);
     const missed: string[] = [];
     for (let i = 0; i < 10; i++) {
       if (i % 3 === 0) {
@@ -139,13 +165,150 @@ describe('FlagQuizGame', () => {
     const items = screen.getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual(missed);
 
+    expect(screen.getByRole('button', { name: 'Mudar configuração' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/');
+
     await user.click(screen.getByRole('button', { name: 'Jogar novamente' }));
     expect(progress()).toHaveAttribute('aria-valuenow', '0');
     expect(options()).toHaveLength(4);
   });
 
-  it('o botão de sair leva à página inicial', () => {
-    renderGame();
+  it('o botão de sair leva à página inicial', async () => {
+    await renderGame();
     expect(screen.getByRole('link', { name: 'Sair da rodada' })).toHaveAttribute('href', '/');
+  });
+
+  describe('configuração', () => {
+    it('abre na configuração, sem nenhuma pergunta', async () => {
+      await renderSetup();
+      expect(screen.getByRole('heading', { name: 'Configure sua rodada' })).toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Opções de resposta' })).not.toBeInTheDocument();
+    });
+
+    it('"Começar" mostra a primeira pergunta e salva a configuração', async () => {
+      const storage = memoryStorage();
+      const user = await renderSetup(1, storage);
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(options()).toHaveLength(4);
+      expect(progress()).toHaveAttribute('aria-valuenow', '0');
+      expect(screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' })).toHaveFocus();
+      expect(stored(storage)).toEqual({
+        version: 1,
+        regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
+        sovereignOnly: false,
+        excluded: [],
+        size: 10,
+      });
+    });
+
+    it('mudar a configuração sem começar não grava nada', async () => {
+      const storage = memoryStorage();
+      const user = await renderSetup(1, storage);
+      await user.click(screen.getByRole('radio', { name: '5' }));
+      expect(storage.data.size).toBe(0);
+    });
+
+    it('rodada de 5: o progresso mostra 2 de 5 e o resultado "N de 5 acertos"', async () => {
+      const user = await renderSetup(3);
+      await user.click(screen.getByRole('radio', { name: '5' }));
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(progress()).toHaveAttribute('aria-valuemax', '5');
+      for (let i = 0; i < 5; i++) {
+        await user.click(i === 0 ? wrongOption() : correctOption());
+        if (i === 1) {
+          expect(progress()).toHaveAttribute('aria-valuenow', '2');
+          expect(progress()).toHaveAttribute('aria-valuemax', '5');
+        }
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      expect(screen.getByText(/de 5 acertos/)).toHaveTextContent('4 de 5 acertos');
+    });
+
+    it('a rodada usa só bandeiras do conjunto, inclusive nas opções', async () => {
+      const storage = memoryStorage({ regions: ['Europa'], size: 5 });
+      const user = await renderSetup(4, storage);
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      const europe = new Set(catalog.filter((c) => c.region === 'Europa').map((c) => c.name));
+      for (let i = 0; i < 5; i++) {
+        for (const b of options()) {
+          expect(europe.has(b.textContent?.replace(/^\d/, '') ?? '')).toBe(true);
+        }
+        await user.click(correctOption());
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      expect(screen.getByText(/de 5 acertos/)).toHaveTextContent('5 de 5 acertos');
+    });
+
+    it('a configuração guardada volta preenchida', async () => {
+      const storage = memoryStorage({
+        regions: ['Ásia'],
+        sovereignOnly: false,
+        excluded: ['JP'],
+        size: 20,
+      });
+      const user = await renderSetup(1, storage);
+      const continents = within(screen.getByRole('group', { name: 'Continentes' }));
+      const checked = continents
+        .getAllByRole('checkbox')
+        .filter((c) => (c as HTMLInputElement).checked);
+      expect(checked).toHaveLength(1);
+      expect(checked[0]).toHaveAccessibleName(/^Ásia/);
+      expect(screen.getByRole('radio', { name: '20' })).toBeChecked();
+      await user.click(screen.getByText(/^Escolher bandeiras/));
+      expect(
+        within(screen.getByRole('group', { name: 'Bandeiras' })).getByRole('checkbox', {
+          name: 'Japão',
+        }),
+      ).not.toBeChecked();
+    });
+
+    it('"Mudar configuração" volta à configuração preenchida', async () => {
+      const storage = memoryStorage({ regions: ['Oceania'], size: 5 });
+      const user = await renderSetup(2, storage);
+      await user.click(screen.getByRole('switch', { name: 'Só países soberanos' }));
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      for (let i = 0; i < 5; i++) {
+        await user.click(correctOption());
+        await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      }
+      await user.click(screen.getByRole('button', { name: 'Mudar configuração' }));
+
+      expect(screen.getByRole('heading', { name: 'Configure sua rodada' })).toHaveFocus();
+      expect(screen.getByRole('switch', { name: 'Só países soberanos' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      expect(screen.getByRole('radio', { name: '5' })).toBeChecked();
+      expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
+        '14 bandeiras selecionadas · Rodada de 5 perguntas',
+      );
+    });
+
+    it('armazenamento que lança não quebra: abre no padrão e a rodada começa', async () => {
+      const broken: ConfigStorage = {
+        getItem: () => {
+          throw new Error('SecurityError');
+        },
+        setItem: () => {
+          throw new Error('QuotaExceededError');
+        },
+      };
+      const user = await renderSetup(1, broken);
+      expect(screen.getByText(/bandeiras selecionadas/)).toHaveTextContent(
+        '241 bandeiras selecionadas · Rodada de 10 perguntas',
+      );
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(options()).toHaveLength(4);
+    });
+
+    it('sem prop storage usa o localStorage do navegador', async () => {
+      window.localStorage.clear();
+      const user = userEvent.setup();
+      render(<FlagQuizGame catalog={catalog} rng={seededRng(1)} />);
+      await user.click(await screen.findByRole('radio', { name: 'Todas' }));
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').size).toBe('all');
+      window.localStorage.clear();
+    });
   });
 });

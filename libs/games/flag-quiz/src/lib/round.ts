@@ -2,7 +2,7 @@ import type { Country } from '@countries/countries';
 import { type Rng, sample, shuffle } from './rng';
 
 /** O mínimo do catálogo que o jogo precisa. */
-export type QuizCountry = Pick<Country, 'code' | 'name' | 'region'>;
+export type QuizCountry = Pick<Country, 'code' | 'name' | 'region' | 'sovereign'>;
 
 export type Question = {
   answer: QuizCountry;

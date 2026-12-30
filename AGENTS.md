@@ -57,6 +57,7 @@ npx nx run-many -t test         # testes unitários (Vitest)
 npx nx build web                # build de produção
 npx nx e2e web-e2e              # Playwright (sobe o dev server)
 npx nx test-storybook ui        # roda as stories no Chromium, com checagem de a11y
+npm run test:storybook:light    # o mesmo, no tema claro (o padrão é o escuro)
 npx nx build-storybook ui       # Storybook estático
 
 npx nx run countries:generate   # regenera catálogo + SVGs das bandeiras
@@ -106,6 +107,7 @@ Uma tarefa ou mudança só está pronta quando:
 - [ ] o comportamento das specs está implementado (sem "deixar para depois" calado);
 - [ ] `npx nx run-many -t lint test build` passa;
 - [ ] `npx nx e2e web-e2e` passa, e fluxos novos de usuário têm teste e2e;
-- [ ] componentes novos de UI têm story para cada variação, e `npx nx test-storybook ui` passa;
+- [ ] componentes novos de UI têm story para cada variação, e `npx nx test-storybook ui` e
+      `npm run test:storybook:light` passam (tema escuro e claro);
 - [ ] o `AGENTS.md` afetado está atualizado (comandos, passos, regras);
 - [ ] `openspec validate <nome> --strict` passa e as tarefas estão marcadas em `tasks.md`.

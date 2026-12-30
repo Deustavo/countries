@@ -14,16 +14,28 @@ componentes visuais e dados ficam nas libs.
 
 ## Rotas
 
-| Rota               | Arquivo                            | O que faz                                             |
-| ------------------ | ---------------------------------- | ----------------------------------------------------- |
-| `/`                | `src/app/page.tsx`                 | Cabeçalho do site e um `GameCard` por item de `games` |
-| `/jogos/bandeiras` | `src/app/jogos/bandeiras/page.tsx` | Renderiza `FlagQuizGame` com o catálogo               |
+| Rota               | Arquivo                            | O que faz                                                                                                       |
+| ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `/`                | `src/app/page.tsx`                 | Cabeçalho do site e um `GameCard` por item de `games`                                                           |
+| `/jogos/bandeiras` | `src/app/jogos/bandeiras/page.tsx` | Renderiza `FlagQuizGame` com o catálogo (`code`, `name`, `region`, `sovereign`); abre na configuração da rodada |
 
 - Páginas são Server Components; a tela do jogo é um Client Component que vem da lib.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
 - `layout.tsx` declara `lang="pt-BR"`. Todos os textos visíveis ficam em pt-BR.
 - `public/flags/*.svg` é gerado por `npx nx run countries:generate`: não edite à mão.
+
+## Tema
+
+O site inicia no **escuro**; o usuário troca pelo botão "Tema escuro" da página inicial, e a
+escolha fica no `localStorage`, na chave `countries:theme`. A lógica está em `@countries/ui`.
+
+- `src/app/layout.tsx` envia `data-theme="dark"` e um script inline no `<head>`, que aplica o
+  tema guardado antes da primeira pintura. Não leia o tema no servidor (cookies): as
+  páginas deixariam de ser estáticas.
+- `src/theme.tsx` tem `ThemeSwitcher` (o botão) e `ThemeSync` (reaplica o tema ao montar,
+  necessário por causa do Strict Mode em desenvolvimento).
+- Imagens de bandeiras no app levam `bg-white`.
 
 ## Registro de jogos (`src/games.ts`)
 
@@ -32,7 +44,8 @@ export const games: GameEntry[] = [
   {
     slug: 'bandeiras',
     title: 'Bandeiras',
-    description: '…',
+    description:
+      'Veja a bandeira e escolha o país certo. Escolha os continentes e o tamanho da rodada.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
   },
 ];

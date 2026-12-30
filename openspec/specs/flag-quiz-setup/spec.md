@@ -1,0 +1,122 @@
+# flag-quiz-setup Specification
+
+## Purpose
+
+Tela de configuração exibida antes de cada rodada do jogo Bandeiras: permite escolher quais bandeiras entram no jogo (por continente, por soberania e por exclusão individual) e o tamanho da rodada, e lembra a última configuração usada.
+
+## Requirements
+
+### Requirement: Configuração antes da rodada
+Ao entrar no jogo Bandeiras, o usuário SHALL ver a tela de configuração, e a rodada MUST começar somente quando ele acionar "Começar".
+
+#### Scenario: Entrada no jogo
+- **WHEN** o usuário abre `/jogos/bandeiras`
+- **THEN** a tela mostra as opções de configuração e o botão "Começar", e nenhuma pergunta é exibida
+
+#### Scenario: Começar a rodada
+- **WHEN** o usuário aciona "Começar" com uma configuração válida
+- **THEN** a primeira pergunta da rodada é exibida, com a barra de progresso zerada
+
+#### Scenario: Sair pela configuração
+- **WHEN** o usuário aciona o botão de fechar na tela de configuração
+- **THEN** o site volta para a página inicial
+
+### Requirement: Filtro por continente
+A configuração SHALL permitir marcar um ou mais continentes (África, Américas, Ásia, Europa, Oceania e Antártida); só bandeiras dos continentes marcados entram no conjunto. Por padrão, todos MUST vir marcados.
+
+#### Scenario: Padrão
+- **WHEN** o usuário abre a configuração pela primeira vez
+- **THEN** os seis continentes estão marcados e o conjunto contém todas as bandeiras do catálogo
+
+#### Scenario: Só um continente
+- **WHEN** o usuário deixa marcada só a Europa e começa a rodada
+- **THEN** todas as bandeiras e todas as opções de resposta da rodada são de países e territórios da Europa
+
+#### Scenario: Quantidade por continente
+- **WHEN** a configuração é exibida
+- **THEN** cada continente mostra quantas bandeiras ele traz para o conjunto, considerando o filtro de soberania
+
+### Requirement: Filtro de países soberanos
+A configuração SHALL oferecer a opção "Só países soberanos", desligada por padrão. Ligada, ela MUST tirar do conjunto todas as entradas que não são estados soberanos.
+
+#### Scenario: Ligar o filtro
+- **WHEN** o usuário liga "Só países soberanos" e começa a rodada
+- **THEN** nenhuma bandeira ou opção de resposta da rodada é de um território não soberano (por exemplo, Groenlândia ou Aruba)
+
+### Requirement: Exclusão de bandeiras específicas
+A configuração SHALL listar as bandeiras do conjunto filtrado, com imagem e nome, e permitir desmarcar cada uma para excluí-la. Por padrão, nenhuma bandeira está excluída.
+
+#### Scenario: Excluir uma bandeira
+- **WHEN** o usuário desmarca a bandeira do Brasil na lista e começa a rodada
+- **THEN** o Brasil não aparece na rodada, nem como resposta nem como opção errada
+
+#### Scenario: Exclusão sobrevive à troca de filtros
+- **WHEN** o usuário exclui o Brasil, desmarca as Américas e depois marca as Américas de novo
+- **THEN** o Brasil continua desmarcado na lista
+
+#### Scenario: Resumo da seleção
+- **WHEN** o usuário exclui bandeiras ou muda os filtros
+- **THEN** a tela informa quantas bandeiras estão no conjunto (por exemplo, "54 bandeiras selecionadas")
+
+### Requirement: Busca e ações em massa na lista de bandeiras
+A lista de bandeiras SHALL ter um campo de busca por nome, que ignora maiúsculas e acentos, e as ações "Incluir todas" e "Excluir todas", que valem só para as bandeiras visíveis na lista.
+
+#### Scenario: Buscar
+- **WHEN** o usuário digita "sao" no campo de busca
+- **THEN** a lista mostra só as bandeiras cujo nome contém "são" (como São Tomé e Príncipe), sem mudar quais estão marcadas
+
+#### Scenario: Excluir todas as visíveis
+- **WHEN** o usuário busca "ilhas" e aciona "Excluir todas"
+- **THEN** só as bandeiras que aparecem na busca são desmarcadas, e as demais continuam como estavam
+
+### Requirement: Tamanho da rodada
+A configuração SHALL permitir escolher o tamanho da rodada entre 5, 10, 20 e "Todas"; o padrão MUST ser 10. Se o conjunto tiver menos bandeiras que o tamanho escolhido, ou se "Todas" estiver escolhido, a rodada MUST ter uma pergunta por bandeira do conjunto.
+
+#### Scenario: Escolher 5
+- **WHEN** o usuário escolhe 5 e começa a rodada
+- **THEN** a rodada tem 5 perguntas
+
+#### Scenario: Conjunto menor que o tamanho
+- **WHEN** o conjunto tem 7 bandeiras, o tamanho escolhido é 10 e o usuário começa a rodada
+- **THEN** a rodada tem 7 perguntas, e a tela de configuração já informava "Rodada de 7 perguntas" antes de começar
+
+#### Scenario: Todas
+- **WHEN** o usuário escolhe "Todas" com 26 bandeiras no conjunto e começa a rodada
+- **THEN** a rodada tem 26 perguntas, cada bandeira do conjunto aparece como resposta exatamente uma vez
+
+### Requirement: Mínimo de 4 bandeiras
+A rodada MUST NOT começar com menos de 4 bandeiras no conjunto. Nesse caso, "Começar" SHALL ficar indisponível e a tela SHALL explicar o motivo.
+
+#### Scenario: Conjunto pequeno demais
+- **WHEN** o conjunto fica com 3 bandeiras (por exemplo, só a Antártida marcada)
+- **THEN** "Começar" fica indisponível e a tela mostra "Selecione pelo menos 4 bandeiras para começar"
+
+#### Scenario: Nenhum continente
+- **WHEN** o usuário desmarca todos os continentes
+- **THEN** o conjunto fica vazio e "Começar" fica indisponível com a mesma mensagem
+
+### Requirement: Lembrar a última configuração
+Ao começar uma rodada, a configuração usada SHALL ser guardada no navegador. Na próxima vez que o usuário abrir a configuração, ela MUST vir preenchida com esses valores.
+
+#### Scenario: Voltar outro dia
+- **WHEN** o usuário começa uma rodada só com a Ásia, tamanho 20 e o Japão excluído, e depois recarrega a página
+- **THEN** a configuração aparece com só a Ásia marcada, tamanho 20 e o Japão desmarcado
+
+#### Scenario: Dado guardado inválido
+- **WHEN** o que está guardado no navegador está corrompido, tem valores desconhecidos ou códigos de bandeiras que não existem mais
+- **THEN** a configuração ignora as partes inválidas, usa o padrão no lugar delas e funciona normalmente
+
+#### Scenario: Navegador sem armazenamento
+- **WHEN** o armazenamento do navegador está indisponível ou bloqueado
+- **THEN** a configuração abre com os valores padrão e a rodada começa normalmente, só sem lembrar a escolha
+
+### Requirement: Acessibilidade da configuração
+Todos os controles da configuração SHALL ser elementos nativos de formulário ou com papel ARIA equivalente, com nome acessível, operáveis por teclado, e os grupos (continentes, tamanho da rodada, lista de bandeiras) MUST ter um rótulo de grupo.
+
+#### Scenario: Uso só com teclado
+- **WHEN** o usuário navega pela configuração usando só Tab, Espaço, setas e Enter
+- **THEN** ele consegue marcar continentes, ligar o filtro de soberania, escolher o tamanho, buscar e excluir bandeiras e acionar "Começar"
+
+#### Scenario: Leitor de tela
+- **WHEN** um leitor de tela lê a configuração
+- **THEN** cada controle anuncia seu nome e se está marcado, e as mudanças no número de bandeiras selecionadas são anunciadas

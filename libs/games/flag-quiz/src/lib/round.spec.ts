@@ -1,4 +1,5 @@
 import { getCountries } from '@countries/countries';
+import { DEFAULT_CONFIG, effectiveRoundSize, type QuizConfig, selectPool } from './config';
 import { createRound, type QuizCountry } from './round';
 import { seededRng } from './rng';
 
@@ -47,11 +48,11 @@ describe('createRound', () => {
 
   it('completa com o catálogo geral quando a região tem poucas entradas', () => {
     const small: QuizCountry[] = [
-      { code: 'AQ', name: 'Antártida', region: 'Antártida' },
-      { code: 'BR', name: 'Brasil', region: 'Américas' },
-      { code: 'AR', name: 'Argentina', region: 'Américas' },
-      { code: 'CL', name: 'Chile', region: 'Américas' },
-      { code: 'PE', name: 'Peru', region: 'Américas' },
+      { code: 'AQ', name: 'Antártida', region: 'Antártida', sovereign: false },
+      { code: 'BR', name: 'Brasil', region: 'Américas', sovereign: true },
+      { code: 'AR', name: 'Argentina', region: 'Américas', sovereign: true },
+      { code: 'CL', name: 'Chile', region: 'Américas', sovereign: true },
+      { code: 'PE', name: 'Peru', region: 'Américas', sovereign: true },
     ];
     const [q] = createRound(small, seededRng(3), 1);
     expect(q.options).toHaveLength(4);
@@ -68,3 +69,57 @@ describe('createRound', () => {
     expect(() => createRound(catalog.slice(0, 5), seededRng(1))).toThrow();
   });
 });
+
+describe('createRound com o conjunto configurado', () => {
+  const roundFor = (overrides: Partial<QuizConfig>, seed: number) => {
+    const config = { ...DEFAULT_CONFIG, ...overrides };
+    const pool = selectPool(catalog, config);
+    return {
+      pool,
+      round: createRound(pool, seededRng(seed), effectiveRoundSize(config, pool.length)),
+    };
+  };
+
+  it('conjunto só da Oceania: respostas e distratores são todos da Oceania', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { round } = roundFor({ regions: ['Oceania'] }, seed);
+      expect(round).toHaveLength(10);
+      for (const q of round) {
+        expect(q.options.every((o) => o.region === 'Oceania')).toBe(true);
+      }
+    }
+  });
+
+  it('conjunto de exatamente 4: cada pergunta mostra essas 4 bandeiras', () => {
+    const four = catalog
+      .filter((c) => c.region === 'Oceania')
+      .slice(0, 4)
+      .map((c) => c.code);
+    const excluded = catalog
+      .filter((c) => c.region === 'Oceania' && !four.includes(c.code))
+      .map((c) => c.code);
+    const { pool, round } = roundFor({ regions: ['Oceania'], excluded }, 7);
+    expect(codes(pool).sort()).toEqual([...four].sort());
+    expect(round).toHaveLength(4);
+    expect(new Set(round.map((q) => q.answer.code)).size).toBe(4);
+    for (const q of round) expect(codes(q.options).sort()).toEqual([...four].sort());
+  });
+
+  it('o Brasil excluído nunca aparece, nem como resposta nem como distrator', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const { round } = roundFor({ regions: ['Américas'], excluded: ['BR'], size: 'all' }, seed);
+      expect(round).toHaveLength(48);
+      for (const q of round) expect(codes(q.options)).not.toContain('BR');
+    }
+  });
+
+  it('"Todas" usa cada bandeira do conjunto como resposta exatamente uma vez', () => {
+    const { pool, round } = roundFor({ regions: ['Oceania'], size: 'all' }, 3);
+    expect(round).toHaveLength(26);
+    expect(round.map((q) => q.answer.code).sort()).toEqual(codes(pool).sort());
+  });
+});
+
+function codes(list: readonly { code: string }[]): string[] {
+  return list.map((c) => c.code);
+}
