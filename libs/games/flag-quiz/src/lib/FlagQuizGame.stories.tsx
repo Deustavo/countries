@@ -11,7 +11,9 @@ const catalog = getCountries();
 /** Armazenamento em memória, para as stories não dependerem do `localStorage` do Storybook. */
 function memoryStorage(initial?: Partial<QuizConfig>): ConfigStorage {
   const data = new Map<string, string>();
-  if (initial) data.set(CONFIG_STORAGE_KEY, JSON.stringify({ version: 1, ...initial }));
+  // Só "Escolher o país", para a story saber responder; os outros tipos têm stories próprias.
+  const config = { version: 2, questionTypes: ['flag-to-name'], ...initial };
+  data.set(CONFIG_STORAGE_KEY, JSON.stringify(config));
   return {
     getItem: (key) => data.get(key) ?? null,
     setItem: (key, value) => void data.set(key, value),

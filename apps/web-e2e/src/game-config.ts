@@ -1,0 +1,25 @@
+import type { Page } from '@playwright/test';
+
+type StoredConfig = {
+  questionTypes?: ('flag-to-name' | 'name-to-flag' | 'type-name' | 'match-pairs')[];
+  regions?: string[];
+  excluded?: string[];
+  size?: number | 'all';
+  version?: number;
+};
+
+/**
+ * Guarda uma configuração do jogo antes de a primeira página abrir; o que faltar usa o padrão.
+ * Por padrão, só há perguntas "Escolher o país". Grava uma vez só: o que o próprio jogo
+ * guardar depois vale nas páginas seguintes e ao recarregar.
+ */
+export async function storeGameConfig(page: Page, config: StoredConfig = {}) {
+  await page.addInitScript(
+    (value) => {
+      if (sessionStorage.getItem('config-stored')) return;
+      sessionStorage.setItem('config-stored', 'yes');
+      localStorage.setItem('countries:flag-quiz:config', value);
+    },
+    JSON.stringify({ version: 2, questionTypes: ['flag-to-name'], ...config }),
+  );
+}

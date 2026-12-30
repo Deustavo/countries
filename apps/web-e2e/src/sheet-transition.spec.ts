@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 
 const question = (page: Page) =>
@@ -57,6 +58,8 @@ function expectDrop(values: number[]) {
 }
 
 test.describe('folha do jogo', () => {
+  test.beforeEach(({ page }) => storeGameConfig(page));
+
   test('sobe uma vez só ao abrir a rodada, sem criar rolagem', async ({ page }) => {
     await recordSheet(page);
     await page.goto('/jogos/bandeiras');
@@ -119,6 +122,7 @@ test.describe('folha do jogo', () => {
 
 test.describe('confirmação ao sair da rodada', () => {
   test.beforeEach(async ({ page }) => {
+    await storeGameConfig(page);
     await page.goto('/jogos/bandeiras');
     await expect(question(page)).toBeFocused();
     await exitButton(page).click();

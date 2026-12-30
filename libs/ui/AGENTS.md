@@ -73,6 +73,10 @@ src/
 - Confirmação antes de descartar algo: use `ConfirmDialog` (`<dialog>` modal nativo), controlado
   por `open`. O foco começa em cancelar, e Esc cancela. Deixe-o montado e mude só `open`: é o
   fechamento que devolve o foco. O jsdom não tem `showModal`; `src/test-setup.ts` o simula.
+- Opções de resposta: `OptionButton` (texto) e `ImageOptionButton` (imagem) dividem estados, cores
+  e textos em `option-button/option-status.ts`. Selecionar e ligar é com `MatchTile`.
+- Nada pode mudar de tamanho com o estado: borda mais grossa é `inset-ring`, e textos e ícones de
+  resultado têm espaço reservado (ex.: `TextField`, `MatchTile`).
 - Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão
   (e muda na hora com movimento reduzido), tira o conteúdo fechado do foco e da leitura
   com `inert`, e só monta os filhos na primeira abertura; depois eles continuam montados.

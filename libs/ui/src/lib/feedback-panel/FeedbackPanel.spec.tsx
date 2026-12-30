@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FeedbackPanel } from './FeedbackPanel';
 
@@ -21,6 +21,19 @@ describe('FeedbackPanel', () => {
     const onContinue = vi.fn();
     render(<FeedbackPanel variant="success" title="Mandou bem!" onContinue={onContinue} />);
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
+
+  it('ignora o Enter mantido pressionado, mas não um novo', async () => {
+    const onContinue = vi.fn();
+    const user = userEvent.setup();
+    render(<FeedbackPanel variant="success" title="Mandou bem!" onContinue={onContinue} />);
+    const button = screen.getByRole('button', { name: 'Continuar' });
+    // `fireEvent` devolve falso quando o evento foi cancelado: o navegador não aciona o botão.
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false);
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
+    await user.keyboard('{Enter}');
     expect(onContinue).toHaveBeenCalledOnce();
   });
 

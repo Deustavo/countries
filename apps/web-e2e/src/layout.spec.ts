@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { storeGameConfig } from './game-config';
 
 // O Chromium sem interface esconde as barras de rolagem; sem isto o teste passaria sem
 // testar nada. Roda só no projeto `chromium` (veja playwright.config.mts): em celulares
@@ -64,6 +65,7 @@ test.describe('tela de 320 px', () => {
   }
 
   test('nada é cortado nem rola na horizontal na pergunta e no feedback', async ({ page }) => {
+    await storeGameConfig(page);
     await page.goto('/jogos/bandeiras');
     const options = page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button');
     await expect(options).toHaveCount(4);

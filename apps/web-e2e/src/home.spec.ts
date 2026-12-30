@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
+import { storeGameConfig } from './game-config';
 
 async function box(locator: Locator) {
   const rect = await locator.boundingBox();
@@ -16,7 +17,7 @@ test.describe('página inicial', () => {
       .getByRole('article')
       .filter({ has: page.getByRole('heading', { name: 'Bandeiras' }) });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('escolha o país certo');
+    await expect(card).toContainText('Reconheça bandeiras, escreva nomes e ligue os pares');
     await expect(card.getByRole('link', { name: /Jogar/ })).toHaveText('Jogar');
   });
 
@@ -30,6 +31,7 @@ test.describe('página inicial', () => {
   });
 
   test('"Jogar" abre direto a primeira pergunta de uma rodada', async ({ page }) => {
+    await storeGameConfig(page);
     await page.goto('/');
     await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
@@ -40,7 +42,16 @@ test.describe('página inicial', () => {
     await expect(
       page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button'),
     ).toHaveCount(4);
-    // Primeira visita: a rodada usa a configuração padrão.
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
+    await expect(page.getByRole('button', { name: 'Começar' })).toHaveCount(0);
+  });
+
+  test('na primeira visita, "Jogar" começa uma rodada com a configuração padrão', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Jogar Bandeiras' }).click();
+    await expect(page.getByText('1 de 10')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
     await expect(page.getByRole('button', { name: 'Começar' })).toHaveCount(0);
   });

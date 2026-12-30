@@ -12,26 +12,27 @@ import {
 } from '@countries/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  canStart,
   effectiveRoundSize,
   filterCandidates,
   matchesSearch,
   MIN_POOL_SIZE,
+  QUESTION_TYPE_LABELS,
   type QuizConfig,
   regionCounts,
   REGIONS,
   ROUND_SIZE_OPTIONS,
   type RoundSizeOption,
   selectPool,
+  startBlocker,
 } from './config';
 import { ExitLink } from './GameSheet';
-import type { QuizCountry } from './round';
+import { QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
 export type FlagQuizSetupProps = {
   catalog: readonly QuizCountry[];
   config: QuizConfig;
   onChange: (config: QuizConfig) => void;
-  /** Chamado ao acionar "Começar", só quando o conjunto tem bandeiras suficientes. */
+  /** Chamado ao acionar "Começar", só quando nada impede a rodada de começar. */
   onStart: () => void;
   /** Para onde o botão "×" (sair) leva. */
   exitHref?: string;
@@ -49,6 +50,12 @@ const SIZE_OPTIONS = ROUND_SIZE_OPTIONS.map((size) => ({
 function parseSize(value: string): RoundSizeOption {
   return ROUND_SIZE_OPTIONS.find((s) => String(s) === value) ?? 10;
 }
+
+/** Por que a rodada não pode começar. */
+const BLOCKER_MESSAGES = {
+  pool: `Selecione pelo menos ${MIN_POOL_SIZE} bandeiras para começar`,
+  types: 'Selecione pelo menos um tipo de pergunta para começar',
+};
 
 function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
@@ -79,10 +86,17 @@ export function FlagQuizSetup({
     [candidates, query],
   );
   const excluded = useMemo(() => new Set(config.excluded), [config.excluded]);
-  const ready = canStart(poolSize);
+  const blocker = startBlocker(config, poolSize);
   const roundSize = effectiveRoundSize(config, poolSize);
 
   const update = (patch: Partial<QuizConfig>) => onChange({ ...config, ...patch });
+
+  const toggleType = (type: QuestionType, checked: boolean) =>
+    update({
+      questionTypes: QUESTION_TYPES.filter((t) =>
+        t === type ? checked : config.questionTypes.includes(t),
+      ),
+    });
 
   const toggleRegion = (region: Region, checked: boolean) => {
     const regions = new Set(config.regions);
@@ -120,6 +134,20 @@ export function FlagQuizSetup({
       {/* A margem de rolagem tem a altura do rodapé fixo: o item que recebe o foco pelo teclado
           para acima dele, e não por baixo. */}
       <main className="flex flex-1 flex-col gap-8 px-4 py-6 **:scroll-mb-40 sm:**:scroll-mb-26 md:px-10 md:py-8">
+        <fieldset className="flex min-w-0 flex-col">
+          <legend className="mb-3 text-base font-bold">Tipos de pergunta</legend>
+          <div className="flex flex-wrap gap-2">
+            {QUESTION_TYPES.map((type) => (
+              <ToggleChip
+                key={type}
+                label={QUESTION_TYPE_LABELS[type]}
+                checked={config.questionTypes.includes(type)}
+                onChange={(checked) => toggleType(type, checked)}
+              />
+            ))}
+          </div>
+        </fieldset>
+
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Continentes</legend>
           <div className="flex flex-wrap gap-2">
@@ -201,13 +229,13 @@ export function FlagQuizSetup({
       <footer className="sticky bottom-0 rounded-b-card border-t border-line bg-canvas">
         <div className="flex flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
           <p aria-live="polite" className="text-base font-bold">
-            {ready
-              ? `${plural(poolSize, 'bandeira selecionada', 'bandeiras selecionadas')} · Rodada de ${plural(roundSize, 'pergunta', 'perguntas')}`
-              : `Selecione pelo menos ${MIN_POOL_SIZE} bandeiras para começar`}
+            {blocker
+              ? BLOCKER_MESSAGES[blocker]
+              : `${plural(poolSize, 'bandeira selecionada', 'bandeiras selecionadas')} · Rodada de ${plural(roundSize, 'pergunta', 'perguntas')}`}
           </p>
           <Button
-            aria-disabled={ready ? undefined : true}
-            onClick={ready ? onStart : undefined}
+            aria-disabled={blocker ? true : undefined}
+            onClick={blocker ? undefined : onStart}
             className="sm:min-w-48"
           >
             Começar

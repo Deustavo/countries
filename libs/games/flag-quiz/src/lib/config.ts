@@ -1,10 +1,12 @@
-import type { Region } from '@countries/countries';
-import { OPTIONS_PER_QUESTION, type QuizCountry } from './round';
+import { foldAccents, type Region } from '@countries/countries';
+import { OPTIONS_PER_QUESTION, QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
 export type RoundSizeOption = 5 | 10 | 20 | 'all';
 
-/** Configuração de uma rodada: de onde vêm as bandeiras e quantas perguntas. */
+/** Configuração de uma rodada: tipos de pergunta, de onde vêm as bandeiras e quantas perguntas. */
 export type QuizConfig = {
+  /** Tipos de pergunta marcados. */
+  questionTypes: QuestionType[];
   /** Continentes marcados. */
   regions: Region[];
   /** Deixa de fora os territórios não soberanos. */
@@ -12,6 +14,14 @@ export type QuizConfig = {
   /** Códigos excluídos individualmente; independem dos filtros acima. */
   excluded: string[];
   size: RoundSizeOption;
+};
+
+/** Nomes dos tipos de pergunta na interface. */
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  'flag-to-name': 'Escolher o país',
+  'name-to-flag': 'Escolher a bandeira',
+  'type-name': 'Escrever o nome',
+  'match-pairs': 'Ligar os pares',
 };
 
 /** Continentes na ordem fixa de exibição. */
@@ -27,6 +37,7 @@ export const REGIONS: readonly Region[] = [
 export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'all'];
 
 export const DEFAULT_CONFIG: QuizConfig = {
+  questionTypes: [...QUESTION_TYPES],
   regions: [...REGIONS],
   sovereignOnly: false,
   excluded: [],
@@ -60,8 +71,10 @@ export function effectiveRoundSize(config: QuizConfig, poolSize: number): number
   return config.size === 'all' ? poolSize : Math.min(config.size, poolSize);
 }
 
-export function canStart(poolSize: number): boolean {
-  return poolSize >= MIN_POOL_SIZE;
+/** O que impede a rodada de começar, se algo impede: faltam bandeiras (vem antes) ou tipos de pergunta. */
+export function startBlocker(config: QuizConfig, poolSize: number): 'pool' | 'types' | undefined {
+  if (poolSize < MIN_POOL_SIZE) return 'pool';
+  return config.questionTypes.length === 0 ? 'types' : undefined;
 }
 
 /** Quantas bandeiras cada continente traz, considerando o filtro de soberania. */
@@ -74,14 +87,7 @@ export function regionCounts(
   return counts;
 }
 
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase('pt-BR');
-}
-
 /** Busca por nome que ignora maiúsculas e acentos ("sao" encontra "São Tomé e Príncipe"). */
 export function matchesSearch(name: string, query: string): boolean {
-  return normalize(name).includes(normalize(query.trim()));
+  return foldAccents(name).includes(foldAccents(query.trim()));
 }

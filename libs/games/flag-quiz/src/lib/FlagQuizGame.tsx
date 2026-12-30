@@ -8,12 +8,8 @@ import {
   ConfirmDialog,
   cx,
   FeedbackPanel,
-  FlagImage,
-  OptionButton,
-  type OptionButtonState,
   ProgressBar,
   ResultSummary,
-  Stamp,
 } from '@countries/ui';
 import {
   type ReactNode,
@@ -25,24 +21,37 @@ import {
   useState,
 } from 'react';
 import {
-  canStart,
   DEFAULT_CONFIG,
   effectiveRoundSize,
   type QuizConfig,
   selectPool,
+  startBlocker,
 } from './config';
 import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
+import { feedbackMessage } from './feedback-message';
 import { FlagQuizSetup } from './FlagQuizSetup';
 import { ExitButton, ExitLink, exitLinkHandler, GameSheet } from './GameSheet';
+import { FlagToNameQuestion } from './questions/FlagToNameQuestion';
+import {
+  ANSWER_CELL,
+  FLAG_WIDTH,
+  PROMPT_CELL,
+  QUESTION_GRID,
+  SPREAD_COLUMNS,
+} from './questions/layout';
+import { MatchPairsQuestion } from './questions/MatchPairsQuestion';
+import { NameToFlagQuestion } from './questions/NameToFlagQuestion';
+import { TypeNameQuestion } from './questions/TypeNameQuestion';
 import { createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
-  type AnswerRecord,
   correctCount,
   currentAnswer,
   currentQuestion,
+  emptyPairs,
   initialRoundState,
   roundReducer,
+  shortcutAction,
   totalQuestions,
   wrongAnswers,
 } from './round-state';
@@ -80,38 +89,9 @@ function browserStorage(): ConfigStorage | undefined {
   }
 }
 
-const QUESTION_TITLE = 'Qual é o país desta bandeira?';
-
-/** Margens e colunas do cabeçalho e da pergunta: com elas iguais, a dobra cai entre as páginas. */
-const SPREAD_COLUMNS = 'px-4 md:grid-cols-2 md:gap-x-14 md:px-6 lg:gap-x-20 lg:px-10 xl:gap-x-28';
-/**
- * Uma coluna no celular; a partir de `md`, bandeira à esquerda e o resto à direita, com o
- * título no alto e o feedback no pé da página: a linha das opções fica com a sobra.
- */
-const QUESTION_GRID = cx(
-  'grid flex-1 content-start gap-y-4 short:gap-y-3 md:grid-rows-[auto_1fr_auto] md:content-stretch',
-  SPREAD_COLUMNS,
-);
-/** Em celulares baixos, a bandeira encolhe para o painel de feedback não cobrir as opções. */
-const FLAG_WIDTH =
-  'mx-auto w-full max-w-60 short:max-w-[clamp(8rem,(100svh_-_29.5rem)*4/3,15rem)] md:max-w-lg';
-const FLAG_CELL = 'row-start-1 md:col-start-1 md:row-span-2 md:self-center';
-const OPTIONS_CELL =
-  'grid content-start gap-3 short:gap-2 row-start-3 md:col-start-2 md:row-start-2';
-
-function optionState(
-  option: QuizCountry,
-  question: Question,
-  answer?: AnswerRecord,
-): OptionButtonState {
-  if (!answer) return 'idle';
-  if (option.code === answer.selectedCode)
-    return answer.correct ? 'selected-correct' : 'selected-wrong';
-  if (option.code === question.answer.code) return 'reveal-correct';
-  return 'disabled';
-}
-
+/** Se o usuário está escrevendo: um campo só de leitura, já respondido, não conta. */
 function isTypingTarget(target: EventTarget | null): boolean {
+  if (target instanceof HTMLInputElement && target.readOnly) return false;
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
@@ -140,7 +120,9 @@ export function FlagQuizGame({
   /** `key` da folha: uma nova folha é montada, e sobe, a cada tela aberta. */
   const [sheetKey, setSheetKey] = useState(0);
   const [confirmingExit, setConfirmingExit] = useState(false);
-  const questionRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  /** Só existe em "Escrever o nome", e aí recebe o foco no lugar do título. */
+  const fieldRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const storageRef = useRef<ConfigStorage | undefined>(undefined);
   const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
@@ -150,7 +132,10 @@ export function FlagQuizGame({
       const pool = selectPool(catalog, roundConfig);
       dispatch({
         type: 'restart',
-        questions: createRound(pool, rng, effectiveRoundSize(roundConfig, pool.length)),
+        questions: createRound(pool, rng, {
+          size: effectiveRoundSize(roundConfig, pool.length),
+          types: roundConfig.questionTypes,
+        }),
       });
     },
     [catalog, rng],
@@ -163,7 +148,7 @@ export function FlagQuizGame({
     storageRef.current = resolved;
     const loaded = resolved ? loadConfig(resolved, knownCodes) : DEFAULT_CONFIG;
     setConfig(loaded);
-    if (startAt === 'round' && canStart(selectPool(catalog, loaded).length)) {
+    if (startAt === 'round' && !startBlocker(loaded, selectPool(catalog, loaded).length)) {
       deal(loaded);
       setPhase('playing');
     } else {
@@ -223,14 +208,16 @@ export function FlagQuizGame({
     () => (state.status === 'loading' ? [] : state.answers.map((a) => a.correct)),
     [state],
   );
-  const index = state.status === 'answering' || state.status === 'feedback' ? state.index : -1;
+  const open = state.status === 'answering' || state.status === 'feedback' ? state : undefined;
+  const index = open?.index ?? -1;
+  const pairs = open?.pairs ?? emptyPairs;
 
-  // A cada nova pergunta, leva o foco ao título para leitores de tela. Vale também para a
+  // A cada nova pergunta, leva o foco ao título para leitores de tela, ou ao campo de texto. Vale também para a
   // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
   useEffect(() => {
     // Na primeira, a folha ainda está subindo: rolar até o título tiraria a tela do lugar.
     if (phase === 'playing' && state.status === 'answering')
-      questionRef.current?.focus({ preventScroll: index === 0 });
+      (fieldRef.current ?? titleRef.current)?.focus({ preventScroll: index === 0 });
   }, [phase, index, state.status]);
 
   // No fim da rodada, "Continuar" some com o foco: ele vai para o título do resultado.
@@ -238,7 +225,7 @@ export function FlagQuizGame({
     if (phase === 'playing' && state.status === 'finished') resultRef.current?.focus();
   }, [phase, state.status]);
 
-  // Atalhos: 1–4 escolhem uma opção; Enter continua após o feedback.
+  // Atalhos: números respondem, conforme o tipo da pergunta; Enter continua após o feedback.
   useEffect(() => {
     // Com a janela de confirmação aberta ou a folha descendo, a rodada não responde.
     if (phase !== 'playing' || confirmingExit || closing) return;
@@ -247,10 +234,10 @@ export function FlagQuizGame({
       if (isTypingTarget(event.target)) return;
 
       if (state.status === 'answering' && question) {
-        const option = question.options[Number(event.key) - 1];
-        if (/^[1-9]$/.test(event.key) && option) {
+        const action = shortcutAction(question, event.key);
+        if (action) {
           event.preventDefault();
-          dispatch({ type: 'select', code: option.code });
+          dispatch(action);
         }
       } else if (state.status === 'feedback' && event.key === 'Enter') {
         // Com o foco num botão, o Enter já aciona o próprio botão.
@@ -335,6 +322,51 @@ export function FlagQuizGame({
 
   if (!question) return sheet(true, <LoadingContent spread />);
 
+  const renderQuestion = (current: Question) => {
+    const select = (code: string) => dispatch({ type: 'select', code });
+    switch (current.type) {
+      case 'flag-to-name':
+        return (
+          <FlagToNameQuestion
+            question={current}
+            answer={answer}
+            titleRef={titleRef}
+            onSelect={select}
+          />
+        );
+      case 'name-to-flag':
+        return (
+          <NameToFlagQuestion
+            question={current}
+            answer={answer}
+            titleRef={titleRef}
+            onSelect={select}
+          />
+        );
+      case 'type-name':
+        return (
+          <TypeNameQuestion
+            key={index}
+            question={current}
+            answer={answer}
+            fieldRef={fieldRef}
+            onSubmit={(text) => dispatch({ type: 'submit-text', text })}
+            onGiveUp={() => dispatch({ type: 'give-up' })}
+          />
+        );
+      case 'match-pairs':
+        return (
+          <MatchPairsQuestion
+            key={index}
+            question={current}
+            progress={pairs}
+            titleRef={titleRef}
+            onPick={(side, code) => dispatch({ type: 'pick', side, code })}
+          />
+        );
+    }
+  };
+
   const total = totalQuestions(state);
   const position = `${index + 1} de ${total}`;
 
@@ -360,44 +392,7 @@ export function FlagQuizGame({
       </header>
 
       <main className={cx('py-3 md:py-6', QUESTION_GRID)}>
-        <h1
-          ref={questionRef}
-          tabIndex={-1}
-          // A margem de rolagem cobre a bandeira, que no celular fica acima do título: ao
-          // receber o foco, ele não a deixa fora da tela.
-          className="row-start-2 text-2xl leading-tight font-bold outline-none short:text-xl max-md:scroll-mt-80 md:col-start-2 md:row-start-1 md:text-3xl lg:pb-4"
-        >
-          {QUESTION_TITLE}
-        </h1>
-
-        <div className={cx('relative', FLAG_WIDTH, FLAG_CELL)}>
-          <FlagImage
-            // key força recriar a <img>, evitando mostrar a bandeira anterior enquanto a nova carrega
-            key={question.answer.code}
-            src={flagUrl(question.answer.code)}
-            alt="Bandeira a identificar"
-          />
-          {answer && (
-            <Stamp
-              tone={answer.correct ? 'success' : 'danger'}
-              title={answer.correct ? 'Visto concedido' : 'Visto negado'}
-              detail={question.answer.name}
-              className="absolute right-0 bottom-2 md:-right-3 md:bottom-0"
-            />
-          )}
-        </div>
-
-        <div role="group" aria-label="Opções de resposta" className={OPTIONS_CELL}>
-          {question.options.map((option, i) => (
-            <OptionButton
-              key={option.code}
-              label={option.name}
-              shortcut={i + 1}
-              state={optionState(option, question, answer)}
-              onSelect={() => dispatch({ type: 'select', code: option.code })}
-            />
-          ))}
-        </div>
+        {renderQuestion(question)}
 
         {/* Reserva a altura do painel, para ele aparecer sem mexer no resto da tela. No
             celular ele é fixo e cobre também a faixa de código, que completa a reserva. */}
@@ -408,7 +403,7 @@ export function FlagQuizGame({
               className="max-md:fixed max-md:inset-x-0 max-md:bottom-0"
               variant={answer.correct ? 'success' : 'error'}
               title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
-              message={answer.correct ? undefined : `Resposta correta: ${question.answer.name}`}
+              message={feedbackMessage(answer)}
               onContinue={() => dispatch({ type: 'continue' })}
             />
           )}
@@ -440,14 +435,14 @@ function LoadingContent({ spread }: { spread: boolean }) {
       aria-label="Preparando o jogo"
       className={cx('pt-17 pb-6 md:pt-22', QUESTION_GRID)}
     >
-      <div className={cx('aspect-[4/3] rounded-xl', FLAG_WIDTH, SKELETON, FLAG_CELL)} />
+      <div className={cx('aspect-[4/3] rounded-xl', FLAG_WIDTH, SKELETON, PROMPT_CELL)} />
       <div
         className={cx(
           'row-start-2 h-7.5 rounded-button short:h-6 md:col-start-2 md:row-start-1 md:h-9',
           SKELETON,
         )}
       />
-      <div className={OPTIONS_CELL}>
+      <div className={cx('grid gap-3 short:gap-2', ANSWER_CELL)}>
         {[1, 2, 3, 4].map((n) => (
           <div key={n} className={cx('h-14 rounded-button short:h-12 md:h-15', SKELETON)} />
         ))}

@@ -19,15 +19,21 @@ function memoryStorage(): ConfigStorage & { data: Map<string, string> } {
   };
 }
 
-const stored = (value: unknown) => JSON.stringify({ version: 1, ...(value as object) });
+const stored = (value: unknown) => JSON.stringify({ version: 2, ...(value as object) });
 
-const asia: QuizConfig = { regions: ['Ásia'], sovereignOnly: true, excluded: ['JP'], size: 20 };
+const asia: QuizConfig = {
+  questionTypes: ['match-pairs'],
+  regions: ['Ásia'],
+  sovereignOnly: true,
+  excluded: ['JP'],
+  size: 20,
+};
 
 describe('armazenamento da configuração', () => {
   it('ida e volta: o que é salvo volta igual', () => {
     const storage = memoryStorage();
     saveConfig(storage, asia);
-    expect(JSON.parse(storage.data.get(CONFIG_STORAGE_KEY)!)).toEqual({ version: 1, ...asia });
+    expect(JSON.parse(storage.data.get(CONFIG_STORAGE_KEY)!)).toEqual({ version: 2, ...asia });
     expect(loadConfig(storage, knownCodes)).toEqual(asia);
   });
 
@@ -48,9 +54,27 @@ describe('armazenamento da configuração', () => {
   });
 
   it('versão desconhecida usa o padrão inteiro', () => {
-    const raw = JSON.stringify({ ...asia, version: 2 });
+    const raw = JSON.stringify({ ...asia, version: 3 });
     expect(parseStoredConfig(raw, knownCodes)).toEqual(DEFAULT_CONFIG);
     expect(parseStoredConfig(JSON.stringify(asia), knownCodes)).toEqual(DEFAULT_CONFIG);
+  });
+
+  it('versão 1, sem tipos de pergunta: mantém o resto e marca todos os tipos', () => {
+    const { questionTypes: _, ...old } = asia;
+    const raw = JSON.stringify({ version: 1, ...old });
+    expect(parseStoredConfig(raw, knownCodes)).toEqual({
+      ...asia,
+      questionTypes: DEFAULT_CONFIG.questionTypes,
+    });
+  });
+
+  it('tipos de pergunta: descarta os desconhecidos; sem nenhum válido, marca todos', () => {
+    const types = (questionTypes: unknown) =>
+      parseStoredConfig(stored({ ...asia, questionTypes }), knownCodes).questionTypes;
+    expect(types(['type-name', 'capital', 'flag-to-name'])).toEqual(['flag-to-name', 'type-name']);
+    for (const invalid of [[], ['capital'], 'type-name', null]) {
+      expect(types(invalid)).toEqual(DEFAULT_CONFIG.questionTypes);
+    }
   });
 
   it('continente desconhecido é descartado e os demais ficam', () => {

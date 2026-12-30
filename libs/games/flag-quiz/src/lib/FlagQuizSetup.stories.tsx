@@ -47,3 +47,7 @@ export const ListaAberta: Story = {
 export const Insuficiente: Story = {
   args: { config: { ...DEFAULT_CONFIG, regions: ['Antártida'] } },
 };
+
+export const SemTipos: Story = {
+  args: { config: { ...DEFAULT_CONFIG, questionTypes: [] } },
+};

@@ -1,8 +1,8 @@
 # Países — site de jogos educativos sobre países
 
 Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
-mundo. O primeiro jogo é **Bandeiras**: veja a bandeira e escolha o país entre 4
-opções, em rodadas de 10.
+mundo. O primeiro jogo é **Bandeiras**: rodadas que misturam escolher o país, escolher a
+bandeira, escrever o nome e ligar os pares.
 
 Este arquivo é a fonte das convenções para agentes e pessoas. Cada projeto tem o
 seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.

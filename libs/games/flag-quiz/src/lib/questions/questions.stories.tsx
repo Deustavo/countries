@@ -1,0 +1,151 @@
+import { getCountries, getCountry } from '@countries/countries';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
+import { CONFIG_STORAGE_KEY, type ConfigStorage } from '../config-storage';
+import { FlagQuizGame } from '../FlagQuizGame';
+import { seededRng } from '../rng';
+import type { QuestionType } from '../round';
+
+const catalog = getCountries();
+
+/** Configuração em memória só com um tipo de pergunta e, se for o caso, só alguns países. */
+function onlyType(type: QuestionType, only?: string[]): ConfigStorage {
+  const excluded = only ? catalog.map((c) => c.code).filter((c) => !only.includes(c)) : [];
+  const config = JSON.stringify({ version: 2, questionTypes: [type], excluded, size: 5 });
+  return {
+    getItem: (key) => (key === CONFIG_STORAGE_KEY ? config : null),
+    setItem: () => undefined,
+  };
+}
+
+/** Os 4 maiores nomes do catálogo. */
+const longest = [...catalog]
+  .sort((a, b) => b.name.length - a.name.length)
+  .slice(0, 4)
+  .map((c) => c.code);
+
+/** Uma rodada só de cada tipo de pergunta. "Escolher o país" está nas stories de `FlagQuizGame`. */
+const meta: Meta<typeof FlagQuizGame> = {
+  title: 'Jogos/Bandeiras/Perguntas',
+  component: FlagQuizGame,
+  parameters: { layout: 'fullscreen', surface: 'none' },
+  render: (args) => <FlagQuizGame {...args} rng={seededRng(2026)} />,
+  args: { catalog, exitHref: '#', startAt: 'round' },
+};
+export default meta;
+type Story = StoryObj<typeof FlagQuizGame>;
+
+type Canvas = ReturnType<typeof within>;
+
+function flagName(element: Element): string {
+  const src = (element.matches('img') ? element : element.querySelector('img'))?.getAttribute(
+    'src',
+  );
+  return getCountry((src ?? '').replace('/flags/', '').replace('.svg', ''))?.name ?? '';
+}
+
+const group = async (canvas: Canvas, name: string) =>
+  within(await canvas.findByRole('group', { name })).getAllByRole('button');
+
+/** Liga a bandeira ao nome dela ou, com `correct` falso, ao de outro país. */
+async function link(canvas: Canvas, index: number, correct = true) {
+  const flag = (await group(canvas, 'Bandeiras'))[index];
+  const name = (await group(canvas, 'Países')).find(
+    (b) => (b.textContent?.includes(flagName(flag)) ?? false) === correct,
+  );
+  if (!name) throw new Error('nome não encontrado');
+  await userEvent.click(flag);
+  await userEvent.click(name);
+}
+
+export const EscolherBandeira: Story = {
+  args: { storage: onlyType('name-to-flag') },
+  play: async ({ canvasElement }) => {
+    await expect(await group(within(canvasElement), 'Opções de resposta')).toHaveLength(4);
+  },
+};
+
+export const EscolherBandeiraErro: Story = {
+  args: { storage: onlyType('name-to-flag') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const options = await group(canvas, 'Opções de resposta');
+    const wrong = options.find((b) => !canvas.queryByText(flagName(b)));
+    if (!wrong) throw new Error('opção não encontrada');
+    await userEvent.click(wrong);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Você escolheu:');
+    await expect(canvas.getByText(/^Visto negado/)).toBeInTheDocument();
+  },
+};
+
+export const EscolherBandeiraNomeLongo: Story = {
+  args: { storage: onlyType('name-to-flag', longest) },
+  play: async ({ canvasElement }) => {
+    await userEvent.click((await group(within(canvasElement), 'Opções de resposta'))[0]);
+  },
+};
+
+export const EscreverNome: Story = {
+  args: { storage: onlyType('type-name') },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole('textbox')).toHaveFocus();
+  },
+};
+
+export const EscreverNomeOutroNome: Story = {
+  args: { storage: onlyType('type-name', ['NL', 'US', 'CZ', 'GB']) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = flagName(await canvas.findByRole('img', { name: 'Bandeira a identificar' }));
+    const alias = catalog.find((c) => c.name === name)?.aliases?.[0] ?? '';
+    await userEvent.type(canvas.getByRole('textbox'), `${alias}{Enter}`);
+    await expect(canvas.getByRole('status')).toHaveTextContent(`No jogo: ${name}`);
+  },
+};
+
+export const EscreverNomeErro: Story = {
+  args: { storage: onlyType('type-name') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByRole('textbox'), 'Atlântida{Enter}');
+    await expect(canvas.getByRole('status')).toHaveTextContent('Resposta correta:');
+  },
+};
+
+export const LigarParesInicio: Story = {
+  args: { storage: onlyType('match-pairs') },
+  play: async ({ canvasElement }) => {
+    await expect(await group(within(canvasElement), 'Bandeiras')).toHaveLength(4);
+  },
+};
+
+/** Dois pares ligados e uma bandeira selecionada. */
+export const LigarParesMeio: Story = {
+  args: { storage: onlyType('match-pairs') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await link(canvas, 0);
+    await link(canvas, 1);
+    await userEvent.click((await group(canvas, 'Bandeiras'))[2]);
+    await expect(canvas.getAllByRole('button', { name: /\(par [AB]\)/ })).toHaveLength(4);
+  },
+};
+
+export const LigarParesErrado: Story = {
+  args: { storage: onlyType('match-pairs') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await link(canvas, 0, false);
+    await expect(canvas.getAllByRole('button', { name: /\(par errado\)/ })).toHaveLength(2);
+  },
+};
+
+export const LigarParesFimNomesLongos: Story = {
+  args: { storage: onlyType('match-pairs', longest) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await link(canvas, 0, false);
+    for (let i = 0; i < 4; i++) await link(canvas, i);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Você errou 1 ligação');
+  },
+};

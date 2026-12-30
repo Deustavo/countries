@@ -79,7 +79,16 @@ export function FeedbackPanel({
             {message && <p>{message}</p>}
           </div>
         </div>
-        <Button ref={buttonRef} className="shrink-0" onClick={onContinue}>
+        <Button
+          ref={buttonRef}
+          className="shrink-0"
+          onClick={onContinue}
+          // O Enter que deu a resposta pode continuar pressionado quando o foco chega aqui: só
+          // um novo acionamento continua.
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && event.repeat) event.preventDefault();
+          }}
+        >
           {continueLabel}
         </Button>
       </div>

@@ -4,10 +4,13 @@ Tag Nx: `type:data`. Não importa nenhuma outra lib do workspace.
 
 Fonte de verdade única com os países e territórios usados pelos jogos. Exporta:
 
-- `type Country = { code; name; region; subregion; sovereign }`
+- `type Country = { code; name; aliases?; region; subregion; sovereign }`
 - `getCountries()` — todas as entradas, ordenadas por código
 - `getCountry(code)` — busca por código (sem diferenciar maiúsculas)
 - `flagUrl(code)` — caminho público do SVG (`/flags/<código-minúsculo>.svg`)
+- `normalizeName(text)` — forma de comparar nomes sem maiúsculas, acentos, pontuação nem
+  espaços a mais; o gerador e os jogos usam a mesma
+- `foldAccents(text)` — só tira acentos e maiúsculas (para buscas por trecho)
 
 ## Arquivos gerados — não edite à mão
 
@@ -41,6 +44,22 @@ export const nameOverrides: Record<string, string> = {
 ```
 
 Regenere e rode os testes. O script falha se dois nomes ficarem iguais.
+
+## Como acrescentar um outro nome
+
+`aliases` traz outros nomes comuns em português ("Holanda" para Países Baixos), aceitos quando
+o jogador escreve o nome. Acrescente o nome ao código em `tools/scripts/name-aliases.ts`:
+
+```ts
+export const nameAliases: Record<string, string[]> = {
+  NL: ['Holanda'],
+};
+```
+
+Regenere e rode os testes. Variações de acento, maiúsculas e pontuação já são aceitas: não as
+liste. O script falha, com o nome e as duas entradas, se um outro nome repetir qualquer nome do
+catálogo (ex.: "Irlanda" em `GB-NIR`), e também se o código não existir. Um nome que serve a
+dois países, como "Congo", não entra.
 
 ## Como adicionar uma entrada sem código ISO 3166-1
 

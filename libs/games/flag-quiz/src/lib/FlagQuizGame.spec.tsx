@@ -8,14 +8,23 @@ import { seededRng } from './rng';
 
 const catalog = getCountries();
 
-function memoryStorage(initial?: Partial<QuizConfig> & { version?: number }) {
+/** Guarda uma configuração, que por padrão só tem perguntas "Escolher o país". */
+function memoryStorage(initial?: Partial<QuizConfig>) {
   const data = new Map<string, string>();
-  if (initial) data.set(CONFIG_STORAGE_KEY, JSON.stringify({ version: 1, ...initial }));
+  const config = { version: 2, questionTypes: ['flag-to-name'], ...initial };
+  data.set(CONFIG_STORAGE_KEY, JSON.stringify(config));
   return {
     data,
     getItem: (key: string) => data.get(key) ?? null,
     setItem: (key: string, value: string) => void data.set(key, value),
   };
+}
+
+/** Nada guardado: vale a configuração padrão, com todos os tipos de pergunta. */
+function emptyStorage() {
+  const storage = memoryStorage();
+  storage.data.clear();
+  return storage;
 }
 
 /** Armazenamento bloqueado: toda operação lança. */
@@ -368,7 +377,8 @@ describe('FlagQuizGame', () => {
       expect(progress()).toHaveAttribute('aria-valuenow', '0');
       expect(screen.getByRole('heading', { name: 'Qual é o país desta bandeira?' })).toHaveFocus();
       expect(stored(storage)).toEqual({
-        version: 1,
+        version: 2,
+        questionTypes: ['flag-to-name'],
         regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
         sovereignOnly: false,
         excluded: [],
@@ -377,7 +387,7 @@ describe('FlagQuizGame', () => {
     });
 
     it('mudar a configuração sem começar não grava nada', async () => {
-      const storage = memoryStorage();
+      const storage = emptyStorage();
       const user = await renderSetup(1, storage);
       await user.click(screen.getByRole('radio', { name: '5' }));
       expect(storage.data.size).toBe(0);
@@ -465,7 +475,7 @@ describe('FlagQuizGame', () => {
         '241 bandeiras selecionadas · Rodada de 10 perguntas',
       );
       await user.click(screen.getByRole('button', { name: 'Começar' }));
-      expect(options()).toHaveLength(4);
+      expect(progress()).toHaveAttribute('aria-valuemax', '10');
     });
 
     it('sem prop storage usa o localStorage do navegador', async () => {
@@ -513,16 +523,16 @@ describe('FlagQuizGame', () => {
     });
 
     it('sem nada guardado, usa a configuração padrão e não grava', async () => {
-      const storage = memoryStorage();
+      const storage = emptyStorage();
       renderRound(storage);
-      expect(await screen.findByRole('group', { name: 'Opções de resposta' })).toBeInTheDocument();
+      expect(await screen.findByText('1 de 10')).toBeInTheDocument();
       expect(progress()).toHaveAttribute('aria-valuemax', '10');
       expect(storage.data.size).toBe(0);
     });
 
     it('armazenamento que lança: a rodada começa com a configuração padrão', async () => {
       renderRound(brokenStorage);
-      expect(await screen.findByRole('group', { name: 'Opções de resposta' })).toBeInTheDocument();
+      expect(await screen.findByText('1 de 10')).toBeInTheDocument();
       expect(progress()).toHaveAttribute('aria-valuemax', '10');
     });
 

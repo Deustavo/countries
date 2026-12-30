@@ -6,6 +6,7 @@
  * Fontes (somente em tempo de geração):
  * - world-countries (ODbL): lista de códigos, região, sub-região, independência;
  * - Intl.DisplayNames('pt-BR') + name-overrides.ts: nomes em português do Brasil;
+ * - name-aliases.ts: outros nomes aceitos para cada entrada;
  * - flag-icons (MIT): SVGs 4x3 das bandeiras.
  *
  * Saídas (versionadas):
@@ -20,6 +21,8 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeName } from '../../libs/countries/src/lib/normalize-name.ts';
+import { nameAliases } from './name-aliases.ts';
 import { nameOverrides } from './name-overrides.ts';
 
 const require = createRequire(import.meta.url);
@@ -38,6 +41,7 @@ type Country = {
   region: string;
   subregion: string;
   sovereign: boolean;
+  aliases?: string[];
 };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -141,6 +145,31 @@ function sameImage(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
+/**
+ * Acrescenta os outros nomes às entradas. Falha se um código não existir ou se, sem contar
+ * maiúsculas, acentos e pontuação, um outro nome repetir qualquer nome do catálogo.
+ */
+function addAliases(countries: Country[]) {
+  const byCode = new Map(countries.map((c) => [c.code, c]));
+  const owners = new Map(countries.map((c) => [normalizeName(c.name), c]));
+  for (const [code, aliases] of Object.entries(nameAliases)) {
+    const country = byCode.get(code);
+    if (!country) throw new Error(`Código inexistente em name-aliases.ts: ${code}`);
+    for (const alias of aliases) {
+      const key = normalizeName(alias);
+      if (!key) throw new Error(`Outro nome vazio em name-aliases.ts: ${code}`);
+      const owner = owners.get(key);
+      if (owner) {
+        throw new Error(
+          `Outro nome em conflito: "${alias}" de ${code} (${country.name}) já é um nome de ${owner.code} (${owner.name})`,
+        );
+      }
+      owners.set(key, country);
+    }
+    if (aliases.length > 0) country.aliases = aliases;
+  }
+}
+
 function main() {
   const source = require('world-countries') as SourceCountry[];
   const displayNames = new Intl.DisplayNames('pt-BR', { type: 'region', fallback: 'none' });
@@ -184,6 +213,7 @@ function main() {
     if (names.has(country.name)) throw new Error(`Nome duplicado: ${country.name}`);
     names.add(country.name);
   }
+  addAliases(kept.map((k) => k.country));
 
   writeFileSync(
     outJson,

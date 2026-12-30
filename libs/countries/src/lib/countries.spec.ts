@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { flagUrl, getCountries, getCountry } from './countries';
+import { normalizeName } from './normalize-name';
 
 // Lista oficial dos 193 Estados-membros da ONU (independente da fonte de geração).
 const UN_MEMBERS =
@@ -60,6 +61,19 @@ describe('catálogo de países', () => {
     expect(new Set(codes).size).toBe(countries.length);
     expect(new Set(names).size).toBe(countries.length);
     expect(names.every((n) => n.trim().length > 0)).toBe(true);
+  });
+
+  it('traz outros nomes comuns, e só em quem tem', () => {
+    expect(getCountry('NL')?.aliases).toContain('Holanda');
+    expect(getCountry('US')?.aliases).toContain('EUA');
+    expect(getCountry('CZ')?.aliases).toContain('República Tcheca');
+    expect(getCountry('BR')).toBeDefined();
+    expect(getCountry('BR')).not.toHaveProperty('aliases');
+  });
+
+  it('nenhum nome, principal ou não, serve a duas entradas', () => {
+    const names = countries.flatMap((c) => [c.name, ...(c.aliases ?? [])]).map(normalizeName);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   });
 
   it('toda entrada tem região e indicação de soberania', () => {

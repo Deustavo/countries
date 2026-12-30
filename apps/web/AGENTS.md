@@ -21,7 +21,7 @@ componentes visuais e dados ficam nas libs.
 | `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizGame` com `startAt="setup"`: abre na configuração da rodada                                     |
 
 - As duas rotas do jogo são estáticas e usam o mesmo catálogo reduzido (`code`, `name`,
-  `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
+  `aliases`, `region`, `sovereign`), montado em `src/app/jogos/bandeiras/catalog.ts`.
 - Páginas são Server Components; a tela do jogo é um Client Component que vem da lib.
 - Server Component → Client Component: só props serializáveis (dados, strings).
   Por isso o jogo recebe `catalog` e `exitHref`, e não funções ou `<Link>`.
@@ -64,7 +64,7 @@ export const games: GameEntry[] = [
     slug: 'bandeiras',
     title: 'Bandeiras',
     description:
-      'Veja a bandeira e escolha o país certo. Escolha os continentes e o tamanho da rodada.',
+      'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     previewFlags: ['br', 'jp', 'ke', 'gb-sct'],
     configurable: true,
   },

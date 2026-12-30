@@ -34,6 +34,8 @@ const chip = (name: string) =>
   within(screen.getByRole('group', { name: 'Continentes' })).getByRole('checkbox', {
     name: new RegExp(`^${name}(\\s|\\(|$)`),
   });
+const typesGroup = () => screen.getByRole('group', { name: 'Tipos de pergunta' });
+const typeChip = (name: string) => within(typesGroup()).getByRole('checkbox', { name });
 const summary = () => screen.getByText(/bandeiras? selecionadas?|Selecione pelo menos/);
 const startButton = () => screen.getByRole('button', { name: 'Começar' });
 const flagList = () => screen.getByRole('group', { name: 'Bandeiras' });
@@ -81,6 +83,40 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
       'false',
     );
     expect(screen.getByRole('radio', { name: '10' })).toBeChecked();
+  });
+
+  it('tipos de pergunta: os quatro vêm marcados, em ordem fixa, num grupo rotulado', () => {
+    renderSetup();
+    const chips = within(typesGroup()).getAllByRole('checkbox');
+    expect(chips.map((c) => c.closest('label')?.textContent)).toEqual([
+      'Escolher o país',
+      'Escolher a bandeira',
+      'Escrever o nome',
+      'Ligar os pares',
+    ]);
+    for (const c of chips) expect(c).toBeChecked();
+  });
+
+  it('desmarcar e remarcar um tipo mantém a ordem fixa', async () => {
+    const { user, changes } = renderSetup();
+    await user.click(typeChip('Escolher o país'));
+    expect(changes.at(-1)?.questionTypes).toEqual(['name-to-flag', 'type-name', 'match-pairs']);
+    await user.click(typeChip('Escolher o país'));
+    expect(changes.at(-1)?.questionTypes).toEqual(DEFAULT_CONFIG.questionTypes);
+  });
+
+  it('nenhum tipo marcado bloqueia "Começar" com a mensagem', async () => {
+    const { user, onStart } = renderSetup({ questionTypes: ['type-name'] });
+    await user.click(typeChip('Escrever o nome'));
+    expect(summary()).toHaveTextContent('Selecione pelo menos um tipo de pergunta para começar');
+    expect(startButton()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(startButton());
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('sem tipos e sem bandeiras suficientes, a mensagem é a das bandeiras', () => {
+    renderSetup({ questionTypes: [], regions: ['Antártida'] });
+    expect(summary()).toHaveTextContent('Selecione pelo menos 4 bandeiras para começar');
   });
 
   it('cada continente mostra quantas bandeiras traz, considerando a soberania', async () => {

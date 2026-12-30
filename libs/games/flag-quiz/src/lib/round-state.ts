@@ -1,56 +1,190 @@
+import { isAcceptedName } from './answer-text';
 import type { Question, QuizCountry } from './round';
+
+/** Colunas de "Ligar os pares". */
+export type PairSide = 'flag' | 'name';
+
+/** Andamento de "Ligar os pares"; nos outros tipos, fica sempre vazio. */
+export type PairsProgress = {
+  selected?: { side: PairSide; code: string };
+  /** Códigos dos pares certos, na ordem em que foram ligados. */
+  matched: string[];
+  /** Só as tentativas erradas. */
+  attempts: { flagCode: string; nameCode: string }[];
+  /** Se a última tentativa errada ainda deve aparecer: até a próxima ação do usuário. */
+  showLastError: boolean;
+};
+
+export type AnswerResponse =
+  /** Opção escolhida, nos dois tipos de escolha. */
+  | { selectedCode: string }
+  /** Texto escrito; vazio para "Não sei". */
+  | { text: string }
+  /** Quantos pares errados foram tentados. */
+  | { mistakes: number };
 
 export type AnswerRecord = {
   question: Question;
-  selectedCode: string;
   correct: boolean;
+  response: AnswerResponse;
+  /** Países para a revisão do resultado; pode ter repetidos. */
+  review: QuizCountry[];
+};
+
+type OpenRound = {
+  questions: Question[];
+  index: number;
+  answers: AnswerRecord[];
+  pairs: PairsProgress;
 };
 
 export type RoundState =
   /** Antes do primeiro sorteio (no servidor e antes de montar no cliente). */
   | { status: 'loading' }
-  | { status: 'answering'; questions: Question[]; index: number; answers: AnswerRecord[] }
-  | { status: 'feedback'; questions: Question[]; index: number; answers: AnswerRecord[] }
+  | ({ status: 'answering' } & OpenRound)
+  | ({ status: 'feedback' } & OpenRound)
   | { status: 'finished'; questions: Question[]; answers: AnswerRecord[] };
 
-export type RoundAction =
+/** Ações que respondem à pergunta, no todo ou em parte. */
+export type AnswerAction =
   | { type: 'select'; code: string }
-  | { type: 'continue' }
-  | { type: 'restart'; questions: Question[] };
+  | { type: 'submit-text'; text: string }
+  | { type: 'give-up' }
+  | { type: 'pick'; side: PairSide; code: string };
+
+export type RoundAction =
+  AnswerAction | { type: 'continue' } | { type: 'restart'; questions: Question[] };
 
 export const initialRoundState: RoundState = { status: 'loading' };
 
+export const emptyPairs: PairsProgress = { matched: [], attempts: [], showLastError: false };
+
+type AnsweringState = Extract<RoundState, { status: 'answering' }>;
+
+/** Registra a resposta da pergunta atual e passa para `feedback`. */
+function respond(
+  state: AnsweringState,
+  correct: boolean,
+  response: AnswerResponse,
+  review?: QuizCountry[],
+): RoundState {
+  const question = state.questions[state.index];
+  const record: AnswerRecord = {
+    question,
+    correct,
+    response,
+    review: review ?? (correct ? [] : [question.answer]),
+  };
+  return { ...state, status: 'feedback', answers: [...state.answers, record] };
+}
+
+/** Seleciona um item de "Ligar os pares" ou, com um de cada coluna, avalia o par. */
+function pick(state: AnsweringState, side: PairSide, code: string): RoundState {
+  const question = state.questions[state.index];
+  if (question.type !== 'match-pairs') return state;
+  const { selected, matched, attempts } = state.pairs;
+  const byCode = new Map(question.flags.map((c) => [c.code, c]));
+  if (!byCode.has(code) || matched.includes(code)) return state;
+
+  if (!selected || selected.side === side) {
+    const undo = selected?.code === code;
+    return {
+      ...state,
+      pairs: {
+        matched,
+        attempts,
+        selected: undo ? undefined : { side, code },
+        showLastError: false,
+      },
+    };
+  }
+
+  if (selected.code !== code) {
+    const attempt =
+      side === 'name'
+        ? { flagCode: selected.code, nameCode: code }
+        : { flagCode: code, nameCode: selected.code };
+    return {
+      ...state,
+      pairs: { matched, attempts: [...attempts, attempt], showLastError: true },
+    };
+  }
+
+  const next: AnsweringState = {
+    ...state,
+    pairs: { matched: [...matched, code], attempts, showLastError: false },
+  };
+  if (next.pairs.matched.length < question.flags.length) return next;
+  const review = attempts
+    .flatMap((a) => [byCode.get(a.flagCode), byCode.get(a.nameCode)])
+    .filter((c) => c !== undefined);
+  return respond(next, attempts.length === 0, { mistakes: attempts.length }, review);
+}
+
 /**
  * Máquina de estados da rodada: `answering` → `feedback` → (`answering` | `finished`).
- * `restart` começa uma rodada nova a partir de qualquer estado. Ações fora do
- * estado esperado são ignoradas (retornam o mesmo estado).
+ * `restart` começa uma rodada nova a partir de qualquer estado. Ações fora do estado
+ * esperado, ou que não combinam com o tipo da pergunta, retornam o mesmo estado.
  */
 export function roundReducer(state: RoundState, action: RoundAction): RoundState {
-  switch (action.type) {
-    case 'restart':
-      return { status: 'answering', questions: action.questions, index: 0, answers: [] };
-
-    case 'select': {
-      if (state.status !== 'answering') return state;
-      const question = state.questions[state.index];
-      if (!question.options.some((o) => o.code === action.code)) return state;
-      const record: AnswerRecord = {
-        question,
-        selectedCode: action.code,
-        correct: action.code === question.answer.code,
-      };
-      return { ...state, status: 'feedback', answers: [...state.answers, record] };
-    }
-
-    case 'continue': {
-      if (state.status !== 'feedback') return state;
-      const next = state.index + 1;
-      if (next >= state.questions.length) {
-        return { status: 'finished', questions: state.questions, answers: state.answers };
-      }
-      return { ...state, status: 'answering', index: next };
-    }
+  if (action.type === 'restart') {
+    return {
+      status: 'answering',
+      questions: action.questions,
+      index: 0,
+      answers: [],
+      pairs: emptyPairs,
+    };
   }
+
+  if (action.type === 'continue') {
+    if (state.status !== 'feedback') return state;
+    const next = state.index + 1;
+    if (next >= state.questions.length) {
+      return { status: 'finished', questions: state.questions, answers: state.answers };
+    }
+    return { ...state, status: 'answering', index: next, pairs: emptyPairs };
+  }
+
+  if (state.status !== 'answering') return state;
+  const question = state.questions[state.index];
+
+  switch (action.type) {
+    case 'select':
+      if (question.type !== 'flag-to-name' && question.type !== 'name-to-flag') return state;
+      if (!question.options.some((o) => o.code === action.code)) return state;
+      return respond(state, action.code === question.answer.code, { selectedCode: action.code });
+
+    case 'submit-text': {
+      const text = action.text.trim();
+      if (question.type !== 'type-name' || text === '') return state;
+      return respond(state, isAcceptedName(question.answer, text), { text });
+    }
+
+    case 'give-up':
+      return question.type === 'type-name' ? respond(state, false, { text: '' }) : state;
+
+    case 'pick':
+      return pick(state, action.side, action.code);
+  }
+}
+
+/**
+ * Ação do atalho numérico na pergunta: 1–4 escolhem uma opção; em "Ligar os pares", 1–4 são
+ * as bandeiras e 5–8, os nomes. Nada se a tecla não servir.
+ */
+export function shortcutAction(question: Question, key: string): AnswerAction | undefined {
+  if (!/^[1-9]$/.test(key)) return undefined;
+  const position = Number(key) - 1;
+  if (question.type === 'type-name') return undefined;
+  if (question.type === 'match-pairs') {
+    const { flags, names } = question;
+    const side = position < flags.length ? 'flag' : 'name';
+    const country = [...flags, ...names][position];
+    return country && { type: 'pick', side, code: country.code };
+  }
+  const option = question.options[position];
+  return option && { type: 'select', code: option.code };
 }
 
 export function currentQuestion(state: RoundState): Question | undefined {
@@ -72,10 +206,11 @@ export function correctCount(state: RoundState): number {
   return state.status === 'loading' ? 0 : state.answers.filter((a) => a.correct).length;
 }
 
+/** Países para revisar, uma vez cada, na ordem em que apareceram. */
 export function wrongAnswers(state: RoundState): QuizCountry[] {
-  return state.status === 'loading'
-    ? []
-    : state.answers.filter((a) => !a.correct).map((a) => a.question.answer);
+  if (state.status === 'loading') return [];
+  const review = state.answers.flatMap((a) => a.review);
+  return [...new Map(review.map((c) => [c.code, c])).values()];
 }
 
 export function totalQuestions(state: RoundState): number {

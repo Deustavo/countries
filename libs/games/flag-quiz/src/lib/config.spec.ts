@@ -1,6 +1,5 @@
 import { getCountries } from '@countries/countries';
 import {
-  canStart,
   DEFAULT_CONFIG,
   effectiveRoundSize,
   filterCandidates,
@@ -10,6 +9,7 @@ import {
   regionCounts,
   REGIONS,
   selectPool,
+  startBlocker,
 } from './config';
 
 const catalog = getCountries();
@@ -20,8 +20,9 @@ const config = (overrides: Partial<QuizConfig>): QuizConfig => ({
 const codes = (list: readonly { code: string }[]) => list.map((c) => c.code);
 
 describe('configuração da rodada', () => {
-  it('o padrão marca os 6 continentes, sem filtro, sem exclusões e tamanho 10', () => {
+  it('o padrão marca todos os tipos de pergunta e os 6 continentes, sem filtro, sem exclusões e tamanho 10', () => {
     expect(DEFAULT_CONFIG).toEqual({
+      questionTypes: ['flag-to-name', 'name-to-flag', 'type-name', 'match-pairs'],
       regions: ['África', 'Américas', 'Ásia', 'Europa', 'Oceania', 'Antártida'],
       sovereignOnly: false,
       excluded: [],
@@ -79,9 +80,17 @@ describe('configuração da rodada', () => {
 
   it('só começa com pelo menos 4 bandeiras', () => {
     expect(MIN_POOL_SIZE).toBe(4);
-    expect(canStart(3)).toBe(false);
-    expect(canStart(4)).toBe(true);
-    expect(canStart(selectPool(catalog, config({ regions: ['Antártida'] })).length)).toBe(false);
+    expect(startBlocker(DEFAULT_CONFIG, 3)).toBe('pool');
+    expect(startBlocker(DEFAULT_CONFIG, 4)).toBeUndefined();
+    const antarctica = config({ regions: ['Antártida'] });
+    expect(startBlocker(antarctica, selectPool(catalog, antarctica).length)).toBe('pool');
+  });
+
+  it('só começa com algum tipo de pergunta; a falta de bandeiras é avisada antes', () => {
+    const none = config({ questionTypes: [] });
+    expect(startBlocker(none, 4)).toBe('types');
+    expect(startBlocker(none, 3)).toBe('pool');
+    expect(startBlocker(config({ questionTypes: ['type-name'] }), 4)).toBeUndefined();
   });
 
   it('conta as bandeiras por continente, com e sem o filtro de soberania', () => {

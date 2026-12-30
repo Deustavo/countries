@@ -39,12 +39,24 @@ A configuração, a pergunta e o resultado SHALL ser exibidos sobre uma página 
 Em telas a partir de 768 px de largura, a pergunta e o resultado SHALL usar uma página dupla, com uma dobra no centro. Em telas menores, o conteúdo SHALL ficar em uma página única, sem dobra. Nenhuma tela MUST ter rolagem horizontal.
 
 #### Scenario: Pergunta no desktop
-- **WHEN** a pergunta é exibida em uma tela de 1280 px de largura
-- **THEN** a bandeira fica na página esquerda, e o título e as opções ficam na direita
+- **WHEN** uma pergunta de "Escolher o país" ou "Escrever o nome" é exibida em uma tela de 1280 px de largura
+- **THEN** a bandeira fica na página esquerda, e o título e as opções, ou o campo de texto, ficam na direita
+
+#### Scenario: Escolher a bandeira no desktop
+- **WHEN** uma pergunta de "Escolher a bandeira" é exibida em uma tela de 1280 px de largura
+- **THEN** o nome do país fica na página esquerda, e o título e as 4 bandeiras, em duas linhas de duas, ficam na direita
+
+#### Scenario: Ligar os pares no desktop
+- **WHEN** uma pergunta de "Ligar os pares" é exibida em uma tela de 1280 px de largura
+- **THEN** a coluna de bandeiras fica na página esquerda, e a coluna de nomes, na direita
 
 #### Scenario: Pergunta no celular
-- **WHEN** a pergunta é exibida em uma tela de 412 px de largura
-- **THEN** a bandeira, o título e as opções ficam em uma coluna, sem dobra e sem rolagem horizontal
+- **WHEN** uma pergunta de "Escolher o país" ou "Escrever o nome" é exibida em uma tela de 412 px de largura
+- **THEN** a bandeira, o título e as opções, ou o campo de texto, ficam em uma coluna, sem dobra e sem rolagem horizontal
+
+#### Scenario: Ligar os pares no celular
+- **WHEN** uma pergunta de "Ligar os pares" é exibida em uma tela de 412 px de largura
+- **THEN** as bandeiras e os nomes ficam em duas colunas lado a lado, sem dobra e sem rolagem horizontal
 
 #### Scenario: Tela estreita
 - **WHEN** qualquer página do site é exibida em uma tela de 320 px de largura
@@ -60,3 +72,43 @@ Brasão, linhas do papel, dobra, carimbo e faixa de código SHALL ser decorativo
 #### Scenario: Informação do carimbo
 - **WHEN** o carimbo aparece depois de uma resposta
 - **THEN** o resultado e o país correto também estão disponíveis em texto acessível fora do carimbo
+
+### Requirement: Folha destacada do fundo
+A folha de papel SHALL se distinguir do fundo do site nos dois temas, por um contorno e por um tom diferente do fundo.
+
+#### Scenario: Jogo no tema claro
+- **WHEN** o usuário abre o jogo no tema claro
+- **THEN** as bordas da folha são visíveis sobre o fundo, em todos os lados
+
+### Requirement: Folha que sobe ao abrir
+Ao abrir a configuração ou uma rodada, a folha de papel SHALL subir a partir de baixo da tela até o seu lugar, uma única vez e sem criar rolagem.
+
+#### Scenario: Abrir uma rodada
+- **WHEN** o usuário aciona "Jogar" na página inicial
+- **THEN** a folha sobe até o lugar, com a pergunta nela
+
+#### Scenario: Da última pergunta ao resultado
+- **WHEN** o usuário continua depois da última pergunta
+- **THEN** o resultado aparece na mesma folha, que não se move
+
+### Requirement: Folha que desce ao fechar
+Ao sair do jogo ou trocar de tela, a folha SHALL descer até sair da tela, e a próxima etapa MUST começar somente depois disso. Enquanto desce, a folha não responde a ações.
+
+#### Scenario: Trocar de tela
+- **WHEN** o usuário aciona "Começar", "Jogar novamente" ou "Mudar configuração"
+- **THEN** a folha atual desce e, depois, a folha da próxima tela sobe
+
+#### Scenario: Sair do jogo
+- **WHEN** o usuário sai para a página inicial
+- **THEN** a folha desce e, depois, a página inicial abre
+
+#### Scenario: Voltar pelo navegador
+- **WHEN** o usuário sai do jogo e volta com o botão do navegador
+- **THEN** a folha está visível
+
+### Requirement: Folha com movimento reduzido
+Quando o sistema do usuário pede movimento reduzido, as telas de jogo MUST abrir e fechar imediatamente, sem animação.
+
+#### Scenario: Preferência ativa
+- **WHEN** o usuário com movimento reduzido aciona "Começar"
+- **THEN** a pergunta aparece imediatamente

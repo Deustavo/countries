@@ -1,14 +1,25 @@
 import type { Region } from '@countries/countries';
 import { DEFAULT_CONFIG, type QuizConfig, REGIONS, ROUND_SIZE_OPTIONS } from './config';
+import { QUESTION_TYPES, type QuestionType } from './round';
 
-/** Chave no `localStorage`; valor: JSON `{ version: 1, regions, sovereignOnly, excluded, size }`. */
+/**
+ * Chave no `localStorage`; valor: JSON
+ * `{ version: 2, questionTypes, regions, sovereignOnly, excluded, size }`.
+ */
 export const CONFIG_STORAGE_KEY = 'countries:flag-quiz:config';
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
+/** A versão 1 é igual, só sem `questionTypes`: quem a tem guardada fica com todos os tipos. */
+const READABLE_VERSIONS: readonly unknown[] = [1, STORAGE_VERSION];
 
 export type ConfigStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseQuestionTypes(value: unknown): QuestionType[] {
+  const types = Array.isArray(value) ? QUESTION_TYPES.filter((t) => value.includes(t)) : [];
+  return types.length > 0 ? types : [...DEFAULT_CONFIG.questionTypes];
 }
 
 function parseRegions(value: unknown): Region[] {
@@ -36,9 +47,10 @@ export function parseStoredConfig(raw: string | null, knownCodes: ReadonlySet<st
   } catch {
     return DEFAULT_CONFIG;
   }
-  if (!isRecord(data) || data.version !== STORAGE_VERSION) return DEFAULT_CONFIG;
+  if (!isRecord(data) || !READABLE_VERSIONS.includes(data.version)) return DEFAULT_CONFIG;
 
   return {
+    questionTypes: parseQuestionTypes(data.questionTypes),
     regions: parseRegions(data.regions),
     sovereignOnly:
       typeof data.sovereignOnly === 'boolean' ? data.sovereignOnly : DEFAULT_CONFIG.sovereignOnly,

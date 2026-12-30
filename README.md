@@ -1,8 +1,8 @@
 # Países
 
 Jogos curtos, no estilo Duolingo, para aprender sobre os países do mundo. O primeiro
-é **Bandeiras**: aparece uma bandeira, você escolhe o país entre 4 opções e recebe
-feedback na hora, em rodadas de 10 perguntas. O catálogo tem 241 países, territórios
+é **Bandeiras**: rodadas que misturam escolher o país, escolher a bandeira, escrever o
+nome e ligar os pares, com feedback na hora. O catálogo tem 241 países, territórios
 e as nações do Reino Unido, com nomes em português do Brasil.
 
 ## Como rodar

@@ -1,5 +1,6 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 
 const options = (page: Page) =>
@@ -52,6 +53,7 @@ function feedbackText(correct: boolean): string {
 
 test.describe('jogo de bandeiras', () => {
   test.beforeEach(async ({ page }) => {
+    await storeGameConfig(page);
     await page.goto('/jogos/bandeiras');
     await expect(options(page)).toHaveCount(4);
     // O foco no título indica que os atalhos de teclado também já estão ativos.
@@ -224,10 +226,7 @@ test.describe('celulares pequenos', () => {
     const excluded = getCountries()
       .filter((c) => c.name.length > 10)
       .map((c) => c.code);
-    await page.addInitScript(
-      (value) => localStorage.setItem('countries:flag-quiz:config', value),
-      JSON.stringify({ version: 1, excluded, size: 5 }),
-    );
+    await storeGameConfig(page, { excluded, size: 5 });
   });
 
   for (const [width, height] of [
@@ -267,6 +266,7 @@ test.describe('sem rolagem horizontal', () => {
 
   for (const width of [320, 768, 1280]) {
     test(`pergunta, resultado e configuração em ${width} px`, async ({ page }) => {
+      await storeGameConfig(page);
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/jogos/bandeiras');
       await expect(options(page)).toHaveCount(4);
@@ -312,11 +312,8 @@ test.describe('nomes mais longos do catálogo', () => {
   test.beforeEach(async ({ page }) => {
     // Só os 4 maiores nomes no conjunto: toda pergunta os mostra, e a rodada passa por todos.
     const byLength = [...getCountries()].sort((a, b) => b.name.length - a.name.length);
-    const config = { version: 1, excluded: byLength.slice(4).map((c) => c.code), size: 'all' };
-    await page.addInitScript(
-      (value) => localStorage.setItem('countries:flag-quiz:config', value),
-      JSON.stringify(config),
-    );
+    const excluded = byLength.slice(4).map((c) => c.code);
+    await storeGameConfig(page, { excluded, size: 'all' });
   });
 
   for (const width of [768, 1024, 1280]) {
