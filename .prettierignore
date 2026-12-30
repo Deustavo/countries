@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.next
+.nx
+storybook-static
+openspec
+libs/countries/src/data/countries.json
+apps/web/public/flags
+package-lock.json
+tmp
+.agents
+.claude
+.vscode

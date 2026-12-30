@@ -1,0 +1,6 @@
+@import '@fontsource-variable/nunito/wght.css';
+@import 'tailwindcss';
+@import '../../../../libs/ui/src/styles/theme.css';
+
+/* Faz o Tailwind encontrar as classes usadas nas libs */
+@source '../../../../libs';

@@ -1,0 +1,17 @@
+node_modules
+dist
+tmp
+out-tsc
+coverage
+.nx/cache
+.nx/workspace-data
+.next
+storybook-static
+test-results
+playwright-report
+*.tsbuildinfo
+.env*.local
+vitest.config.*.timestamp*
+.vitest
+
+*storybook.log

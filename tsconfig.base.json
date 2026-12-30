@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "paths": {
+      "@countries/ui": ["./libs/ui/src/index.ts"],
+      "@countries/countries": ["./libs/countries/src/index.ts"],
+      "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

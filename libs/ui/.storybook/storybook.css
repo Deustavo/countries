@@ -1,0 +1,6 @@
+@import '@fontsource-variable/nunito/wght.css';
+@import 'tailwindcss';
+@import '../src/styles/theme.css';
+
+@source '../src';
+@source '../../games';

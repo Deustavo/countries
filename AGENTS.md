@@ -1,0 +1,111 @@
+# Países — site de jogos educativos sobre países
+
+Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
+mundo. O primeiro jogo é **Bandeiras**: veja a bandeira e escolha o país entre 4
+opções, em rodadas de 10.
+
+Este arquivo é a fonte das convenções para agentes e pessoas. Cada projeto tem o
+seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
+
+## Mapa de projetos
+
+| Projeto Nx  | Pasta                  | Tag            | O que é                                                           | Detalhes                                                         |
+| ----------- | ---------------------- | -------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `web`       | `apps/web`             | `type:app`     | Next.js (App Router): rotas, layout, registro de jogos            | [apps/web/AGENTS.md](apps/web/AGENTS.md)                         |
+| `web-e2e`   | `apps/web-e2e`         | `type:e2e`     | Testes Playwright do fluxo completo                               | —                                                                |
+| `ui`        | `libs/ui`              | `type:ui`      | Design system + Storybook (único, carrega também `libs/games/*`)  | [libs/ui/AGENTS.md](libs/ui/AGENTS.md)                           |
+| `countries` | `libs/countries`       | `type:data`    | Catálogo gerado de países/bandeiras + helpers                     | [libs/countries/AGENTS.md](libs/countries/AGENTS.md)             |
+| `flag-quiz` | `libs/games/flag-quiz` | `type:feature` | Lógica pura + tela do jogo de bandeiras (modelo para novos jogos) | [libs/games/flag-quiz/AGENTS.md](libs/games/flag-quiz/AGENTS.md) |
+
+Outras pastas: `tools/scripts/` (gerador do catálogo), `openspec/` (specs e mudanças).
+
+Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
+`@countries/countries`, `@countries/flag-quiz`.
+
+## Regras de dependência
+
+O `@nx/enforce-module-boundaries` (em `eslint.config.mjs`) faz o lint falhar se
+estas regras forem quebradas:
+
+```
+type:app     → type:feature, type:ui, type:data
+type:feature → type:ui, type:data
+type:ui      → (nada interno)   componentes sem lógica de domínio
+type:data    → (nada interno)
+type:e2e     → type:data
+```
+
+Novo jogo = nova lib `libs/games/<nome>` (`type:feature`) + entrada em
+`apps/web/src/games.ts` + rota `apps/web/src/app/jogos/<slug>`.
+
+## Stack
+
+Nx 24 · npm workspaces · Next.js 16 · React 19 · TypeScript (estrito) ·
+Tailwind CSS v4 · Vitest + Testing Library · Storybook 11 (React + Vite, a11y) ·
+Playwright · ESLint (flat config) · Prettier.
+
+## Comandos
+
+```bash
+npm install                     # instala tudo (Node 24)
+
+npx nx dev web                  # site em http://localhost:3000
+npx nx storybook ui             # Storybook em http://localhost:6006
+
+npx nx run-many -t lint         # lint de todos os projetos
+npx nx run-many -t test         # testes unitários (Vitest)
+npx nx build web                # build de produção
+npx nx e2e web-e2e              # Playwright (sobe o dev server)
+npx nx test-storybook ui        # roda as stories no Chromium, com checagem de a11y
+npx nx build-storybook ui       # Storybook estático
+
+npx nx run countries:generate   # regenera catálogo + SVGs das bandeiras
+npx nx graph                    # grafo de dependências entre projetos
+```
+
+Atalhos npm: `npm run dev | build | lint | test | e2e | storybook | check`.
+Antes do primeiro `e2e` ou `test-storybook`, rode `npx playwright install chromium`.
+
+## Convenções
+
+- **Idioma:** todo texto de interface, documentação e artefatos OpenSpec em pt-BR.
+  Código (identificadores) em inglês.
+- **Lógica pura separada da UI;** aleatoriedade injetável (`rng`) para testes
+  determinísticos. Veja `libs/games/flag-quiz/AGENTS.md`.
+- **Componentes de UI:** genéricos, com story para cada variação e teste. Veja
+  `libs/ui/AGENTS.md`.
+- **Acessibilidade:** elementos nativos, nome acessível, operável por teclado,
+  `motion-safe:`/`motion-reduce:` nas animações, contraste ≥ 4.5:1.
+- **Arquivos gerados** (`libs/countries/src/data/countries.json`,
+  `apps/web/public/flags/*.svg`) são versionados e só mudam via
+  `npx nx run countries:generate`.
+- Formatação: Prettier (`.prettierrc`), `.editorconfig`. Exports nomeados; sem
+  `export default`, exceto onde o framework exige (páginas Next, configs, stories).
+
+## Fluxo de trabalho (OpenSpec)
+
+Mudanças de comportamento passam pelo OpenSpec (`openspec/`):
+
+1. **propose:** cria `openspec/changes/<nome>/` com `proposal.md`, `design.md`,
+   `specs/` (deltas) e `tasks.md`. Skill: `openspec-propose`.
+2. **apply:** implementa as tarefas de `tasks.md`, marcando `- [x]` cada uma ao
+   concluir. Skill: `openspec-apply-change`.
+3. **archive:** com tudo pronto e verificado, arquiva a mudança e incorpora os
+   deltas em `openspec/specs/`. Skill: `openspec-archive-change`.
+
+```bash
+openspec list                         # mudanças ativas
+openspec status --change <nome>
+openspec validate <nome> --strict
+```
+
+## Definição de pronto
+
+Uma tarefa ou mudança só está pronta quando:
+
+- [ ] o comportamento das specs está implementado (sem "deixar para depois" calado);
+- [ ] `npx nx run-many -t lint test build` passa;
+- [ ] `npx nx e2e web-e2e` passa, e fluxos novos de usuário têm teste e2e;
+- [ ] componentes novos de UI têm story para cada variação, e `npx nx test-storybook ui` passa;
+- [ ] o `AGENTS.md` afetado está atualizado (comandos, passos, regras);
+- [ ] `openspec validate <nome> --strict` passa e as tarefas estão marcadas em `tasks.md`.

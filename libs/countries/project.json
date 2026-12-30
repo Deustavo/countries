@@ -1,0 +1,14 @@
+{
+  "name": "countries",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/countries/src",
+  "projectType": "library",
+  "tags": ["type:data"],
+  "targets": {
+    "generate": {
+      "command": "node tools/scripts/generate-countries.ts",
+      "options": { "cwd": "{workspaceRoot}" },
+      "cache": false
+    }
+  }
+}

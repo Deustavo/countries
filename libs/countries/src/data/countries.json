@@ -1,0 +1,1689 @@
+[
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "AE",
+    "name": "Emirados Árabes Unidos",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "AF",
+    "name": "Afeganistão",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "AG",
+    "name": "Antígua e Barbuda",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "AI",
+    "name": "Anguila",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "AL",
+    "name": "Albânia",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "AM",
+    "name": "Armênia",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "AQ",
+    "name": "Antártida",
+    "region": "Antártida",
+    "subregion": "",
+    "sovereign": false
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "AS",
+    "name": "Samoa Americana",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "AT",
+    "name": "Áustria",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "AU",
+    "name": "Austrália",
+    "region": "Oceania",
+    "subregion": "Austrália e Nova Zelândia",
+    "sovereign": true
+  },
+  {
+    "code": "AW",
+    "name": "Aruba",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "AX",
+    "name": "Ilhas Åland",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijão",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "BA",
+    "name": "Bósnia e Herzegovina",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "BE",
+    "name": "Bélgica",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "BG",
+    "name": "Bulgária",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "BH",
+    "name": "Bahrein",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "BM",
+    "name": "Bermudas",
+    "region": "Américas",
+    "subregion": "América do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "BO",
+    "name": "Bolívia",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "BR",
+    "name": "Brasil",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "BT",
+    "name": "Butão",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "BW",
+    "name": "Botsuana",
+    "region": "África",
+    "subregion": "África Austral",
+    "sovereign": true
+  },
+  {
+    "code": "BY",
+    "name": "Bielorrússia",
+    "region": "Europa",
+    "subregion": "Europa Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "CA",
+    "name": "Canadá",
+    "region": "Américas",
+    "subregion": "América do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "CC",
+    "name": "Ilhas Cocos (Keeling)",
+    "region": "Oceania",
+    "subregion": "Austrália e Nova Zelândia",
+    "sovereign": false
+  },
+  {
+    "code": "CD",
+    "name": "República Democrática do Congo",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "CF",
+    "name": "República Centro-Africana",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "CG",
+    "name": "República do Congo",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "CH",
+    "name": "Suíça",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "CI",
+    "name": "Costa do Marfim",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "CK",
+    "name": "Ilhas Cook",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "CM",
+    "name": "Camarões",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "CO",
+    "name": "Colômbia",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "CV",
+    "name": "Cabo Verde",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "CX",
+    "name": "Ilha do Natal",
+    "region": "Oceania",
+    "subregion": "Austrália e Nova Zelândia",
+    "sovereign": false
+  },
+  {
+    "code": "CY",
+    "name": "Chipre",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "CZ",
+    "name": "Tchéquia",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "DE",
+    "name": "Alemanha",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "DJ",
+    "name": "Djibuti",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "DK",
+    "name": "Dinamarca",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "DO",
+    "name": "República Dominicana",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "DZ",
+    "name": "Argélia",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "EC",
+    "name": "Equador",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "EE",
+    "name": "Estônia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "EG",
+    "name": "Egito",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "EH",
+    "name": "Saara Ocidental",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "ER",
+    "name": "Eritreia",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "ES",
+    "name": "Espanha",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "ET",
+    "name": "Etiópia",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "FI",
+    "name": "Finlândia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "region": "Oceania",
+    "subregion": "Melanésia",
+    "sovereign": true
+  },
+  {
+    "code": "FK",
+    "name": "Ilhas Malvinas",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": false
+  },
+  {
+    "code": "FM",
+    "name": "Micronésia",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": true
+  },
+  {
+    "code": "FO",
+    "name": "Ilhas Faroé",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "FR",
+    "name": "França",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GA",
+    "name": "Gabão",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "GB",
+    "name": "Reino Unido",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "GB-ENG",
+    "name": "Inglaterra",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GB-NIR",
+    "name": "Irlanda do Norte",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GB-SCT",
+    "name": "Escócia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GB-WLS",
+    "name": "País de Gales",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GD",
+    "name": "Granada",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "GE",
+    "name": "Geórgia",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GG",
+    "name": "Guernsey",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GH",
+    "name": "Gana",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GI",
+    "name": "Gibraltar",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": false
+  },
+  {
+    "code": "GL",
+    "name": "Groenlândia",
+    "region": "Américas",
+    "subregion": "América do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "GM",
+    "name": "Gâmbia",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GN",
+    "name": "Guiné",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GQ",
+    "name": "Guiné Equatorial",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "GR",
+    "name": "Grécia",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "GS",
+    "name": "Ilhas Geórgia do Sul e Sandwich do Sul",
+    "region": "Antártida",
+    "subregion": "",
+    "sovereign": false
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "GU",
+    "name": "Guam",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": false
+  },
+  {
+    "code": "GW",
+    "name": "Guiné-Bissau",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "GY",
+    "name": "Guiana",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": false
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "HR",
+    "name": "Croácia",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "HU",
+    "name": "Hungria",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "ID",
+    "name": "Indonésia",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "IE",
+    "name": "Irlanda",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "IM",
+    "name": "Ilha de Man",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "IN",
+    "name": "Índia",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "IO",
+    "name": "Território Britânico do Oceano Índico",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": false
+  },
+  {
+    "code": "IQ",
+    "name": "Iraque",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "IR",
+    "name": "Irã",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "IS",
+    "name": "Islândia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "IT",
+    "name": "Itália",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "JE",
+    "name": "Jersey",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": false
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "JO",
+    "name": "Jordânia",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "JP",
+    "name": "Japão",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "KE",
+    "name": "Quênia",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "KG",
+    "name": "Quirguistão",
+    "region": "Ásia",
+    "subregion": "Ásia Central",
+    "sovereign": true
+  },
+  {
+    "code": "KH",
+    "name": "Camboja",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "KI",
+    "name": "Quiribati",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": true
+  },
+  {
+    "code": "KM",
+    "name": "Comores",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "KN",
+    "name": "São Cristóvão e Névis",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "KP",
+    "name": "Coreia do Norte",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "KR",
+    "name": "Coreia do Sul",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "KY",
+    "name": "Ilhas Cayman",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "KZ",
+    "name": "Cazaquistão",
+    "region": "Ásia",
+    "subregion": "Ásia Central",
+    "sovereign": true
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "LB",
+    "name": "Líbano",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "LC",
+    "name": "Santa Lúcia",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "LR",
+    "name": "Libéria",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "LS",
+    "name": "Lesoto",
+    "region": "África",
+    "subregion": "África Austral",
+    "sovereign": true
+  },
+  {
+    "code": "LT",
+    "name": "Lituânia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "LU",
+    "name": "Luxemburgo",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "LV",
+    "name": "Letônia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "LY",
+    "name": "Líbia",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "MA",
+    "name": "Marrocos",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "MC",
+    "name": "Mônaco",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "MD",
+    "name": "Moldávia",
+    "region": "Europa",
+    "subregion": "Europa Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "MH",
+    "name": "Ilhas Marshall",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": true
+  },
+  {
+    "code": "MK",
+    "name": "Macedônia do Norte",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "MM",
+    "name": "Mianmar",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "MN",
+    "name": "Mongólia",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "MO",
+    "name": "Macau",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": false
+  },
+  {
+    "code": "MP",
+    "name": "Ilhas Marianas do Norte",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": false
+  },
+  {
+    "code": "MQ",
+    "name": "Martinica",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "MR",
+    "name": "Mauritânia",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "MS",
+    "name": "Montserrat",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "MU",
+    "name": "Maurício",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "MV",
+    "name": "Maldivas",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "MW",
+    "name": "Malaui",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "MX",
+    "name": "México",
+    "region": "Américas",
+    "subregion": "América do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "MY",
+    "name": "Malásia",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "MZ",
+    "name": "Moçambique",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "NA",
+    "name": "Namíbia",
+    "region": "África",
+    "subregion": "África Austral",
+    "sovereign": true
+  },
+  {
+    "code": "NC",
+    "name": "Nova Caledônia",
+    "region": "Oceania",
+    "subregion": "Melanésia",
+    "sovereign": false
+  },
+  {
+    "code": "NE",
+    "name": "Níger",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "NF",
+    "name": "Ilha Norfolk",
+    "region": "Oceania",
+    "subregion": "Austrália e Nova Zelândia",
+    "sovereign": false
+  },
+  {
+    "code": "NG",
+    "name": "Nigéria",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "NI",
+    "name": "Nicarágua",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "NL",
+    "name": "Países Baixos",
+    "region": "Europa",
+    "subregion": "Europa Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "NO",
+    "name": "Noruega",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": true
+  },
+  {
+    "code": "NU",
+    "name": "Niue",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "NZ",
+    "name": "Nova Zelândia",
+    "region": "Oceania",
+    "subregion": "Austrália e Nova Zelândia",
+    "sovereign": true
+  },
+  {
+    "code": "OM",
+    "name": "Omã",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "PA",
+    "name": "Panamá",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "PF",
+    "name": "Polinésia Francesa",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "PG",
+    "name": "Papua-Nova Guiné",
+    "region": "Oceania",
+    "subregion": "Melanésia",
+    "sovereign": true
+  },
+  {
+    "code": "PH",
+    "name": "Filipinas",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "PK",
+    "name": "Paquistão",
+    "region": "Ásia",
+    "subregion": "Ásia Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "PL",
+    "name": "Polônia",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "PN",
+    "name": "Ilhas Pitcairn",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "PR",
+    "name": "Porto Rico",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "PS",
+    "name": "Palestina",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": false
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "PW",
+    "name": "Palau",
+    "region": "Oceania",
+    "subregion": "Micronésia",
+    "sovereign": true
+  },
+  {
+    "code": "PY",
+    "name": "Paraguai",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "QA",
+    "name": "Catar",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "RO",
+    "name": "Romênia",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "RS",
+    "name": "Sérvia",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": true
+  },
+  {
+    "code": "RU",
+    "name": "Rússia",
+    "region": "Europa",
+    "subregion": "Europa Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "RW",
+    "name": "Ruanda",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "SA",
+    "name": "Arábia Saudita",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "SB",
+    "name": "Ilhas Salomão",
+    "region": "Oceania",
+    "subregion": "Melanésia",
+    "sovereign": true
+  },
+  {
+    "code": "SC",
+    "name": "Seicheles",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "SD",
+    "name": "Sudão",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "SE",
+    "name": "Suécia",
+    "region": "Europa",
+    "subregion": "Europa do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "SG",
+    "name": "Singapura",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "SH",
+    "name": "Santa Helena",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": false
+  },
+  {
+    "code": "SI",
+    "name": "Eslovênia",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "SK",
+    "name": "Eslováquia",
+    "region": "Europa",
+    "subregion": "Europa Central",
+    "sovereign": true
+  },
+  {
+    "code": "SL",
+    "name": "Serra Leoa",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "SO",
+    "name": "Somália",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "SS",
+    "name": "Sudão do Sul",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "ST",
+    "name": "São Tomé e Príncipe",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "region": "Américas",
+    "subregion": "América Central",
+    "sovereign": true
+  },
+  {
+    "code": "SX",
+    "name": "Sint Maarten",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "SY",
+    "name": "Síria",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "SZ",
+    "name": "Essuatíni",
+    "region": "África",
+    "subregion": "África Austral",
+    "sovereign": true
+  },
+  {
+    "code": "TC",
+    "name": "Ilhas Turcas e Caicos",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "TD",
+    "name": "Chade",
+    "region": "África",
+    "subregion": "África Central",
+    "sovereign": true
+  },
+  {
+    "code": "TF",
+    "name": "Territórios Franceses do Sul",
+    "region": "Antártida",
+    "subregion": "",
+    "sovereign": false
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "region": "África",
+    "subregion": "África Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "TH",
+    "name": "Tailândia",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "TJ",
+    "name": "Tadjiquistão",
+    "region": "Ásia",
+    "subregion": "Ásia Central",
+    "sovereign": true
+  },
+  {
+    "code": "TK",
+    "name": "Tokelau",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": false
+  },
+  {
+    "code": "TL",
+    "name": "Timor-Leste",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "TM",
+    "name": "Turcomenistão",
+    "region": "Ásia",
+    "subregion": "Ásia Central",
+    "sovereign": true
+  },
+  {
+    "code": "TN",
+    "name": "Tunísia",
+    "region": "África",
+    "subregion": "África do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": true
+  },
+  {
+    "code": "TR",
+    "name": "Turquia",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad e Tobago",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": true
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan",
+    "region": "Ásia",
+    "subregion": "Ásia Oriental",
+    "sovereign": false
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzânia",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "UA",
+    "name": "Ucrânia",
+    "region": "Europa",
+    "subregion": "Europa Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "US",
+    "name": "Estados Unidos",
+    "region": "Américas",
+    "subregion": "América do Norte",
+    "sovereign": true
+  },
+  {
+    "code": "UY",
+    "name": "Uruguai",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbequistão",
+    "region": "Ásia",
+    "subregion": "Ásia Central",
+    "sovereign": true
+  },
+  {
+    "code": "VA",
+    "name": "Vaticano",
+    "region": "Europa",
+    "subregion": "Europa Meridional",
+    "sovereign": true
+  },
+  {
+    "code": "VC",
+    "name": "São Vicente e Granadinas",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": true
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "region": "Américas",
+    "subregion": "América do Sul",
+    "sovereign": true
+  },
+  {
+    "code": "VG",
+    "name": "Ilhas Virgens Britânicas",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "VI",
+    "name": "Ilhas Virgens Americanas",
+    "region": "Américas",
+    "subregion": "Caribe",
+    "sovereign": false
+  },
+  {
+    "code": "VN",
+    "name": "Vietnã",
+    "region": "Ásia",
+    "subregion": "Sudeste Asiático",
+    "sovereign": true
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "region": "Oceania",
+    "subregion": "Melanésia",
+    "sovereign": true
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "region": "Oceania",
+    "subregion": "Polinésia",
+    "sovereign": true
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "region": "Europa",
+    "subregion": "Sudeste Europeu",
+    "sovereign": false
+  },
+  {
+    "code": "YE",
+    "name": "Iêmen",
+    "region": "Ásia",
+    "subregion": "Ásia Ocidental",
+    "sovereign": true
+  },
+  {
+    "code": "ZA",
+    "name": "África do Sul",
+    "region": "África",
+    "subregion": "África Austral",
+    "sovereign": true
+  },
+  {
+    "code": "ZM",
+    "name": "Zâmbia",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbábue",
+    "region": "África",
+    "subregion": "África Oriental",
+    "sovereign": true
+  }
+]

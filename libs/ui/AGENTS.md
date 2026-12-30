@@ -1,0 +1,84 @@
+# libs/ui — design system
+
+Tag Nx: `type:ui`. **Não importa nenhuma outra lib do workspace**: o lint
+(`@nx/enforce-module-boundaries`) falha se importar.
+
+Componentes visuais reutilizáveis no estilo Duolingo, documentados no Storybook.
+
+## Regras
+
+1. **Sem lógica de domínio.** Os componentes não sabem o que é um país, uma rodada
+   ou uma pontuação de jogo. Recebem dados prontos por props (`label`, `imageSrc`,
+   `value`/`max`…) e avisam ações por callbacks (`onSelect`, `onContinue`).
+   Exemplo: `ResultSummary` recebe `mistakes: { id, imageSrc, label }[]`, não `Country[]`.
+2. **Sem dependências de framework.** Nada de `next/*`. Para um link com cara de
+   botão, o app usa `buttonClasses()` no seu próprio `<Link>`. Slots como
+   `action`/`actions` aceitam `ReactNode`.
+3. **Toda variação tem story.** Cada valor de `variant`/`state`/`size` tem uma story
+   própria (ex.: `OptionButton` tem `Idle`, `SelectedCorrect`, `SelectedWrong`,
+   `RevealCorrect`, `Disabled`).
+4. **Todo componente tem teste** (`*.spec.tsx`, Vitest + Testing Library) cobrindo
+   papel ARIA, nome acessível e callbacks.
+5. **`'use client'` em quem usa hooks ou APIs do navegador** (ex.: `FeedbackPanel`).
+   Os demais ficam sem a diretiva, para poderem ser renderizados em Server
+   Components do app (ex.: `GameCard` na página inicial).
+6. **Textos de interface em pt-BR**, com valores padrão sobrescrevíveis por prop
+   (ex.: `continueLabel = 'Continuar'`).
+
+## Estrutura e nomenclatura
+
+```
+src/
+  index.ts                     # API pública: exporta componentes e tipos
+  styles/theme.css             # tokens Tailwind v4 (cores, raio, sombras, animações)
+  lib/
+    cx.ts                      # junta classes
+    <nome-em-kebab>/
+      <NomeEmPascal>.tsx       # componente (export nomeado, nunca default)
+      <NomeEmPascal>.spec.tsx  # testes
+      <NomeEmPascal>.stories.tsx
+```
+
+- Props: `<Nome>Props`, exportadas junto do componente no `index.ts`.
+- Stories: título `Componentes/<Nome>` (ou `Fundamentos/...` para tokens); nomes de
+  story em PascalCase, podendo ser em português (`ComErros`, `Perfeito`).
+- Novo componente → exporte em `src/index.ts`.
+
+## Estilo
+
+- Tailwind v4 com os tokens de `src/styles/theme.css`: `bg-success-soft`,
+  `text-danger-ink`, `shadow-press-brand`, `rounded-button`, `animate-shake`…
+- O app (`apps/web/src/app/global.css`) e o Storybook (`.storybook/storybook.css`)
+  importam o mesmo `theme.css`, e os dois têm `@source` apontando para `libs/`.
+- Texto sobre cor: use os pares com contraste ≥ 4.5:1 — branco sobre `*-strong`, ou
+  `*-ink` sobre `*-soft`. Os tons base (`success`, `danger`, `brand`) servem só para
+  bordas e decoração.
+- Botão "3D": `shadow-press*` + `active:translate-y-1 active:shadow-none`.
+
+## Acessibilidade
+
+- Use o elemento nativo certo (`<button type="button">`, `<img alt>`), e
+  `role`/`aria-*` quando não houver um (ex.: `role="progressbar"` com
+  `aria-valuenow/min/max/valuetext`).
+- Estado "não clicável" que precisa continuar focável: `aria-disabled="true"` e
+  ignorar o clique, em vez de `disabled` (ex.: `OptionButton` após responder).
+- Estado transmitido só por cor também vai em texto para leitores de tela
+  (`sr-only`), como "(resposta correta)" no `OptionButton`.
+- Imagens decorativas: `alt=""` ou `aria-hidden="true"`. Bandeiras de pergunta:
+  `alt` genérico, que não revele a resposta.
+- Animações sempre com `motion-safe:`; quando a animação passa informação, ofereça
+  um equivalente estático em `motion-reduce:` (ex.: `motion-reduce:ring-4`).
+- Foco visível: `focus-visible:outline-4 focus-visible:outline-brand`.
+
+## Comandos
+
+```bash
+npx nx test ui              # testes unitários (jsdom)
+npx nx storybook ui         # Storybook em http://localhost:6006 (inclui libs/games/*)
+npx nx build-storybook ui   # build estático em libs/ui/storybook-static
+npx nx test-storybook ui    # roda cada story no Chromium; violações de a11y falham
+npx nx lint ui
+```
+
+O Storybook serve `apps/web/public/flags` em `/flags`, então as stories podem usar
+`/flags/br.svg`.

@@ -1,0 +1,49 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { OptionButton, type OptionButtonState } from './OptionButton';
+
+describe('OptionButton', () => {
+  it('no estado idle é um botão habilitado e chama onSelect', async () => {
+    const onSelect = vi.fn();
+    render(<OptionButton label="Brasil" shortcut={1} onSelect={onSelect} />);
+    const button = screen.getByRole('button', { name: /Brasil/ });
+    expect(button).not.toHaveAttribute('aria-disabled');
+    expect(button).toHaveAttribute('aria-keyshortcuts', '1');
+    await userEvent.click(button);
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it('mostra o número do atalho sem fazer parte do nome acessível', () => {
+    render(<OptionButton label="Brasil" shortcut={3} />);
+    expect(screen.getByText('3')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Brasil');
+  });
+
+  it.each<OptionButtonState>(['selected-correct', 'selected-wrong', 'reveal-correct', 'disabled'])(
+    'no estado %s fica aria-disabled e ignora cliques',
+    async (state) => {
+      const onSelect = vi.fn();
+      render(<OptionButton label="Brasil" state={state} onSelect={onSelect} />);
+      const button = screen.getByRole('button', { name: /Brasil/ });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(button);
+      expect(onSelect).not.toHaveBeenCalled();
+    },
+  );
+
+  it('anuncia o resultado para leitores de tela', () => {
+    const { rerender } = render(<OptionButton label="Brasil" state="selected-wrong" />);
+    expect(screen.getByRole('button')).toHaveAccessibleName(
+      /^Brasil\s*\(sua resposta, incorreta\)$/,
+    );
+    rerender(<OptionButton label="Brasil" state="reveal-correct" />);
+    expect(screen.getByRole('button')).toHaveAccessibleName(/^Brasil\s*\(resposta correta\)$/);
+  });
+
+  it('anima a opção correta revelada só quando o movimento é permitido', () => {
+    render(<OptionButton label="Brasil" state="reveal-correct" />);
+    const cls = screen.getByRole('button').className;
+    expect(cls).toContain('motion-safe:animate-bounce-reveal');
+    expect(cls).toContain('motion-reduce:ring-4');
+  });
+});
