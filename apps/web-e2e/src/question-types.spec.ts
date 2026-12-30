@@ -247,6 +247,26 @@ for (const [type, size] of [
   });
 }
 
+for (const [width, height, codes, ratio] of [
+  [390, 844, ['BR', 'PE', 'CU', 'FR'], 2],
+  [1280, 800, ['BR', 'PE', 'CU', 'FR'], 2],
+  [320, 568, ['CD', 'GS', 'IO', 'TF'], 1.2],
+] as const) {
+  test(`"name-to-flag": o nome do país se destaca em ${width}×${height} (${codes[0]})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const excluded = getCountries()
+      .map((c) => c.code)
+      .filter((code) => !(codes as readonly string[]).includes(code));
+    await openRound(page, { questionTypes: ['name-to-flag'], excluded, size: 5 });
+    const fontSize = (locator: Locator) =>
+      locator.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    const name = await fontSize(page.locator('main h1 + div p'));
+    expect(name).toBeGreaterThanOrEqual(ratio * (await fontSize(title(page))));
+  });
+}
+
 test('rodada misturada, com o padrão: 10 perguntas e cada tipo 2 ou 3 vezes', async ({ page }) => {
   await page.goto('/jogos/bandeiras');
   await expect(progress(page)).toHaveAttribute('aria-valuemax', '10');
@@ -469,17 +489,30 @@ test.describe('posição do conteúdo', () => {
     });
   }
 
-  test('no celular, o carimbo de "Escolher a bandeira" não cobre o nome nem as opções', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 412, height: 839 });
-    await openRound(page, { questionTypes: ['name-to-flag'], size: 5 });
-    await answer(page, false);
-    await page.waitForTimeout(500);
-    const mark = await box(stamp(page));
-    const name = await box(page.locator('main h1 + div p'));
-    const group = await box(page.getByRole('group', { name: 'Opções de resposta' }));
-    expect(mark.x).toBeGreaterThanOrEqual(name.x + name.width);
-    expect(mark.y + mark.height).toBeLessThanOrEqual(group.y);
-  });
+  for (const [width, height] of [
+    [412, 839],
+    [320, 568],
+  ]) {
+    for (const long of [false, true]) {
+      const names = long ? 'os maiores nomes' : 'nomes curtos';
+      test(`em ${width}×${height}, com ${names}, o carimbo de "Escolher a bandeira" não cobre o nome, o título nem as opções`, async ({
+        page,
+      }) => {
+        const sorted = [...getCountries()].sort((a, b) => a.name.length - b.name.length);
+        const excluded = (long ? sorted.slice(0, -4) : sorted.slice(4)).map((c) => c.code);
+        await page.setViewportSize({ width, height });
+        await openRound(page, { questionTypes: ['name-to-flag'], excluded, size: 5 });
+        for (let i = 0; i < 4; i++) {
+          await expect(page.getByText(`${i + 1} de 4`)).toBeVisible();
+          await answer(page, false);
+          await page.waitForTimeout(500);
+          const mark = await box(stamp(page));
+          const name = await box(page.locator('main h1 + div p'));
+          expect(mark.y).toBeGreaterThanOrEqual(name.y + name.height);
+          expect(mark.y + mark.height).toBeLessThanOrEqual((await box(title(page))).y);
+          await next(page).click();
+        }
+      });
+    }
+  }
 });

@@ -144,9 +144,12 @@ para baixo.
   "9 acertos" (duas linhas no celular, uma a partir de `md`), e a `CodeStrip` mostra a posição sem
   total. "Encerrar" não pede confirmação e fica `aria-disabled` até a primeira resposta.
 - **Carimbo:** `Stamp` sobre a bandeira só durante o feedback ("Visto concedido" ou "Visto
-  negado" + país correto). Em "Escolher a bandeira", fica junto ao nome, num espaço reservado; em
+  negado" + país correto). Em "Escolher a bandeira", fica abaixo do nome, num espaço reservado; em
   "Ligar os pares", não há carimbo. É decorativo: o mesmo resultado está no nome acessível das opções
   e no `FeedbackPanel`.
+- **Nome perguntado** ("Escolher a bandeira"): é o maior texto da tela. O tamanho sai da largura da
+  coluna e de `fittedChars` (`questions/name-size.ts`), com um máximo por tela (`--name-max`), menor
+  nos nomes com mais de 14 caracteres, que quebram entre as palavras.
 - **Celulares baixos** (`short:`, até 45rem de altura): a bandeira encolhe com a altura da tela
   (`FLAG_WIDTH`), e opções e painel ficam mais compactos, para o feedback não cobrir as opções.
   Com nomes muito longos, ainda pode ser preciso rolar.
