@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MatchTile } from './MatchTile';
+import { MatchTile, type MatchTileState } from './MatchTile';
 
 describe('MatchTile', () => {
   it('com texto, é um botão não pressionado e chama onSelect', async () => {
@@ -9,9 +9,19 @@ describe('MatchTile', () => {
     const button = screen.getByRole('button', { name: 'Quênia' });
     expect(button).toHaveAttribute('aria-pressed', 'false');
     expect(button).toHaveAttribute('aria-keyshortcuts', '5');
-    expect(screen.getByText('5')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('5').closest('[aria-hidden="true"]')).not.toBeNull();
     await userEvent.click(button);
     expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it.each<[MatchTileState, string]>([
+    ['idle', 'attached'],
+    ['selected', 'detached'],
+    ['matched', 'detached'],
+    ['wrong', 'attached'],
+  ])('no estado %s o canhoto fica %s', (state, stub) => {
+    const { container } = render(<MatchTile label="Quênia" state={state} badge="A" shortcut={5} />);
+    expect(container.querySelector('[data-ticket-stub]')).toHaveAttribute('data-ticket-stub', stub);
   });
 
   it('com imagem, o rótulo é só o nome acessível', () => {
@@ -47,8 +57,11 @@ describe('MatchTile', () => {
     const button = screen.getByRole('button', { name: /^Gana\s*\(par errado\)$/ });
     expect(button).toHaveAttribute('aria-pressed', 'false');
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).toHaveClass('bg-danger-soft', 'motion-safe:animate-shake');
-    expect(screen.getByText('✕')).toHaveAttribute('aria-hidden', 'true');
+    expect(button).toHaveClass(
+      '[--ticket-fill:var(--color-danger-soft)]',
+      'motion-safe:animate-shake',
+    );
+    expect(screen.getByText('✕').closest('[aria-hidden="true"]')).not.toBeNull();
     await userEvent.click(button);
     expect(onSelect).toHaveBeenCalledOnce();
   });

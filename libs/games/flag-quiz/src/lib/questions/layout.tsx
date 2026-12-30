@@ -42,7 +42,7 @@ export function QuestionTitle({ ref, describedBy, className, children }: Questio
       // A margem de rolagem cobre o que no celular fica acima do título: ao receber o foco,
       // ele não o deixa fora da tela.
       className={cx(
-        'text-2xl leading-tight font-bold outline-none short:text-xl max-md:scroll-mt-80 md:text-3xl lg:pb-4',
+        'text-2xl leading-tight font-bold outline-none short:text-lg max-md:scroll-mt-80 md:text-3xl lg:pb-4',
         className ?? 'row-start-2 md:col-start-2 md:row-start-1',
       )}
     >

@@ -2,14 +2,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const colors = [
   ['Neutros', ['ink', 'muted', 'line', 'line-strong', 'surface', 'canvas']],
-  ['Marca', ['brand', 'brand-strong', 'on-brand', 'brand-soft', 'brand-ink']],
-  ['Sucesso', ['success', 'success-strong', 'success-soft', 'success-ink']],
-  ['Erro', ['danger', 'danger-strong', 'danger-soft', 'danger-ink']],
+  ['Marca', ['brand', 'brand-strong', 'on-brand', 'brand-soft', 'brand-ink', 'brand-edge']],
+  ['Sucesso', ['success', 'success-strong', 'success-soft', 'success-ink', 'success-edge']],
+  ['Erro', ['danger', 'danger-strong', 'danger-soft', 'danger-ink', 'danger-edge']],
 ] as const;
 
 const paperColors = [
   ...colors,
   ['Só do papel', ['paper-a', 'paper-b', 'paper-c', 'guilloche-a', 'guilloche-b']],
+] as const;
+
+const keys = [
+  ['brand-edge', 'bg-brand-strong text-on-brand [--key-edge:var(--color-brand-edge)]'],
+  ['success-edge', 'bg-success-strong text-white [--key-edge:var(--color-success-edge)]'],
+  ['danger-edge', 'bg-danger-strong text-white [--key-edge:var(--color-danger-edge)]'],
+  ['ink', 'border border-ink bg-canvas text-ink [--key-edge:var(--color-ink)]'],
 ] as const;
 
 function Swatch({ name }: { name: string }) {
@@ -56,6 +63,20 @@ function Surface({ title, paper = false }: { title: string; paper?: boolean }) {
           <div className="rounded-button bg-danger-soft px-6 py-3 text-danger-ink">danger-ink</div>
         </div>
       </div>
+
+      <div>
+        <h3 className="mb-3 text-lg font-bold">Tecla: face e base</h3>
+        <div className="flex flex-wrap gap-4 font-bold">
+          {keys.map(([name, classes]) => (
+            <div
+              key={name}
+              className={`rounded-key px-6 py-3 shadow-[0_4px_0_var(--key-edge)] ${classes}`}
+            >
+              {name}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -80,6 +101,7 @@ function Tokens() {
           <h2 className="mb-3 text-2xl font-bold">Raio</h2>
           <div className="flex gap-4">
             <div className="rounded-button border border-line-strong px-6 py-3">button</div>
+            <div className="rounded-key border border-line-strong px-6 py-3">key</div>
             <div className="rounded-card border border-line-strong px-6 py-3">card</div>
           </div>
         </section>

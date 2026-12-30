@@ -32,6 +32,22 @@ describe('ToggleChip', () => {
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
+  it('fica levantado desmarcado, afundado marcado e sem base desabilitado', () => {
+    const chip = () => screen.getByRole('checkbox').closest('label');
+    const raised = 'available:shadow-[0_4px_0_var(--key-edge)]';
+    const { rerender } = render(<ToggleChip label="Europa" checked={false} />);
+    expect(chip()).toHaveClass('rounded-key', raised);
+    expect(chip()).not.toHaveClass('translate-y-1');
+
+    rerender(<ToggleChip label="Europa" checked />);
+    expect(chip()).toHaveClass('rounded-key', 'translate-y-1', 'bg-brand-strong');
+    expect(chip()).not.toHaveClass(raised);
+
+    rerender(<ToggleChip label="Europa" checked={false} disabled />);
+    expect(chip()).toHaveClass('rounded-key', 'opacity-50');
+    expect(chip()).not.toHaveClass(raised);
+  });
+
   it('desabilitado não chama onChange', async () => {
     const onChange = vi.fn();
     render(<ToggleChip label="Antártida" checked={false} disabled onChange={onChange} />);

@@ -1,10 +1,12 @@
 import { cx } from '../cx';
 import {
+  isStubDetached,
   type OptionButtonState,
   optionSrStatus,
   optionStateClasses,
   optionVisibleStatus,
 } from '../option-button/option-status';
+import { Ticket } from '../ticket/Ticket';
 
 export type ImageOptionButtonProps = {
   /** Nome acessível: não aparece na tela. Em perguntas, não pode revelar a resposta. */
@@ -18,7 +20,8 @@ export type ImageOptionButtonProps = {
 };
 
 /**
- * Opção de resposta com imagem no lugar do texto, com os mesmos estados de `OptionButton`.
+ * Opção de resposta com imagem no lugar do texto, com os mesmos estados de `OptionButton`. O canhoto
+ * do bilhete, com o número e o resultado, fica embaixo.
  * Fora de `idle`, continua focável, mas fica `aria-disabled` e ignora cliques.
  */
 export function ImageOptionButton({
@@ -31,6 +34,17 @@ export function ImageOptionButton({
 }: ImageOptionButtonProps) {
   const interactive = state === 'idle';
   const status = optionSrStatus[state];
+  const hasStub = shortcut !== undefined;
+  // Altura fixa: o botão não cresce quando o resultado aparece.
+  const footer = (
+    <span
+      aria-hidden="true"
+      className="flex h-5 w-full items-center justify-between gap-2 text-sm whitespace-nowrap"
+    >
+      <span>{shortcut}</span>
+      <span>{optionVisibleStatus[state]}</span>
+    </span>
+  );
 
   return (
     <button
@@ -39,32 +53,32 @@ export function ImageOptionButton({
       aria-keyshortcuts={shortcut !== undefined ? String(shortcut) : undefined}
       onClick={interactive ? onSelect : undefined}
       className={cx(
-        'flex w-full min-w-0 flex-col items-center gap-1 rounded-button border p-2 short:p-1.5',
-        'font-semibold transition-[background-color,border-color,filter] duration-100',
+        'flex w-full min-w-0 rounded-button font-semibold',
         'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
         interactive ? 'cursor-pointer' : 'cursor-default',
         optionStateClasses[state],
         className,
       )}
     >
-      {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
-      <img
-        src={imageSrc}
-        alt={label}
-        draggable={false}
-        className={cx(
-          'aspect-[4/3] w-full max-w-40 rounded-xs border border-line bg-white object-cover short:max-w-24',
-          state === 'disabled' && 'opacity-50',
-        )}
-      />
-      {/* Linha com altura fixa: o botão não cresce quando o resultado aparece. */}
-      <span
-        aria-hidden="true"
-        className="flex h-5 w-full items-center justify-between gap-2 px-0.5 text-sm whitespace-nowrap"
+      <Ticket
+        tear="bottom"
+        stub={hasStub ? footer : undefined}
+        detached={isStubDetached(state)}
+        stubClassName="px-2.5 pt-1.5 pb-1 short:pt-1 short:pb-0.5"
+        className="flex-col items-center gap-1 p-2 short:p-1.5"
       >
-        <span>{shortcut}</span>
-        <span>{optionVisibleStatus[state]}</span>
-      </span>
+        {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
+        <img
+          src={imageSrc}
+          alt={label}
+          draggable={false}
+          className={cx(
+            'aspect-[4/3] w-full max-w-40 rounded-xs border border-line bg-white object-cover short:max-w-24',
+            state === 'disabled' && 'opacity-50',
+          )}
+        />
+        {!hasStub && footer}
+      </Ticket>
       {status && <span className="sr-only">{` (${status})`}</span>}
     </button>
   );

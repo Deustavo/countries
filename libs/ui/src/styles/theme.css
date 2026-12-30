@@ -6,24 +6,27 @@
  * Cada cor gera utilitários Tailwind: `bg-success`, `text-danger-ink`, `border-line`…
  * Texto sobre fundo (contraste ≥ 4.5:1): `on-brand` sobre `brand-strong` (nunca branco:
  * na capa escura ele é dourado), branco sobre `success-strong`/`danger-strong`, ou
- * `*-ink` sobre `*-soft`.
+ * `*-ink` sobre `*-soft`. `*-edge` é a base das teclas, mais escura que o `*-strong` da face.
  *
  * Três conjuntos de cores: `@theme` tem a capa escura (padrão),
  * `:root[data-theme='light']` a capa clara, e `[data-surface='paper']` o papel, igual
  * nos dois temas. Mudou uma cor num deles? Confira os outros.
  */
+@import './ticket.css';
+
 /* Celular baixo (ex.: 320×568, 375×667): as telas se compactam para caber sem rolar. */
 @custom-variant short (@media (width < 48rem) and (height < 45rem));
 
+/* Controle que pode ser acionado: nem `disabled`, nem `aria-disabled`. */
+@custom-variant available (&:not(:disabled, [aria-disabled='true']));
+
 @theme static {
-  --font-sans:
-    'Archivo Narrow Variable', 'Archivo Narrow', 'Arial Narrow', system-ui, -apple-system,
-    'Segoe UI', sans-serif;
+  --font-sans: 'Fredoka Variable', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Faixa de código. Só o peso 700 é carregado. */
   --font-mono: 'Cousine', ui-monospace, 'Liberation Mono', Menlo, Consolas, monospace;
 
-  /* A fonte é estreita: o texto base tem 18 px. */
-  --text-base: 1.125rem;
+  /* 17 px: a fonte é larga, e com mais do que isso os textos não cabem em telas de 320 px. */
+  --text-base: 1.0625rem;
   --text-base--line-height: 1.5;
 
   /* Neutros */
@@ -40,18 +43,21 @@
   --color-on-brand: #202c4c;
   --color-brand-soft: #35405f;
   --color-brand-ink: #f5e8c4;
+  --color-brand-edge: #a08a52;
 
   /* Sucesso */
   --color-success: #5fb596;
   --color-success-strong: #1f6a52;
   --color-success-soft: #1c3f3d;
   --color-success-ink: #a6dcc6;
+  --color-success-edge: #04150f;
 
   /* Erro */
   --color-danger: #e0768c;
   --color-danger-strong: #a92b45;
   --color-danger-soft: #4a2440;
   --color-danger-ink: #f6b9c5;
+  --color-danger-edge: #1f050c;
 
   /* Só do papel: degradê e linhas */
   --color-paper-a: #e3efe9;
@@ -63,6 +69,8 @@
   /* Raio */
   --radius-card: 1rem;
   --radius-button: 4px;
+  /* Botões e escolhas em forma de tecla; `button` fica para campos e blocos. */
+  --radius-key: 12px;
 
   /* Animações */
   --animate-bounce-reveal: bounce-reveal 600ms cubic-bezier(0.28, 0.84, 0.42, 1) both;
@@ -179,18 +187,21 @@
     --color-on-brand: #ffffff;
     --color-brand-soft: #d5dcea;
     --color-brand-ink: #23304f;
+    --color-brand-edge: #0b1226;
 
     /* Sucesso */
     --color-success: #1f6a52;
     --color-success-strong: #1f6a52;
     --color-success-soft: #f3faf6;
     --color-success-ink: #1f6a52;
+    --color-success-edge: #0a2a20;
 
     /* Erro */
     --color-danger: #a92b45;
     --color-danger-strong: #a92b45;
     --color-danger-soft: #fdf4f6;
     --color-danger-ink: #a92b45;
+    --color-danger-edge: #4a0e1c;
   }
 
   /* Papel: redefine as cores para tudo o que estiver dentro dele, nos dois temas. */
@@ -209,18 +220,21 @@
     --color-on-brand: #ffffff;
     --color-brand-soft: #d5dcea;
     --color-brand-ink: #23304f;
+    --color-brand-edge: #0b1226;
 
     /* Sucesso */
     --color-success: #1f6a52;
     --color-success-strong: #1f6a52;
     --color-success-soft: #f3faf6;
     --color-success-ink: #1f6a52;
+    --color-success-edge: #0a2a20;
 
     /* Erro */
     --color-danger: #a92b45;
     --color-danger-strong: #a92b45;
     --color-danger-soft: #fdf4f6;
     --color-danger-ink: #a92b45;
+    --color-danger-edge: #4a0e1c;
 
     /* Só do papel: degradê e linhas */
     --color-paper-a: #e3efe9;

@@ -55,6 +55,6 @@ Convenções, arquitetura e o passo a passo para criar um novo jogo estão em
 - **Nomes em português:** dados [Unicode CLDR](https://cldr.unicode.org/), via
   `Intl.DisplayNames`, sob a [licença Unicode](https://www.unicode.org/license.txt),
   com correções manuais.
-- **Fontes:** [Archivo Narrow](https://fonts.google.com/specimen/Archivo+Narrow) e
+- **Fontes:** [Fredoka](https://fonts.google.com/specimen/Fredoka) e
   [Cousine](https://fonts.google.com/specimen/Cousine), sob a SIL Open Font License 1.1,
-  via `@fontsource-variable/archivo-narrow` e `@fontsource/cousine`.
+  via `@fontsource-variable/fredoka` e `@fontsource/cousine`.

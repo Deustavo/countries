@@ -196,7 +196,7 @@ export function FlagQuizSetup({
 
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Tipos de pergunta</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-x-2 gap-y-3">
             {QUESTION_TYPES.map((type) => (
               <ToggleChip
                 key={type}
@@ -210,7 +210,7 @@ export function FlagQuizSetup({
 
         <fieldset className="flex min-w-0 flex-col">
           <legend className="mb-3 text-base font-bold">Continentes</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-x-2 gap-y-3">
             {REGIONS.map((region) => (
               <ToggleChip
                 key={region}
@@ -253,7 +253,7 @@ export function FlagQuizSetup({
               value={query}
               onChange={setQuery}
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-x-2 gap-y-3">
               <Button
                 variant="secondary"
                 disabled={visibleCodes.length === 0}

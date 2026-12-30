@@ -51,6 +51,15 @@ export const CompactoDesabilitado: Story = {
 };
 /** Continua focável; quem usa ignora o clique. */
 export const Desabilitado: Story = { args: { 'aria-disabled': true } };
+export const SecondaryDesabilitado: Story = {
+  args: { ...Secondary.args, 'aria-disabled': true },
+};
+export const SuccessDesabilitado: Story = { args: { variant: 'success', 'aria-disabled': true } };
+export const DangerDesabilitado: Story = { args: { variant: 'danger', 'aria-disabled': true } };
+export const QuadradoDesabilitado: Story = { args: { ...Quadrado.args, 'aria-disabled': true } };
+/** Com o `disabled` nativo, a aparência é a mesma. */
+export const DisabledNativo: Story = { args: { variant: 'secondary', disabled: true } };
+export const CompactoNaCapa: Story = { ...Compacto, parameters: { surface: 'cover' } };
 export const PrimaryNaCapa: Story = { ...Primary, parameters: { surface: 'cover' } };
 export const SecondaryNaCapa: Story = { ...Secondary, parameters: { surface: 'cover' } };
 export const SuccessNaCapa: Story = { ...Success, parameters: { surface: 'cover' } };

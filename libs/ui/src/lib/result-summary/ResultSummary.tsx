@@ -82,7 +82,7 @@ export function ResultSummary({
           </p>
         )}
 
-        {actions && <div className="flex flex-col gap-2.5">{actions}</div>}
+        {actions && <div className="flex flex-col gap-3.5">{actions}</div>}
       </div>
     </section>
   );

@@ -472,13 +472,13 @@ function LoadingContent({ spread }: { spread: boolean }) {
       <div className={cx('aspect-[4/3] rounded-xl', FLAG_WIDTH, SKELETON, PROMPT_CELL)} />
       <div
         className={cx(
-          'row-start-2 h-7.5 rounded-button short:h-6 md:col-start-2 md:row-start-1 md:h-9',
+          'row-start-2 h-7.5 rounded-button short:h-5.5 md:col-start-2 md:row-start-1 md:h-9',
           SKELETON,
         )}
       />
       <div className={cx('grid gap-3 short:gap-2', ANSWER_CELL)}>
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className={cx('h-14 rounded-button short:h-12 md:h-15', SKELETON)} />
+          <div key={n} className={cx('h-14 rounded-md short:h-12 md:h-15', SKELETON)} />
         ))}
       </div>
     </main>

@@ -1,5 +1,6 @@
 import { cx } from '../cx';
 import { CheckIcon } from '../icons/CheckIcon';
+import { choiceKeyClasses } from '../key';
 
 export type ToggleChipProps = {
   label: string;
@@ -13,7 +14,8 @@ export type ToggleChipProps = {
 
 /**
  * Chip de seleção múltipla: um checkbox nativo visualmente oculto com rótulo.
- * Marcado, mostra um visto no lugar da caixa vazia, além de mudar de cor.
+ * Tem a forma de uma tecla: marcado, fica afundado, muda de cor e mostra um visto no lugar da
+ * caixa vazia.
  */
 export function ToggleChip({
   label,
@@ -26,18 +28,8 @@ export function ToggleChip({
   return (
     <label
       className={cx(
-        'relative inline-flex min-h-11.5 items-center gap-2 rounded-button border px-3.5 py-2 text-base font-semibold select-none',
-        'transition-[background-color,border-color,filter] duration-100',
-        'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
-        checked
-          ? 'border-brand-strong bg-brand-strong text-on-brand'
-          : 'border-ink bg-canvas text-ink',
-        disabled
-          ? 'cursor-not-allowed opacity-50'
-          : cx(
-              'cursor-pointer active:brightness-90',
-              checked ? 'hover:brightness-110' : 'hover:bg-brand-soft',
-            ),
+        choiceKeyClasses({ checked, disabled }),
+        'inline-flex min-h-11.5 items-center gap-2 px-3.5 py-2',
         className,
       )}
     >

@@ -71,7 +71,7 @@ export function TextField({
           aria-describedby={hint === undefined ? describedBy : cx(describedBy, hintId)}
           onChange={(event) => onChange?.(event.target.value)}
           className={cx(
-            'min-h-14 w-full rounded-button border py-2 pr-11 pl-4 text-[1.3125rem] font-semibold short:min-h-12',
+            'min-h-14 w-full rounded-button border py-2 pr-11 pl-4 text-xl font-semibold short:min-h-12',
             'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
             statusClasses[status],
           )}

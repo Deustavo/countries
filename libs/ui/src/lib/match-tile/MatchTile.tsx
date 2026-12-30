@@ -1,4 +1,5 @@
 import { cx } from '../cx';
+import { Ticket } from '../ticket/Ticket';
 
 export type MatchTileState = 'idle' | 'selected' | 'matched' | 'wrong';
 
@@ -16,18 +17,21 @@ export type MatchTileProps = {
   className?: string;
 };
 
-// Borda de 1 px em todos os estados; a mais grossa é um `inset-ring`, que não ocupa espaço.
+// O fundo é sempre opaco (veja `ticket.css`), e a linha mais grossa não ocupa espaço.
 const stateClasses: Record<MatchTileState, string> = {
-  idle: 'border-line bg-canvas/70 text-ink hover:border-ink hover:bg-canvas active:brightness-95',
-  selected: 'border-brand bg-brand-soft text-brand-ink inset-ring-2 inset-ring-brand',
-  matched: 'border-success bg-success-soft text-success-ink inset-ring inset-ring-success',
+  idle: 'text-ink [--ticket-line:var(--color-line)] [--ticket-fill:var(--color-canvas)] hover:[--ticket-line:var(--color-ink)] active:brightness-95',
+  selected:
+    'text-brand-ink [--ticket-line:var(--color-brand)] [--ticket-fill:var(--color-brand-soft)] [--ticket-width:2px]',
+  matched:
+    'text-success-ink [--ticket-line:var(--color-success)] [--ticket-fill:var(--color-success-soft)] [--ticket-width:2px]',
   wrong:
-    'border-danger bg-danger-soft text-danger-ink inset-ring inset-ring-danger motion-safe:animate-shake',
+    'text-danger-ink [--ticket-line:var(--color-danger)] [--ticket-fill:var(--color-danger-soft)] [--ticket-width:2px] motion-safe:animate-shake',
 };
 
 /**
- * Bloco de um jogo de ligar pares, com imagem ou texto. `matched` continua focável, mas fica
- * `aria-disabled` e ignora cliques; `wrong` pode ser escolhido de novo.
+ * Bloco de um jogo de ligar pares, com imagem ou texto, em forma de bilhete. O canhoto se destaca
+ * em `selected` e `matched`; em `wrong` ele continua preso, porque o bloco pode ser escolhido de
+ * novo. `matched` continua focável, mas fica `aria-disabled` e ignora cliques.
  */
 export function MatchTile({
   label,
@@ -50,37 +54,49 @@ export function MatchTile({
       aria-keyshortcuts={shortcut !== undefined && !matched ? String(shortcut) : undefined}
       onClick={matched ? undefined : onSelect}
       className={cx(
-        'flex min-h-14 w-full min-w-0 items-center gap-1.5 rounded-button border px-1.5 py-1.5 text-left md:min-h-15 md:gap-3 md:px-3',
-        'text-base leading-tight font-semibold transition-[background-color,border-color,filter] duration-100 md:text-[1.3125rem]',
+        'flex w-full min-w-0 rounded-button text-left text-base leading-tight font-semibold max-[24rem]:text-[0.9375rem] md:text-xl',
+        // Em telas estreitas, o canhoto só se afasta: girado, ele passaria sobre o bloco vizinho.
+        'max-md:[--ticket-tilt:0deg]',
         'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand',
         matched ? 'cursor-default' : 'cursor-pointer',
         stateClasses[state],
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cx(
-          'flex size-5.5 shrink-0 items-center justify-center rounded-full text-sm font-bold md:size-7',
-          matched && 'bg-success-strong text-white',
-          state === 'wrong' && 'bg-danger-strong text-white',
-        )}
+      <Ticket
+        tear="left"
+        // O canhoto existe também sem atalho: ele mostra a letra do par ou o erro.
+        stub={
+          <span
+            className={cx(
+              'flex size-5.5 items-center justify-center rounded-full text-sm font-bold md:size-7',
+              matched && 'bg-success-strong text-white',
+              state === 'wrong' && 'bg-danger-strong text-white',
+            )}
+          >
+            {mark}
+          </span>
+        }
+        detached={matched || state === 'selected'}
+        stubClassName="w-8 justify-end pr-1 max-md:[--notch:5px] md:w-12 md:pr-2"
+        className="min-h-14 items-center py-1.5 pr-2.5 pl-2 max-md:[--notch:5px] md:min-h-15 md:pr-4 md:pl-3.5"
       >
-        {mark}
-      </span>
-      {imageSrc ? (
-        <span className="flex min-w-0 flex-1 justify-center">
-          {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
-          <img
-            src={imageSrc}
-            alt={label}
-            draggable={false}
-            className="aspect-[4/3] h-15 max-w-full rounded-xs border border-line bg-white object-cover short:h-12 md:h-16"
-          />
-        </span>
-      ) : (
-        <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
-      )}
+        {imageSrc ? (
+          <span className="flex min-w-0 flex-1 justify-center">
+            {/* Fundo branco nos dois temas: algumas bandeiras têm transparência. */}
+            <img
+              src={imageSrc}
+              alt={label}
+              draggable={false}
+              className="aspect-[4/3] h-15 max-w-full rounded-xs border border-line bg-white object-cover short:h-12 md:h-16"
+            />
+          </span>
+        ) : (
+          <span className="min-w-0 flex-1 wrap-break-word max-[24rem]:hyphens-auto max-[24rem]:[hyphenate-limit-chars:10_4_4]">
+            {label}
+          </span>
+        )}
+      </Ticket>
       {matched && <span className="sr-only">{badge ? ` (par ${badge})` : ' (ligado)'}</span>}
       {state === 'wrong' && <span className="sr-only"> (par errado)</span>}
     </button>

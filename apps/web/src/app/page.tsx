@@ -81,7 +81,7 @@ function PlayActions({ game }: { game: PlayableGame }) {
         // A largura mínima cabe a maior dificuldade: o botão não muda quando ela aparece.
         className={cx(
           buttonClasses({ shape: game.showsDifficulty ? 'stacked' : 'default' }),
-          'min-w-32 flex-1',
+          'min-w-34 flex-1',
         )}
         aria-label={`Jogar ${game.title}`}
         aria-describedby={game.showsDifficulty ? difficultyId : undefined}

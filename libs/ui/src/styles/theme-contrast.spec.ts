@@ -83,6 +83,28 @@ describe('cores dos temas', () => {
     });
   });
 
+  // A base da tecla é decorativa, mas precisa se distinguir da face e do fundo atrás dela.
+  describe.each(Object.entries(surfaces))('base das teclas: %s', (_, colorsOf) => {
+    it.each(['brand', 'success', 'danger'])('%s-edge é mais escura que a face', (tone) => {
+      const [face, edge] = [colorsOf[`${tone}-strong`], colorsOf[`${tone}-edge`]];
+      expect(luminance(edge)).toBeLessThan(luminance(face));
+      expect(contrast(edge, face)).toBeGreaterThanOrEqual(1.4);
+    });
+
+    it.each(['brand', 'success', 'danger'])('%s-edge se distingue do fundo', (tone) => {
+      for (const background of ['surface', 'canvas']) {
+        expect(contrast(colorsOf[`${tone}-edge`], colorsOf[background])).toBeGreaterThanOrEqual(
+          1.2,
+        );
+      }
+    });
+
+    it('a base do botão secundário (ink) se distingue da face e do fundo', () => {
+      expect(contrast(colorsOf['ink'], colorsOf['canvas'])).toBeGreaterThanOrEqual(3);
+      expect(contrast(colorsOf['ink'], colorsOf['surface'])).toBeGreaterThanOrEqual(3);
+    });
+  });
+
   // O axe não calcula contraste sobre degradê: esta é a garantia.
   describe.each(paperStops)('degradê do papel em %s', (stop) => {
     it.each(paperTexts)('%s tem contraste ≥ 4.5:1', (text) => {

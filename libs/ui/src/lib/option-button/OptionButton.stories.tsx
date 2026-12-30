@@ -23,7 +23,11 @@ export const SelectedWrong: Story = {
 };
 export const RevealCorrect: Story = { args: { state: 'reveal-correct' } };
 export const Disabled: Story = { args: { state: 'disabled', label: 'Argentina', shortcut: 3 } };
+/** Sem número não há canhoto nem picote. */
 export const SemAtalho: Story = { args: { state: 'idle', shortcut: undefined } };
+export const SemAtalhoEscolhida: Story = {
+  args: { state: 'selected-correct', shortcut: undefined },
+};
 
 /** Nome longo em tela estreita: a altura é a mesma antes e depois de responder. */
 export const NomeLongo: Story = {

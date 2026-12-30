@@ -29,18 +29,24 @@ export function NameToFlagQuestion({
       {/* O lugar do carimbo é reservado: no celular, ao lado do nome; no desktop, abaixo dele. */}
       <div
         className={cx(
-          'relative flex min-h-26 items-center gap-3 md:block md:min-h-0 md:text-center',
+          'relative flex min-h-26 min-w-0 items-center gap-3 md:block md:min-h-0 md:text-center',
           PROMPT_CELL,
         )}
       >
         <p
           id={nameId}
-          className="min-w-0 flex-1 text-3xl leading-tight font-bold wrap-break-word short:text-2xl md:text-4xl md:text-balance lg:text-5xl"
+          className="min-w-0 flex-1 text-3xl leading-tight font-bold wrap-break-word short:text-2xl max-[24rem]:text-xl max-[24rem]:hyphens-auto max-[24rem]:[hyphenate-limit-chars:10_4_4] md:text-4xl md:text-balance lg:text-5xl"
         >
           {question.answer.name}
         </p>
         <div className="flex w-38 shrink-0 justify-center md:absolute md:inset-x-0 md:top-full md:w-auto md:pt-12">
-          {answer && <AnswerStamp answer={answer} className="max-md:max-w-38! max-md:-rotate-6!" />}
+          {answer && (
+            <AnswerStamp
+              answer={answer}
+              // Compacto no celular: mais alto que o lugar reservado, ele empurraria as opções.
+              className="max-md:max-w-38! max-md:-rotate-6! max-md:px-2.5! max-md:py-1! max-md:text-base!"
+            />
+          )}
         </div>
       </div>
       <div

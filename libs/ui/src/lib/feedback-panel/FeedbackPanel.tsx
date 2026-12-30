@@ -75,8 +75,8 @@ export function FeedbackPanel({
             {style.icon}
           </span>
           <div className="min-w-0 leading-tight">
-            <p className="text-xl leading-tight font-bold lg:text-2xl">{title}</p>
-            {message && <p>{message}</p>}
+            <p className="text-xl leading-tight font-bold short:text-lg lg:text-2xl">{title}</p>
+            {message && <p className="short:text-sm short:leading-tight">{message}</p>}
           </div>
         </div>
         <Button

@@ -1,0 +1,153 @@
+/*
+ * Forma de bilhete (componente interno `Ticket`): corpo e canhoto, cada um com contorno e fundo.
+ *
+ * Um `border` não acompanha os recortes, então cada parte tem duas camadas com a mesma máscara: a
+ * da linha (::before) e, por cima, a do fundo (::after), menor na largura da linha. O fundo
+ * precisa ser opaco: com transparência, a camada da linha apareceria por baixo.
+ *
+ * Quem usa define `--ticket-line`, `--ticket-fill` e, se quiser, `--ticket-width` (largura da linha).
+ */
+@layer components {
+  .ticket-part {
+    --notch: 8px;
+    --hole: 2.5px;
+    /* Preso, não há linha entre o corpo e o canhoto: só os furos do picote. */
+    --tear: 0px;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ticket-part::before,
+  .ticket-part::after {
+    --grow: 0px;
+    --hole-cut: #0000 calc(var(--hole) + var(--grow)), #000 calc(var(--hole) + var(--grow) + 0.5px);
+    --notch-cut:
+      #0000 calc(var(--notch) + var(--grow)), #000 calc(var(--notch) + var(--grow) + 0.5px);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: 6px;
+    background: var(--ticket-line);
+    mask-composite: intersect;
+    transition: background-color 100ms;
+  }
+
+  .ticket-part::after {
+    --grow: var(--ticket-width, 1px);
+    z-index: -1;
+    padding: var(--grow);
+    background: var(--ticket-fill) content-box;
+  }
+
+  /* Sem canhoto: um recorte em cada lado. */
+  .ticket-whole::before,
+  .ticket-whole::after {
+    mask-image:
+      radial-gradient(circle at 0 50%, var(--notch-cut)),
+      radial-gradient(circle at 100% 50%, var(--notch-cut));
+  }
+
+  /* Picote à esquerda: os furos ficam entre as partes, e os recortes, nos lados de fora. */
+  .ticket-left::before,
+  .ticket-left::after {
+    mask-size:
+      100% 8px,
+      auto;
+    mask-repeat:
+      no-repeat round,
+      no-repeat;
+  }
+  .ticket-left.ticket-body::before,
+  .ticket-left.ticket-body::after {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    mask-image:
+      radial-gradient(circle at 0 50%, var(--hole-cut)),
+      radial-gradient(circle at 100% 50%, var(--notch-cut));
+  }
+  .ticket-left.ticket-body::after {
+    padding-left: var(--tear);
+  }
+  .ticket-left.ticket-stub::before,
+  .ticket-left.ticket-stub::after {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    mask-image:
+      radial-gradient(circle at 100% 50%, var(--hole-cut)),
+      radial-gradient(circle at 0 50%, var(--notch-cut));
+  }
+  .ticket-left.ticket-stub::after {
+    padding-right: var(--tear);
+  }
+
+  /* Picote embaixo: os recortes ficam nas pontas dele. */
+  .ticket-bottom::before,
+  .ticket-bottom::after {
+    mask-size:
+      8px 100%,
+      auto,
+      auto;
+    mask-repeat:
+      round no-repeat,
+      no-repeat,
+      no-repeat;
+  }
+  .ticket-bottom.ticket-body::before,
+  .ticket-bottom.ticket-body::after {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    mask-image:
+      radial-gradient(circle at 50% 100%, var(--hole-cut)),
+      radial-gradient(circle at 0 100%, var(--notch-cut)),
+      radial-gradient(circle at 100% 100%, var(--notch-cut));
+  }
+  .ticket-bottom.ticket-body::after {
+    padding-bottom: var(--tear);
+  }
+  .ticket-bottom.ticket-stub::before,
+  .ticket-bottom.ticket-stub::after {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    mask-image:
+      radial-gradient(circle at 50% 0, var(--hole-cut)),
+      radial-gradient(circle at 0 0, var(--notch-cut)),
+      radial-gradient(circle at 100% 0, var(--notch-cut));
+  }
+  .ticket-bottom.ticket-stub::after {
+    padding-top: var(--tear);
+  }
+
+  /*
+   * Destacado: o canhoto se afasta e gira um pouco, sem mudar o layout. Os valores cabem nos 8 px
+   * entre as opções e nos 16 px da margem da tela, em 320 px.
+   */
+  .ticket-detached {
+    --tear: var(--ticket-width, 1px);
+  }
+  .ticket-left.ticket-stub.ticket-detached {
+    translate: -6px 0;
+    rotate: var(--ticket-tilt, -3deg);
+  }
+  .ticket-bottom.ticket-stub.ticket-detached {
+    translate: 0 5px;
+    /* O canhoto de baixo é largo: 3° passariam por cima da opção seguinte. */
+    rotate: var(--ticket-tilt, 1.5deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ticket-stub {
+      transition:
+        translate 200ms ease-out,
+        rotate 200ms ease-out;
+    }
+  }
+
+  /* Alto contraste do sistema: as cores das camadas somem, e o contorno precisa continuar. */
+  @media (forced-colors: active) {
+    .ticket-part {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
+}

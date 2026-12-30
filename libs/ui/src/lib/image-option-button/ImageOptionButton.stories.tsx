@@ -21,7 +21,11 @@ export const SelectedCorrect: Story = { args: { state: 'selected-correct' } };
 export const SelectedWrong: Story = { args: { state: 'selected-wrong' } };
 export const RevealCorrect: Story = { args: { state: 'reveal-correct' } };
 export const Disabled: Story = { args: { state: 'disabled' } };
+/** Sem número não há canhoto nem picote: o resultado fica no próprio bilhete. */
 export const SemAtalho: Story = { args: { state: 'idle', shortcut: undefined } };
+export const SemAtalhoEscolhida: Story = {
+  args: { state: 'selected-correct', shortcut: undefined },
+};
 
 /** Após um erro, em tela estreita: os 4 botões continuam do mesmo tamanho. */
 export const GrupoAposErro: Story = {

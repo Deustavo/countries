@@ -18,6 +18,25 @@ describe('ImageOptionButton', () => {
     expect(onSelect).toHaveBeenCalledOnce();
   });
 
+  it.each<[OptionButtonState, string]>([
+    ['idle', 'attached'],
+    ['selected-correct', 'detached'],
+    ['selected-wrong', 'detached'],
+    ['reveal-correct', 'attached'],
+    ['disabled', 'attached'],
+  ])('no estado %s o canhoto fica %s', (state, stub) => {
+    const { container } = render(<ImageOptionButton {...props} state={state} />);
+    expect(container.querySelector('[data-ticket-stub]')).toHaveAttribute('data-ticket-stub', stub);
+  });
+
+  it('sem atalho não há canhoto, e o resultado continua à vista', () => {
+    const { container } = render(
+      <ImageOptionButton {...props} shortcut={undefined} state="selected-correct" />,
+    );
+    expect(container.querySelector('[data-ticket-stub]')).toBeNull();
+    expect(screen.getByText('certa')).toBeInTheDocument();
+  });
+
   it.each<[OptionButtonState, string | null, RegExp]>([
     ['selected-correct', 'certa', /^Bandeira 1\s*\(sua resposta, correta\)$/],
     ['selected-wrong', 'sua resposta', /^Bandeira 1\s*\(sua resposta, incorreta\)$/],

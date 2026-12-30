@@ -75,7 +75,7 @@ describe('Escolher a bandeira', () => {
     const name = asked().textContent;
     const right = find(true);
     await user.click(right);
-    expect(right).toHaveClass('bg-success-soft');
+    expect(right).toHaveClass('[--ticket-fill:var(--color-success-soft)]');
     expect(within(right).getByText('certa')).toBeInTheDocument();
     expect(status()).toHaveTextContent('Mandou bem!');
     expect(stamp()).toHaveTextContent(`Visto concedido${name}`);
@@ -89,7 +89,7 @@ describe('Escolher a bandeira', () => {
     const right = find(true);
     const chosen = countryOf(wrong).name;
     await user.click(wrong);
-    expect(wrong).toHaveClass('bg-danger-soft');
+    expect(wrong).toHaveClass('[--ticket-fill:var(--color-danger-soft)]');
     expect(wrong).toHaveAccessibleName(new RegExp(`^${chosen}\\s*\\(sua resposta, incorreta\\)`));
     expect(right).toHaveClass('motion-safe:animate-bounce-reveal');
     expect(status()).toHaveTextContent(`Você escolheu: ${chosen}`);
@@ -339,7 +339,7 @@ describe('Ligar os pares', () => {
     expect(flag).toHaveAttribute('aria-pressed', 'true');
     await user.click(name);
     for (const tile of [flag, name]) {
-      expect(tile).toHaveClass('bg-success-soft');
+      expect(tile).toHaveClass('[--ticket-fill:var(--color-success-soft)]');
       expect(tile).toHaveAttribute('aria-disabled', 'true');
       expect(tile).toHaveAccessibleName(new RegExp(`^${countryOf(flag).name}\\s*\\(par A\\)$`));
     }
@@ -362,7 +362,10 @@ describe('Ligar os pares', () => {
     await user.click(flag);
     await user.click(wrong);
     for (const tile of [flag, wrong]) {
-      expect(tile).toHaveClass('bg-danger-soft', 'motion-safe:animate-shake');
+      expect(tile).toHaveClass(
+        '[--ticket-fill:var(--color-danger-soft)]',
+        'motion-safe:animate-shake',
+      );
       expect(tile).not.toHaveAttribute('aria-disabled');
       expect(tile).toHaveAttribute('aria-pressed', 'false');
     }
@@ -371,7 +374,7 @@ describe('Ligar os pares', () => {
     expect(flag).toHaveAccessibleName(/^Bandeira 1\s*\(par errado\)$/);
 
     await user.click(flag);
-    expect(wrong).not.toHaveClass('bg-danger-soft');
+    expect(wrong).not.toHaveClass('[--ticket-fill:var(--color-danger-soft)]');
     await user.click(nameOf(flag));
     expect(flag).toHaveAccessibleName(/\(par A\)$/);
   });

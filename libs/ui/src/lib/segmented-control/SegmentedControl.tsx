@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { cx } from '../cx';
+import { choiceKeyClasses } from '../key';
 
 export type SegmentedOption = {
   value: string;
@@ -21,7 +22,7 @@ export type SegmentedControlProps = {
 };
 
 /**
- * Escolha única entre poucas opções, lado a lado. Rádios nativos dentro de um
+ * Escolha única entre poucas opções, lado a lado, em forma de teclas: a marcada fica afundada. Rádios nativos dentro de um
  * `<fieldset>`: as setas do teclado trocam a opção pelo comportamento do navegador.
  */
 export function SegmentedControl({
@@ -38,26 +39,15 @@ export function SegmentedControl({
   return (
     <fieldset className={cx('flex min-w-0 flex-col gap-2', className)}>
       <legend className="mb-2 text-base font-bold">{legend}</legend>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-x-2.5 gap-y-3">
         {options.map((option) => {
           const checked = option.value === value;
           return (
             <label
               key={option.value}
               className={cx(
-                'relative flex min-h-11.5 min-w-11.5 items-center justify-center rounded-button border px-4 py-2',
-                'text-base font-semibold select-none',
-                'transition-[background-color,border-color,filter] duration-100',
-                'has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
-                checked
-                  ? 'border-brand-strong bg-brand-strong text-on-brand'
-                  : 'border-ink bg-canvas text-ink',
-                option.disabled
-                  ? 'cursor-not-allowed opacity-50'
-                  : cx(
-                      'cursor-pointer active:brightness-90',
-                      checked ? 'hover:brightness-110' : 'hover:bg-brand-soft',
-                    ),
+                choiceKeyClasses({ checked, disabled: option.disabled ?? false }),
+                'flex min-h-11.5 min-w-11.5 items-center justify-center px-4 py-2',
               )}
             >
               <input

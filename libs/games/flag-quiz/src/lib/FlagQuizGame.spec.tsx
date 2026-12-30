@@ -107,7 +107,7 @@ describe('FlagQuizGame', () => {
     const option = correctOption();
     await user.click(option);
 
-    expect(option.className).toContain('bg-success-soft');
+    expect(option.className).toContain('[--ticket-fill:var(--color-success-soft)]');
     expect(screen.getByRole('status')).toHaveTextContent('Mandou bem!');
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument();
     for (const b of options()) expect(b).toHaveAttribute('aria-disabled', 'true');
@@ -120,7 +120,7 @@ describe('FlagQuizGame', () => {
     const wrong = wrongOption();
     await user.click(wrong);
 
-    expect(wrong.className).toContain('bg-danger-soft');
+    expect(wrong.className).toContain('[--ticket-fill:var(--color-danger-soft)]');
     expect(wrong.className).toContain('motion-safe:animate-shake');
     const right = options().find((b) => b.textContent?.includes(name))!;
     expect(right.className).toContain('motion-safe:animate-bounce-reveal');

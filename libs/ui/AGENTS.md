@@ -31,9 +31,11 @@ documentados no Storybook.
 ```
 src/
   index.ts                     # API pública: exporta componentes e tipos
-  styles/theme.css             # tokens Tailwind v4 (cores da capa e do papel, fontes, raio, animações)
+  styles/ticket.css            # recortes, picote e canhoto das opções de resposta
+  styles/theme.css             # tokens Tailwind v4 (cores da capa e do papel, fontes, raios, animações)
   lib/
     cx.ts                      # junta classes
+    key.ts                     # forma de tecla dos botões e das escolhas
     theme/theme.ts             # tema do site: ler, aplicar, guardar e script inicial
     <nome-em-kebab>/
       <NomeEmPascal>.tsx       # componente (export nomeado, nunca default)
@@ -63,9 +65,18 @@ src/
   imagem com `border-radius` deixa vazar a cor de baixo do SVG (ex.: Gibraltar).
 - Checkbox oculto num bloco grande: `absolute inset-0 opacity-0`, e não `sr-only`, para o
   navegador rolar até o bloco inteiro ao focar (ex.: `SelectableTile`).
-- Botões são planos, sem sombra nem deslocamento; pressionado usa `brightness`.
-- Fontes: Archivo Narrow (`font-sans`, até o peso 700: use `font-bold`, não
-  `font-extrabold`) e Cousine 700 (`font-mono`, só no `CodeStrip`). `text-base` tem 18 px.
+- Botões têm forma de tecla (`lib/key.ts`): raio `--radius-key` (`rounded-key`) e uma base de 4 px, que
+  é uma sombra e não ocupa espaço. Deixe pelo menos 4 px livres abaixo do botão, além do espaço
+  até o próximo. Pressionada, a tecla desce 4 px e a base some.
+  - A cor da base é `--key-edge`: `brand-edge`, `success-edge` ou `danger-edge`, conforme a variante,
+    e `ink` no botão secundário e nas escolhas.
+  - Indisponível (`disabled` ou `aria-disabled`): esmaecida, sem base e sem afundar. A variante
+    `available:`, definida em `theme.css`, vale só para o que pode ser acionado.
+  - `ToggleChip` e `SegmentedControl` ficam afundados quando marcados, sem mudar de tamanho.
+  - Não têm essa forma: opções de resposta, `Switch`, `Disclosure`, `SelectableTile`, campos e
+    botões só com ícone e sem moldura. `rounded-button` (4 px) é para campos, blocos e esqueletos.
+- Fontes: Fredoka (`font-sans`, até o peso 700: use `font-bold`, não
+  `font-extrabold`) e Cousine 700 (`font-mono`, só no `CodeStrip`). `text-base` tem 17 px.
 - Botão só com ícone: `shape: 'square'` em `Button`/`buttonClasses()`, com `aria-label` e um
   ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
 - Botão com um detalhe da ação (ex.: "Jogar" e "Fácil"): `shape: 'stacked'`, com o texto seguido de
@@ -79,7 +90,19 @@ src/
   fechamento que devolve o foco. O jsdom não tem `showModal`; `src/test-setup.ts` o simula.
 - Opções de resposta: `OptionButton` (texto) e `ImageOptionButton` (imagem) dividem estados, cores
   e textos em `option-button/option-status.ts`. Selecionar e ligar é com `MatchTile`.
-- Nada pode mudar de tamanho com o estado: borda mais grossa é `inset-ring`, e textos e ícones de
+- Essas três opções têm forma de bilhete, desenhada pelo `Ticket` (interno, não exportado) e por
+  `src/styles/ticket.css`. Use-o só para respostas de um jogo; os demais botões são teclas.
+  - O canhoto mostra o número do atalho e fica à esquerda (`tear="left"`) ou embaixo (`"bottom"`).
+    Sem `shortcut`, `OptionButton` e `ImageOptionButton` não têm canhoto nem picote.
+  - O canhoto se destaca em `selected-correct` e `selected-wrong` (opções) e em `selected` e `matched`
+    (pares). Em `reveal-correct` e no par `wrong` ele fica preso. É só decoração: o estado também
+    está na cor e no nome acessível.
+  - As máscaras dos recortes ficam nas camadas `::before` e `::after`, nunca no `<button>`: nele,
+    cortariam o contorno de foco.
+  - As cores vêm de `--ticket-line`, `--ticket-fill` (sempre opaco) e `--ticket-width`.
+  - Destacar usa `translate` e `rotate`, que não mudam o layout. O deslocamento cabe nos 8 px entre
+    as opções e nos 16 px da margem em 320 px; `apps/web-e2e/src/ticket-options.spec.ts` confere.
+- Nada pode mudar de tamanho com o estado: borda mais grossa é `inset-ring` (ou `--ticket-width`, no bilhete), e textos e ícones de
   resultado têm espaço reservado (ex.: `TextField`, `MatchTile`). O `hint` do `TextField` reserva a
   linha mesmo vazio (`''`); sem a prop, ela não existe.
 - Seções recolhíveis: use `Disclosure`, não `<details>`. Ele já anima a altura por padrão

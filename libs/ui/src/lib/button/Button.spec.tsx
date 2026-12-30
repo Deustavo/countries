@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GearIcon } from '../icons/GearIcon';
-import { Button, ButtonCaption, buttonClasses } from './Button';
+import { Button, ButtonCaption, buttonClasses, type ButtonStyleOptions } from './Button';
 
 describe('Button', () => {
   it('renderiza um botão do tipo "button" por padrão', () => {
@@ -26,6 +26,36 @@ describe('Button', () => {
     const classes = buttonClasses({ variant: 'primary' }).split(' ');
     expect(classes).toEqual(expect.arrayContaining(['bg-brand-strong', 'text-on-brand']));
     expect(classes).not.toContain('text-white');
+  });
+
+  it.each<ButtonStyleOptions>([
+    { variant: 'primary' },
+    { variant: 'secondary' },
+    { variant: 'success' },
+    { variant: 'danger' },
+    { shape: 'square' },
+    { shape: 'stacked' },
+    { size: 'compact' },
+  ])('com %o é uma tecla, que só tem base e só afunda quando disponível', (options) => {
+    const classes = buttonClasses(options).split(' ');
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        'rounded-key',
+        'available:shadow-[0_4px_0_var(--key-edge)]',
+        'available:active:translate-y-1',
+        'available:active:shadow-none',
+      ]),
+    );
+    expect(classes.filter((c) => c.startsWith('[--key-edge:'))).toHaveLength(1);
+    expect(classes).not.toContain('active:translate-y-1');
+  });
+
+  it.each([{ disabled: true }, { 'aria-disabled': true }])('com %o fica esmaecido', (props) => {
+    render(<Button {...props}>Continuar</Button>);
+    expect(screen.getByRole('button', { name: 'Continuar' })).toHaveClass(
+      'disabled:opacity-50',
+      'aria-disabled:opacity-50',
+    );
   });
 
   it('size "compact" troca a altura e a margem lateral', () => {

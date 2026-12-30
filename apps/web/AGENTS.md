@@ -127,7 +127,7 @@ dos botões, e não tem rota nem `previewFlags` (a ilustração é o `MapIcon`).
 `src/app/global.css` importa as fontes, o Tailwind e os tokens de `libs/ui`, e declara
 `@source '../../../../libs'`, para o Tailwind gerar as classes usadas nas libs.
 
-As fontes são self-hosted: Archivo Narrow (`@fontsource-variable/archivo-narrow`), para os
+As fontes são self-hosted: Fredoka (`@fontsource-variable/fredoka`), para os
 textos, e Cousine 700 (`@fontsource/cousine`), só para a faixa de código. O Storybook importa
 as mesmas em `libs/ui/.storybook/storybook.css`: ao trocar uma fonte, mude os dois arquivos.
 

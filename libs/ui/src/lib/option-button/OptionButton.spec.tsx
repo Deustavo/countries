@@ -55,6 +55,23 @@ describe('OptionButton', () => {
     }
   });
 
+  it.each<[OptionButtonState, string]>([
+    ['idle', 'attached'],
+    ['selected-correct', 'detached'],
+    ['selected-wrong', 'detached'],
+    ['reveal-correct', 'attached'],
+    ['disabled', 'attached'],
+  ])('no estado %s o canhoto fica %s', (state, stub) => {
+    const { container } = render(<OptionButton label="Brasil" shortcut={1} state={state} />);
+    expect(container.querySelector('[data-ticket-stub]')).toHaveAttribute('data-ticket-stub', stub);
+  });
+
+  it('sem atalho não há canhoto, e o resultado continua à vista', () => {
+    const { container } = render(<OptionButton label="Brasil" state="selected-correct" />);
+    expect(container.querySelector('[data-ticket-stub]')).toBeNull();
+    expect(screen.getByText('certa')).toBeInTheDocument();
+  });
+
   it('anima a opção correta revelada só quando o movimento é permitido', () => {
     render(<OptionButton label="Brasil" state="reveal-correct" />);
     const cls = screen.getByRole('button').className;

@@ -40,6 +40,19 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Todas' })).not.toBeChecked();
   });
 
+  it('só a opção marcada fica afundada, e a desabilitada não tem base', () => {
+    const items = options.map((o) => (o.value === '20' ? { ...o, disabled: true } : o));
+    render(<Controlled items={items} />);
+    const key = (name: string) => screen.getByRole('radio', { name }).closest('label');
+    const raised = 'available:shadow-[0_4px_0_var(--key-edge)]';
+    expect(key('10')).toHaveClass('translate-y-1', 'bg-brand-strong');
+    expect(key('10')).not.toHaveClass(raised);
+    expect(key('5')).toHaveClass(raised);
+    expect(key('5')).not.toHaveClass('translate-y-1');
+    expect(key('20')).toHaveClass('opacity-50');
+    expect(key('20')).not.toHaveClass(raised);
+  });
+
   it('clicar numa opção chama onChange com o valor', async () => {
     const onChange = vi.fn();
     render(<Controlled onChange={onChange} />);

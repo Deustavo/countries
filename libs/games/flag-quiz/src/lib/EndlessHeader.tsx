@@ -21,8 +21,8 @@ export function EndlessHeader({
   onFinish,
 }: EndlessHeaderProps) {
   return (
-    <header className={cx('flex items-center gap-4 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <header className={cx('flex items-center gap-3 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
+      <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
         <ExitButton label="Sair da rodada" onClick={onExit} />
         {/* Não é uma região viva: o painel de feedback já anuncia o resultado da resposta. */}
         <div className="leading-tight tabular-nums md:flex md:gap-4">
