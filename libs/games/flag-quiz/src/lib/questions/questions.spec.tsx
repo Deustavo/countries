@@ -164,12 +164,12 @@ describe('Escrever o nome', () => {
     expect(field()).not.toHaveAttribute('aria-invalid');
   });
 
-  it('tentativa errada: marca o campo, avisa quantas restam e não revela a resposta', async () => {
+  it('tentativa errada: limpa e marca o campo, avisa quantas restam e não revela a resposta', async () => {
     const user = await renderRound('type-name');
     const name = flagName();
     await user.keyboard('Atlântida{Enter}');
     expect(field()).toHaveAttribute('aria-invalid', 'true');
-    expect(field()).toHaveValue('Atlântida');
+    expect(field()).toHaveValue('');
     expect(field()).not.toHaveAttribute('readonly');
     expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
     expect(answered()).toBe(false);
@@ -179,17 +179,18 @@ describe('Escrever o nome', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   });
 
-  it('"Verificar" com o mouse e um nome errado devolve o foco ao campo', async () => {
+  it('"Verificar" com o mouse e um nome errado limpa o campo e devolve o foco a ele', async () => {
     const user = await renderRound('type-name');
     await user.type(field(), 'Atlântida');
     await user.click(verify());
     expect(field()).toHaveFocus();
-    expect(field()).toHaveValue('Atlântida');
+    expect(field()).toHaveValue('');
   });
 
-  it('mudar o texto tira a marca de erro e mantém a contagem', async () => {
+  it('escrever de novo tira a marca de erro e mantém a contagem', async () => {
     const user = await renderRound('type-name');
-    await user.keyboard('Atlântida{Enter}{Backspace}');
+    await user.keyboard('Atlântida{Enter}B');
+    expect(field()).toHaveValue('B');
     expect(field()).not.toHaveAttribute('aria-invalid');
     expect(hint()).toHaveTextContent(/^Restam 2 tentativas$/);
   });
@@ -198,8 +199,8 @@ describe('Escrever o nome', () => {
     const user = await renderRound('type-name');
     await user.keyboard('Atlântida{Enter}{Enter}');
     expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
-    await user.clear(field());
     await user.keyboard('atlantida{Enter}');
+    expect(field()).toHaveValue('');
     expect(field()).toHaveAttribute('aria-invalid', 'true');
     expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
   });
@@ -228,9 +229,9 @@ describe('Escrever o nome', () => {
     const user = await renderRound('type-name');
     const name = flagName();
     await user.keyboard('Atlântida{Enter}');
-    await user.clear(field());
     await user.keyboard(`${name}{Enter}`);
     expect(status()).toHaveTextContent('Mandou bem!');
+    expect(field()).toHaveValue(name);
     expect(field()).not.toHaveAttribute('aria-invalid');
     expect(continueButton()).toHaveFocus();
   });
@@ -240,10 +241,10 @@ describe('Escrever o nome', () => {
     const name = flagName();
     for (const wrong of ['Atlântida', 'Lemúria', 'Eldorado']) {
       expect(answered()).toBe(false);
-      await user.clear(field());
       await user.keyboard(`${wrong}{Enter}`);
     }
     expect(status()).toHaveTextContent(`Resposta correta: ${name}`);
+    expect(field()).toHaveValue('Eldorado');
     expect(continueButton()).toHaveFocus();
     await user.click(continueButton());
     expect(hint()).toHaveTextContent(/^Você tem 3 tentativas$/);
@@ -255,12 +256,10 @@ describe('Escrever o nome', () => {
     const name = flagName();
     expect(hint()).toHaveTextContent(/^Você tem tentativas infinitas$/);
     for (const wrong of ['Atlântida', 'Lemúria', 'Eldorado', 'Nárnia', 'Oz', 'Gondor']) {
-      await user.clear(field());
       await user.keyboard(`${wrong}{Enter}`);
       expect(answered()).toBe(false);
       expect(hint()).toHaveTextContent(/^Nome errado\. Tente de novo$/);
     }
-    await user.clear(field());
     await user.keyboard(`${name}{Enter}`);
     expect(status()).toHaveTextContent('Mandou bem!');
   });
@@ -270,6 +269,7 @@ describe('Escrever o nome', () => {
     await user.keyboard('Atlântida{Enter}');
     await user.click(screen.getByRole('button', { name: 'Não sei' }));
     expect(status()).toHaveTextContent('Não foi dessa vez');
+    expect(field()).toHaveValue('');
   });
 
   it('"Verificar" sem texto não avalia e devolve o foco ao campo', async () => {

@@ -346,7 +346,7 @@ test('escrever: aceita o nome em inglês e informa o nome do jogo', async ({ pag
   await expect(page.getByText(/de 4 acertos/)).toHaveText('4 de 4 acertos');
 });
 
-test('escrever: errar, corrigir na 2ª tentativa e esgotar as 3 na pergunta seguinte', async ({
+test('escrever: errar, acertar na 2ª tentativa e esgotar as 3 na pergunta seguinte', async ({
   page,
 }) => {
   await openRound(page, { questionTypes: ['type-name'], size: 5 });
@@ -358,13 +358,13 @@ test('escrever: errar, corrigir na 2ª tentativa e esgotar as 3 na pergunta segu
   await page.getByRole('button', { name: 'Verificar' }).click();
   await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
   await expect(field(page)).toBeFocused();
-  await expect(field(page)).toHaveValue('Atlântida');
+  await expect(field(page)).toHaveValue('');
   await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
   await expect(panel(page)).toHaveCount(0);
   await expect(stamp(page)).toHaveCount(0);
   await expect(progress(page)).toHaveAttribute('aria-valuenow', '0');
 
-  await page.keyboard.press('Backspace');
+  await page.keyboard.type('B');
   await expect(hint(page)).toHaveText('Restam 2 tentativas');
   await expect(field(page)).not.toHaveAttribute('aria-invalid');
   await field(page).fill(first);

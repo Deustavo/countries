@@ -78,8 +78,9 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
   Acertar em qualquer tentativa é acerto normal, e o `AnswerRecord` guarda só o último texto.
   Texto vazio ou já tentado, com qualquer grafia, devolve o mesmo estado: é o que impede o Enter
   mantido pressionado de gastar várias. `misses` é zerado a cada pergunta.
-- **Aviso das tentativas:** é o `hint` do `TextField`, com o texto de `attemptsHint`. O campo fica
-  marcado como errado até o texto mudar (`edited`, em `TypeNameQuestion`), e o foco volta a ele. Ele
+- **Aviso das tentativas:** é o `hint` do `TextField`, com o texto de `attemptsHint`. O campo
+  esvazia, recebe o foco e fica marcado como errado até o usuário escrever (`edited`, em
+  `TypeNameQuestion`). Na última tentativa, o nome errado continua no campo. Ele
   treme a cada nome errado, mas não com "Não sei" (`shakeOnError`). Por
   ser também um `role="status"`, nos testes procure o do feedback dentro da região "Resultado da
   resposta".

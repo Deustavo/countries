@@ -35,8 +35,10 @@ export function TypeNameQuestion({
   const formRef = useRef<HTMLFormElement>(null);
   const answered = answer !== undefined;
   const rejected = missed && !edited;
+  // O nome errado some do campo, para escrever outro; o da última tentativa fica à vista.
+  const value = rejected && !answered ? '' : text;
 
-  // Se o envio não encerrou a pergunta, o foco volta ao campo, para corrigir o texto. Sem rolar:
+  // Se o envio não encerrou a pergunta, o foco volta ao campo, para tentar de novo. Sem rolar:
   // nada na tela pode sair do lugar.
   useEffect(() => {
     if (submissions > 0 && !answered)
@@ -51,9 +53,15 @@ export function TypeNameQuestion({
     if (answered) return;
     setSubmissions((count) => count + 1);
     // Sem texto não há o que avaliar.
-    if (!text.trim()) return;
+    if (!value.trim()) return;
     setEdited(false);
-    onSubmit(text);
+    onSubmit(value);
+  };
+
+  const giveUp = () => {
+    // Sem isto, o nome errado que já saiu do campo voltaria.
+    setText(value);
+    onGiveUp();
   };
 
   return (
@@ -64,9 +72,9 @@ export function TypeNameQuestion({
         <TextField
           ref={fieldRef}
           label="Nome do país da bandeira"
-          value={text}
-          onChange={(value) => {
-            setText(value);
+          value={value}
+          onChange={(next) => {
+            setText(next);
             setEdited(true);
           }}
           status={fieldStatus}
@@ -90,7 +98,7 @@ export function TypeNameQuestion({
           <Button
             variant="secondary"
             aria-disabled={answered || undefined}
-            onClick={answered ? undefined : onGiveUp}
+            onClick={answered ? undefined : giveUp}
           >
             Não sei
           </Button>
