@@ -110,13 +110,13 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(page.getByText(/de 5 acertos/)).toHaveText('5 de 5 acertos');
   });
 
-  test('o Brasil excluído nunca aparece numa rodada "Todas" das Américas', async ({ page }) => {
+  test('o Brasil excluído nunca aparece numa rodada infinita das Américas', async ({ page }) => {
     test.setTimeout(180_000);
     await keepOnly(page, ['Américas']);
     await openList(page);
     await unselect(flagList(page).getByRole('checkbox', { name: 'Brasil' }));
-    await select(sizeRadio(page, 'Todas'));
-    await expect(summary(page)).toHaveText('48 bandeiras selecionadas Rodada de 48 perguntas');
+    await select(sizeRadio(page, 'Infinita'));
+    await expect(summary(page)).toHaveText('48 bandeiras selecionadas Rodada infinita');
     await startButton(page).click();
 
     for (let i = 0; i < 48; i++) {
@@ -125,6 +125,7 @@ test.describe('configuração do jogo de bandeiras', () => {
       expect(names).not.toContain('Brasil');
       await answerCorrectly(page, code);
     }
+    await page.getByRole('button', { name: 'Encerrar' }).click();
     await expect(page.getByText(/de 48 acertos/)).toHaveText('48 de 48 acertos');
   });
 

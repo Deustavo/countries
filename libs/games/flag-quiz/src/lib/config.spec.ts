@@ -71,12 +71,12 @@ describe('configuração da rodada', () => {
     expect(selectPool(catalog, config({ regions: [] }))).toEqual([]);
   });
 
-  it('o tamanho da rodada é limitado ao conjunto, e "Todas" usa o conjunto inteiro', () => {
+  it('o tamanho da rodada é limitado ao conjunto, e a infinita não tem limite', () => {
     expect(effectiveRoundSize(config({ size: 10 }), 241)).toBe(10);
     expect(effectiveRoundSize(config({ size: 5 }), 241)).toBe(5);
     expect(effectiveRoundSize(config({ size: 10 }), 7)).toBe(7);
     expect(effectiveRoundSize(config({ size: 20 }), 20)).toBe(20);
-    expect(effectiveRoundSize(config({ size: 'all' }), 26)).toBe(26);
+    expect(effectiveRoundSize(config({ size: 'endless' }), 26)).toBe(Infinity);
   });
 
   it('só começa com pelo menos 4 bandeiras', () => {

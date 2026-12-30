@@ -39,4 +39,8 @@
 
 ## 6. Opções de tentativas
 
-- [ ] 6.1 Trocar as opções de 1 a 5 por 1, 2, 3 ou infinitas, com aviso próprio sem limite; testar configuração, gravação, aviso e rodada, e criar a story; verificar com `npx nx run-many -t lint test build`, `npx nx e2e web-e2e` e as stories nos dois temas
+- [x] 6.1 Trocar as opções de 1 a 5 por 1, 2, 3 ou infinitas, com aviso próprio sem limite; testar configuração, gravação, aviso e rodada, e criar a story; verificar com `npx nx run-many -t lint test build`, `npx nx e2e web-e2e` e as stories nos dois temas
+
+## 7. Tremor no erro
+
+- [x] 7.1 Fazer o `TextField` tremer ao entrar em erro, menos com "Não sei" ou movimento reduzido; testar o componente e a pergunta, e criar a story; verificar com `npx nx run-many -t lint test build`, `npx nx e2e web-e2e` e as stories nos dois temas

@@ -69,21 +69,6 @@ A lista de bandeiras SHALL ter um campo de busca por nome, que ignora maiúscula
 - **WHEN** o usuário busca "ilhas" e aciona "Excluir todas"
 - **THEN** só as bandeiras que aparecem na busca são desmarcadas, e as demais continuam como estavam
 
-### Requirement: Tamanho da rodada
-A configuração SHALL permitir escolher o tamanho da rodada entre 5, 10, 20 e "Todas"; o padrão MUST ser 10. Se o conjunto tiver menos bandeiras que o tamanho escolhido, ou se "Todas" estiver escolhido, a rodada MUST ter uma pergunta por bandeira do conjunto.
-
-#### Scenario: Escolher 5
-- **WHEN** o usuário escolhe 5 e começa a rodada
-- **THEN** a rodada tem 5 perguntas
-
-#### Scenario: Conjunto menor que o tamanho
-- **WHEN** o conjunto tem 7 bandeiras, o tamanho escolhido é 10 e o usuário começa a rodada
-- **THEN** a rodada tem 7 perguntas, e a tela de configuração já informava "Rodada de 7 perguntas" antes de começar
-
-#### Scenario: Todas
-- **WHEN** o usuário escolhe "Todas" com 26 bandeiras no conjunto e começa a rodada
-- **THEN** a rodada tem 26 perguntas, e cada bandeira do conjunto é o país sorteado de exatamente uma delas
-
 ### Requirement: Mínimo de 4 bandeiras
 A rodada MUST NOT começar com menos de 4 bandeiras no conjunto. Nesse caso, "Começar" SHALL ficar indisponível e a tela SHALL explicar o motivo.
 
@@ -111,11 +96,11 @@ Ao começar uma rodada, a configuração usada SHALL ser guardada no navegador. 
 - **THEN** a configuração abre com os valores padrão e a rodada começa normalmente, só sem lembrar a escolha
 
 ### Requirement: Acessibilidade da configuração
-Todos os controles da configuração SHALL ser elementos nativos de formulário ou com papel ARIA equivalente, com nome acessível, operáveis por teclado, e os grupos (tipos de pergunta, continentes, tamanho da rodada, lista de bandeiras) MUST ter um rótulo de grupo.
+Todos os controles da configuração SHALL ser elementos nativos de formulário ou com papel ARIA equivalente, com nome acessível, operáveis por teclado, e os grupos (tipos de pergunta, continentes, tamanho da rodada, quantidade de tentativas, lista de bandeiras) MUST ter um rótulo de grupo.
 
 #### Scenario: Uso só com teclado
 - **WHEN** o usuário navega pela configuração usando só Tab, Espaço, setas e Enter
-- **THEN** ele consegue marcar tipos de pergunta e continentes, ligar o filtro de soberania, escolher o tamanho, buscar e excluir bandeiras e acionar "Começar"
+- **THEN** ele consegue marcar tipos de pergunta e continentes, ligar o filtro de soberania, escolher o tamanho e a quantidade de tentativas, buscar e excluir bandeiras e acionar "Começar"
 
 #### Scenario: Leitor de tela
 - **WHEN** um leitor de tela lê a configuração
@@ -186,3 +171,89 @@ Uma configuração guardada antes de existirem os tipos de pergunta SHALL contin
 #### Scenario: Usuário que já jogava
 - **WHEN** o usuário tem guardada uma configuração antiga, só com a Europa e tamanho 5, e abre a configuração
 - **THEN** só a Europa está marcada, o tamanho é 5 e os quatro tipos de pergunta estão marcados
+
+### Requirement: Lista de bandeiras em evidência ao abrir
+Ao abrir "Escolher bandeiras", a página SHALL rolar até o título da lista ficar no topo da tela.
+
+#### Scenario: Abrir a lista
+- **WHEN** o usuário aciona "Escolher bandeiras" com a lista fechada
+- **THEN** a lista abre e a página rola até o título dela ficar no topo da tela, com as bandeiras abaixo
+
+### Requirement: Quantidade de tentativas
+A configuração SHALL permitir escolher 1, 2, 3 ou infinitas tentativas para as perguntas "Escrever o nome"; o padrão MUST ser 3. A escolha SHALL valer para todas as perguntas desse tipo na rodada e MUST NOT afetar os outros tipos.
+
+#### Scenario: Padrão
+- **WHEN** o usuário abre a configuração pela primeira vez
+- **THEN** "Tentativas para escrever o nome" está em 3
+
+#### Scenario: Mudar a quantidade
+- **WHEN** o usuário escolhe 2 tentativas e começa uma rodada de "Escrever o nome"
+- **THEN** cada pergunta conta como erro no segundo nome errado
+
+#### Scenario: Tentativas infinitas
+- **WHEN** o usuário escolhe "Infinitas" e começa uma rodada de "Escrever o nome"
+- **THEN** cada pergunta continua aberta a cada nome errado, até o acerto ou "Não sei"
+
+#### Scenario: Outros tipos de pergunta
+- **WHEN** o usuário escolhe 3 tentativas e erra uma pergunta "Escolher o país"
+- **THEN** ela conta como erro na primeira resposta
+
+#### Scenario: Lembrar a quantidade
+- **WHEN** o usuário começa uma rodada com 2 tentativas e depois recarrega a página
+- **THEN** a configuração aparece com 2 tentativas, e a rodada direta também usa 2
+
+#### Scenario: Quantidade guardada inválida
+- **WHEN** a quantidade guardada no navegador não é 1, 2, 3 nem infinita
+- **THEN** a configuração usa 3 tentativas e mantém as outras escolhas guardadas
+
+### Requirement: Configuração guardada antes das tentativas
+Uma configuração guardada antes de existir a quantidade de tentativas SHALL continuar valendo, com 3 tentativas.
+
+#### Scenario: Usuário que já jogava
+- **WHEN** o usuário tem guardada uma configuração sem tentativas, só com a Europa e o tipo "Escrever o nome", e abre a configuração
+- **THEN** só a Europa e só "Escrever o nome" estão marcados, e a quantidade de tentativas é 3
+
+### Requirement: Escolha da rodada infinita
+Com "Infinita" escolhida, a configuração SHALL informar "Rodada infinita" no lugar do número de perguntas. A escolha SHALL ser lembrada como os outros tamanhos, inclusive na rodada direta. Os mínimos de bandeiras e de tipos de pergunta MUST valer também para ela.
+
+#### Scenario: Resumo
+- **WHEN** o usuário escolhe "Infinita" com 54 bandeiras no conjunto
+- **THEN** o rodapé mostra "54 bandeiras selecionadas" e "Rodada infinita"
+
+#### Scenario: Lembrar a escolha
+- **WHEN** o usuário começa uma rodada infinita e depois recarrega a configuração
+- **THEN** "Infinita" está escolhida
+
+#### Scenario: Rodada direta
+- **WHEN** a configuração salva é "Infinita" e o usuário aciona "Jogar" na página inicial
+- **THEN** uma rodada infinita começa, sem mostrar a tela de configuração
+
+#### Scenario: Bandeiras insuficientes
+- **WHEN** "Infinita" está escolhida e o conjunto tem 3 bandeiras
+- **THEN** "Começar" fica indisponível, com a mensagem "Selecione pelo menos 4 bandeiras para começar"
+
+### Requirement: Configuração guardada com "Todas"
+Uma configuração guardada com o antigo tamanho "Todas" SHALL continuar valendo, com "Infinita" no lugar dele e as outras escolhas mantidas.
+
+#### Scenario: Usuário que jogava com "Todas"
+- **WHEN** o usuário tem guardada uma configuração com "Todas" e só a Europa, e abre a configuração
+- **THEN** "Infinita" está escolhida, e só a Europa está marcada
+
+#### Scenario: Rodada direta
+- **WHEN** a configuração guardada tem "Todas" e o usuário aciona "Jogar" na página inicial
+- **THEN** uma rodada infinita começa
+
+### Requirement: Opções de tamanho da rodada
+A configuração SHALL permitir escolher o tamanho da rodada entre 5, 10, 20 e "Infinita"; o padrão MUST ser 10. Se o conjunto tiver menos bandeiras que o número escolhido, a rodada MUST ter uma pergunta por bandeira do conjunto.
+
+#### Scenario: Escolher 5
+- **WHEN** o usuário escolhe 5 e começa a rodada
+- **THEN** a rodada tem 5 perguntas
+
+#### Scenario: Conjunto menor que o tamanho
+- **WHEN** o conjunto tem 7 bandeiras, o tamanho escolhido é 10 e o usuário começa a rodada
+- **THEN** a rodada tem 7 perguntas, e a tela de configuração já informava "Rodada de 7 perguntas" antes de começar
+
+#### Scenario: Infinita
+- **WHEN** o usuário escolhe "Infinita" com 7 bandeiras no conjunto e começa a rodada
+- **THEN** a rodada continua depois da 7ª pergunta

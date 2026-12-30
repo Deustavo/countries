@@ -7,7 +7,7 @@ Jogo de múltipla escolha no estilo Duolingo para memorizar as bandeiras: o usu�
 ## Requirements
 
 ### Requirement: Rodada sorteada do conjunto configurado
-Cada rodada SHALL ter o número de perguntas definido na configuração (5, 10, 20 ou todas as bandeiras do conjunto, limitado ao tamanho do conjunto), cada uma com um país sorteado aleatoriamente do conjunto configurado. Os países sorteados MUST ser distintos. Em "Ligar os pares", os outros 3 países SHALL seguir as regras das opções incorretas e podem repetir países de outras perguntas.
+Cada rodada SHALL ter o número de perguntas definido na configuração (5, 10 ou 20, limitado ao tamanho do conjunto, ou sem limite, na rodada infinita), cada uma com um país sorteado aleatoriamente do conjunto configurado. Exceto na rodada infinita, os países sorteados MUST ser distintos. Em "Ligar os pares", os outros 3 países SHALL seguir as regras das opções incorretas e podem repetir países de outras perguntas.
 
 #### Scenario: Início de rodada
 - **WHEN** o usuário inicia uma rodada com a configuração padrão
@@ -81,7 +81,7 @@ O jogo SHALL avançar para a próxima pergunta somente quando o usuário acionar
 - **THEN** a pergunta 4 é exibida sem opção selecionada
 
 ### Requirement: Progresso da rodada
-Durante a rodada, o jogo SHALL exibir quantas das perguntas já foram respondidas e a posição da pergunta atual, como "4 de 10". Em rodadas de até 10 perguntas, SHALL haver uma marca por pergunta, que distingue acerto, erro, atual e pendente sem depender só da cor. Em rodadas maiores, SHALL haver uma barra contínua.
+Durante a rodada, exceto na infinita, o jogo SHALL exibir quantas das perguntas já foram respondidas e a posição da pergunta atual, como "4 de 10". Em rodadas de até 10 perguntas, SHALL haver uma marca por pergunta, que distingue acerto, erro, atual e pendente sem depender só da cor. Em rodadas maiores, SHALL haver uma barra contínua.
 
 #### Scenario: Progresso avança
 - **WHEN** o usuário responde a 4ª pergunta de uma rodada de 10
@@ -100,7 +100,7 @@ Durante a rodada, o jogo SHALL exibir quantas das perguntas já foram respondida
 - **THEN** o progresso aparece como uma barra contínua, com a posição da pergunta ao lado
 
 ### Requirement: Tela de resultado
-Ao fim da última pergunta, o jogo SHALL exibir o número de acertos sobre o total da rodada, a lista das bandeiras erradas com o nome correto e as ações "Jogar novamente" (nova rodada com a mesma configuração), "Mudar configuração" e "Voltar ao início". Cada país MUST aparecer na lista no máximo uma vez.
+Ao fim da última pergunta, ou ao encerrar uma rodada infinita, o jogo SHALL exibir o número de acertos sobre o total de perguntas da rodada (na infinita, o de respondidas), a lista das bandeiras erradas com o nome correto e as ações "Jogar novamente" (nova rodada com a mesma configuração), "Mudar configuração" e "Voltar ao início". Cada país MUST aparecer na lista no máximo uma vez.
 
 #### Scenario: Fim da rodada
 - **WHEN** o usuário aciona "Continuar" após a última pergunta de uma rodada de 10
@@ -110,9 +110,13 @@ Ao fim da última pergunta, o jogo SHALL exibir o número de acertos sobre o tot
 - **WHEN** o usuário tentou ligar a bandeira do Quênia ao nome "Gana" e já tinha errado o Quênia em outra pergunta
 - **THEN** a lista mostra o Quênia e Gana, uma vez cada
 
+#### Scenario: Mesma bandeira errada duas vezes
+- **WHEN** o usuário erra o Japão duas vezes numa rodada infinita e a encerra
+- **THEN** as duas perguntas contam no total, e o Japão aparece uma vez na lista
+
 #### Scenario: Jogar novamente
 - **WHEN** o usuário aciona "Jogar novamente"
-- **THEN** uma nova rodada com a mesma configuração começa, sem passar pela tela de configuração, com a barra de progresso zerada
+- **THEN** uma nova rodada com a mesma configuração começa, sem passar pela tela de configuração, com o progresso zerado (na infinita, o placar)
 
 #### Scenario: Mudar configuração
 - **WHEN** o usuário aciona "Mudar configuração"
@@ -256,19 +260,19 @@ A pergunta "Escrever o nome" SHALL exibir uma bandeira, um campo de texto e as a
 - **THEN** aparece o feedback positivo, e o campo mantém o texto e não aceita mais mudanças
 
 #### Scenario: Resposta errada
-- **WHEN** a bandeira é a do Japão e o usuário escreve "China" e aciona "Verificar"
-- **THEN** o campo é marcado como errado, e o feedback mostra "Resposta correta: Japão"
+- **WHEN** a bandeira é a do Japão e o usuário escreve "China" na última tentativa e aciona "Verificar"
+- **THEN** o campo é marcado como errado e não aceita mais mudanças, e o feedback mostra "Resposta correta: Japão"
 
 #### Scenario: Campo vazio
 - **WHEN** o campo está vazio ou só tem espaços e o usuário aciona "Verificar" ou pressiona Enter
 - **THEN** nada é avaliado, e a pergunta continua aberta
 
 #### Scenario: Não sei
-- **WHEN** o usuário aciona "Não sei"
+- **WHEN** o usuário aciona "Não sei", mesmo com tentativas restantes
 - **THEN** a pergunta conta como erro, e o feedback mostra o nome correto
 
 ### Requirement: Correção do nome escrito
-A correção SHALL ignorar maiúsculas, acentos, pontuação, hífens e espaços a mais, e SHALL aceitar tanto o nome principal quanto os outros nomes do país no catálogo. Qualquer outra diferença MUST contar como erro.
+A correção SHALL ignorar maiúsculas, acentos, pontuação, hífens e espaços a mais, e SHALL aceitar o nome principal e os outros nomes do país no catálogo, em português ou em inglês. Qualquer outra diferença MUST contar como tentativa errada.
 
 #### Scenario: Sem acentos nem maiúsculas
 - **WHEN** a resposta é São Tomé e Príncipe e o usuário escreve "sao tome e principe"
@@ -282,13 +286,21 @@ A correção SHALL ignorar maiúsculas, acentos, pontuação, hífens e espaços
 - **WHEN** a resposta é Países Baixos e o usuário escreve "Holanda"
 - **THEN** a resposta conta como acerto, e o feedback informa que o nome usado no jogo é "Países Baixos"
 
+#### Scenario: Nome em inglês
+- **WHEN** a resposta é Alemanha e o usuário escreve "germany"
+- **THEN** a resposta conta como acerto, e o feedback informa que o nome usado no jogo é "Alemanha"
+
+#### Scenario: Nome igual nos dois idiomas
+- **WHEN** a resposta é Argentina e o usuário escreve "Argentina"
+- **THEN** a resposta conta como acerto, sem informar outro nome
+
 #### Scenario: Nome incompleto
 - **WHEN** a resposta é Guiné-Bissau e o usuário escreve "Guiné"
-- **THEN** a resposta conta como erro
+- **THEN** a resposta conta como tentativa errada
 
 #### Scenario: Erro de digitação
 - **WHEN** a resposta é Brasil e o usuário escreve "Brasl"
-- **THEN** a resposta conta como erro
+- **THEN** a resposta conta como tentativa errada
 
 ### Requirement: Pergunta de ligar os pares
 A pergunta "Ligar os pares" SHALL exibir 4 bandeiras diferentes numa coluna e os nomes dos mesmos 4 países na outra, cada coluna em ordem aleatória própria. Os 4 países MUST vir do conjunto configurado. Antes de ligadas, as bandeiras MUST ter nomes acessíveis genéricos e distintos.
@@ -338,3 +350,136 @@ A pergunta "Ligar os pares" SHALL terminar quando os 4 pares estiverem ligados. 
 #### Scenario: Com erros
 - **WHEN** o usuário tenta 2 pares errados antes de completar os 4
 - **THEN** o feedback informa que foram 2 erros, e a pergunta conta como erro
+
+### Requirement: Tentativas ao escrever o nome
+Em "Escrever o nome", um nome errado SHALL manter a pergunta aberta enquanto restarem tentativas, até o limite da configuração, se houver. A pergunta MUST contar como erro só quando a última tentativa falhar ou o usuário acionar "Não sei". Um acerto em qualquer tentativa MUST contar como acerto. A contagem SHALL recomeçar a cada pergunta.
+
+#### Scenario: Primeiro erro
+- **WHEN** o limite é 3, a bandeira é a do Japão e o usuário escreve "China" e aciona "Verificar"
+- **THEN** a pergunta continua aberta, com o aviso de que o nome está errado e de que restam 2 tentativas
+
+#### Scenario: Acerto depois de errar
+- **WHEN** o usuário erra a primeira tentativa e escreve o nome certo na segunda
+- **THEN** aparece o feedback positivo, e a pergunta conta como acerto no progresso e no resultado
+
+#### Scenario: Tentativas esgotadas
+- **WHEN** o limite é 3 e o usuário escreve um terceiro nome errado
+- **THEN** a pergunta conta como erro, o feedback mostra o nome correto e o país entra uma vez na lista de erros do resultado
+
+#### Scenario: Uma tentativa
+- **WHEN** o limite é 1 e o usuário escreve um nome errado
+- **THEN** a pergunta conta como erro na hora
+
+#### Scenario: Próxima pergunta de escrever
+- **WHEN** o usuário gastou 2 das 3 tentativas numa pergunta e chega a outra pergunta "Escrever o nome"
+- **THEN** ela começa com 3 tentativas
+
+#### Scenario: Sem limite de tentativas
+- **WHEN** as tentativas são infinitas e o usuário escreve um nome errado
+- **THEN** a pergunta continua aberta, com o aviso de que o nome está errado e de que ele pode tentar de novo
+
+### Requirement: Envio que não gasta tentativa
+Um envio vazio, ou de um nome errado já tentado na mesma pergunta, MUST NOT gastar tentativa. A comparação com os já tentados SHALL ignorar maiúsculas, acentos e pontuação, como a correção.
+
+#### Scenario: Mesmo nome de novo
+- **WHEN** o usuário já errou com "China" e envia "china"
+- **THEN** o número de tentativas restantes não muda, e o aviso de erro continua na tela
+
+#### Scenario: Enter mantido pressionado ao errar
+- **WHEN** o usuário envia um nome errado com Enter e mantém a tecla pressionada
+- **THEN** só uma tentativa é gasta
+
+### Requirement: Aviso de tentativa errada
+Enquanto a pergunta está aberta, o jogo SHALL mostrar junto ao campo quantas tentativas restam, ou que são infinitas. Depois de uma tentativa errada, o campo SHALL ficar marcado como errado até o usuário mudar o texto, manter o texto escrito e receber o foco. Ao ficar marcado como errado por causa de um nome enviado, o campo SHALL tremer, exceto com movimento reduzido. O aviso MUST NOT depender só da cor, MUST ser anunciado a leitores de tela e MUST NOT revelar o nome do país.
+
+#### Scenario: Antes da primeira tentativa
+- **WHEN** a pergunta aparece com o limite em 3
+- **THEN** a tela informa que o usuário tem 3 tentativas
+
+#### Scenario: Corrigir o texto
+- **WHEN** o usuário errou com "Brasl" e muda o texto
+- **THEN** o campo deixa de estar marcado como errado, e o número de tentativas restantes continua visível
+
+#### Scenario: Campo treme no erro
+- **WHEN** o usuário envia um nome errado, na última tentativa ou antes dela
+- **THEN** o campo treme uma vez
+
+#### Scenario: Sem tremor
+- **WHEN** o usuário aciona "Não sei", ou envia um nome errado com movimento reduzido ativado no sistema
+- **THEN** o campo não treme
+
+#### Scenario: Verificar com o mouse
+- **WHEN** o usuário aciona "Verificar" com um nome errado e ainda há tentativas
+- **THEN** o foco volta ao campo, com o texto mantido
+
+#### Scenario: Resposta ainda escondida
+- **WHEN** o usuário erra uma tentativa que não é a última
+- **THEN** não aparecem o nome do país, o carimbo nem o botão "Continuar", e o progresso da rodada não muda
+
+#### Scenario: Tela estável entre tentativas
+- **WHEN** o usuário erra uma tentativa, com ou sem outras restantes
+- **THEN** o título, a bandeira, o campo e os botões continuam na mesma posição
+
+### Requirement: Rodada infinita
+Com o tamanho "Infinita", a rodada SHALL trazer uma nova pergunta a cada "Continuar", sem limite de perguntas, até o usuário encerrar ou sair. Um erro MUST NOT terminar a rodada. As perguntas SHALL seguir a mesma configuração e as mesmas regras de opções dos outros tamanhos.
+
+#### Scenario: Passar do tamanho do conjunto
+- **WHEN** o conjunto tem 4 bandeiras e o usuário responde a 4 perguntas e aciona "Continuar"
+- **THEN** a 5ª pergunta aparece, com uma bandeira do mesmo conjunto
+
+#### Scenario: Errar
+- **WHEN** o usuário erra uma pergunta e aciona "Continuar"
+- **THEN** a próxima pergunta aparece normalmente
+
+#### Scenario: Configuração respeitada
+- **WHEN** a configuração tem só a Oceania e só o tipo "Escolher o país"
+- **THEN** todas as perguntas são desse tipo, só com países e territórios da Oceania
+
+### Requirement: Repetição de bandeiras na rodada infinita
+Na rodada infinita, um país já sorteado SHALL poder ser sorteado de novo, mesmo antes de todos os outros aparecerem. O país sorteado MUST ser diferente dos sorteados nas últimas 10 perguntas ou, em conjuntos com menos de 20 bandeiras, nas últimas perguntas em número igual à metade do conjunto, arredondada para baixo.
+
+#### Scenario: Bandeira volta
+- **WHEN** o usuário joga uma rodada infinita longa
+- **THEN** países já perguntados voltam a ser sorteados, sem uma ordem fixa
+
+#### Scenario: Sem repetição próxima
+- **WHEN** o conjunto tem 20 bandeiras ou mais e o Japão é o país sorteado de uma pergunta
+- **THEN** ele não é o sorteado de nenhuma das 10 perguntas seguintes
+
+#### Scenario: Conjunto mínimo
+- **WHEN** o conjunto tem 4 bandeiras e o Japão é o país sorteado de uma pergunta
+- **THEN** ele não é o sorteado de nenhuma das 2 perguntas seguintes
+
+### Requirement: Encerrar a rodada infinita
+Durante a rodada infinita, o jogo SHALL oferecer a ação "Encerrar", que leva à tela de resultado sem pedir confirmação. Uma pergunta ainda não respondida MUST NOT contar no resultado. "Encerrar" MUST ficar indisponível até a primeira resposta e MUST NOT aparecer nos outros tamanhos de rodada.
+
+#### Scenario: Encerrar com o feedback na tela
+- **WHEN** o usuário responde à 12ª pergunta e aciona "Encerrar"
+- **THEN** o resultado mostra "N de 12 acertos"
+
+#### Scenario: Encerrar no meio de uma pergunta
+- **WHEN** o usuário está na 12ª pergunta, sem terminar de respondê-la, e aciona "Encerrar"
+- **THEN** o resultado mostra "N de 11 acertos", e a 12ª não entra na lista de erros
+
+#### Scenario: Antes da primeira resposta
+- **WHEN** a rodada infinita acabou de começar
+- **THEN** "Encerrar" aparece indisponível, e acioná-lo não faz nada
+
+#### Scenario: Rodada com tamanho definido
+- **WHEN** o usuário joga uma rodada de 10 perguntas
+- **THEN** não há ação "Encerrar"
+
+### Requirement: Placar da rodada infinita
+Durante a rodada infinita, o jogo SHALL mostrar o número da pergunta atual e quantos acertos o usuário já tem, no lugar da barra de progresso e da posição sobre o total. O placar MUST caber no cabeçalho em telas de 320 px, sem rolagem horizontal, mesmo com 3 dígitos em cada número.
+
+#### Scenario: Placar avança
+- **WHEN** o usuário acertou 9 das 11 primeiras perguntas e está na 12ª
+- **THEN** o cabeçalho mostra "Pergunta 12" e "9 acertos", sem barra de progresso
+
+#### Scenario: Um acerto
+- **WHEN** o usuário tem só um acerto
+- **THEN** o cabeçalho mostra "1 acerto"
+
+#### Scenario: Acerto na pergunta atual
+- **WHEN** o usuário acerta a pergunta atual
+- **THEN** o número de acertos aumenta já durante o feedback, sem deslocar nada na tela

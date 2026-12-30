@@ -45,6 +45,21 @@ describe('TextField', () => {
     expect(screen.getByText('✕')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('treme só no erro, e não treme com shakeOnError desligado', () => {
+    const { rerender } = render(<TextField label="Nome" value="x" />);
+    const box = screen.getByRole('textbox').parentElement;
+    expect(box).not.toHaveClass('motion-safe:animate-shake');
+
+    rerender(<TextField label="Nome" value="x" status="error" />);
+    expect(box).toHaveClass('motion-safe:animate-shake');
+
+    rerender(<TextField label="Nome" value="x" status="error" shakeOnError={false} />);
+    expect(box).not.toHaveClass('motion-safe:animate-shake');
+
+    rerender(<TextField label="Nome" value="x" status="success" />);
+    expect(box).not.toHaveClass('motion-safe:animate-shake');
+  });
+
   it('o texto de apoio descreve o campo e é anunciado quando muda', () => {
     const { rerender } = render(<TextField label="Nome" value="" hint="Até 20 letras" />);
     const hint = screen.getByRole('status');

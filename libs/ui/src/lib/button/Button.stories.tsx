@@ -26,6 +26,13 @@ export const Quadrado: Story = {
     children: <GearIcon />,
   },
 };
+/** Mais baixo, com 44 px: cabe em cabeçalhos. */
+export const Compacto: Story = {
+  args: { variant: 'secondary', size: 'compact', children: 'Encerrar' },
+};
+export const CompactoDesabilitado: Story = {
+  args: { ...Compacto.args, 'aria-disabled': true },
+};
 /** Continua focável; quem usa ignora o clique. */
 export const Desabilitado: Story = { args: { 'aria-disabled': true } };
 export const PrimaryNaCapa: Story = { ...Primary, parameters: { surface: 'cover' } };

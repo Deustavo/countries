@@ -11,6 +11,7 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
 | `src/lib/rng.ts`              | `Rng`, `seededRng(seed)`, `shuffle`, `sample`                                                                                                          | não                      |
 | `src/lib/round.ts`            | `Question` (união por `type`), `QUESTION_TYPES` e `createRound(catalog, rng, { size, types })`: sorteia as perguntas                                   | não                      |
+| `src/lib/round.ts` (infinita) | `createEndlessBlock(pool, rng, { types, previous })`: sorteia mais perguntas para a rodada infinita                                                    | não                      |
 | `src/lib/round-state.ts`      | `roundReducer`, `shortcutAction` e seletores (`currentQuestion`, `attemptsLeft`, `correctCount`…)                                                      | não                      |
 | `src/lib/answer-text.ts`      | `isAcceptedName`, `isMainName`: correção do nome escrito                                                                                               | não                      |
 | `src/lib/feedback-message.ts` | `feedbackMessage(record)`: texto do feedback de cada tipo                                                                                              | não                      |
@@ -19,6 +20,7 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 | `src/lib/config-storage.ts`   | `CONFIG_STORAGE_KEY`, `parseStoredConfig`, `loadConfig`, `saveConfig`                                                                                  | não (recebe o `storage`) |
 | `src/lib/FlagQuizSetup.tsx`   | Tela de configuração da rodada (controlada: `config` + `onChange`)                                                                                     | sim                      |
 | `src/lib/FlagQuizGame.tsx`    | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                                      | sim                      |
+| `src/lib/EndlessHeader.tsx`   | Cabeçalho da rodada infinita: "×", placar e "Encerrar"                                                                                                 | sim                      |
 | `src/lib/questions/`          | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                                   | sim                      |
 | `src/lib/GameSheet.tsx`       | `GameSheet` (mesa + folha `Paper`, que sobe e desce), `ExitLink` e `ExitButton` ("×")                                                                  | sim                      |
 
@@ -41,10 +43,14 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 
 - **Estado da rodada:** `loading` → `answering` → `feedback` → (`answering` |
   `finished`), igual para todos os tipos. Ações: `select` (os dois tipos de escolher),
-  `submit-text`, `give-up`, `pick` (ligar os pares), `continue` e `restart`, que recebe as
-  perguntas e `maxAttempts`. Ação fora do
+  `submit-text`, `give-up`, `pick` (ligar os pares), `continue`, `finish` e `restart`, que recebe
+  as perguntas e `maxAttempts`. Ação fora do
   estado esperado, ou que não combina com o tipo da pergunta, devolve o **mesmo** objeto de
   estado (o reducer ignora).
+- **Rodada infinita:** `continue` aceita `more`, perguntas que entram no fim da rodada; sem elas,
+  a rodada termina na última. Quem sorteia é `advance`, em `FlagQuizGame` (o reducer é puro e não
+  conhece o `rng`): use-a em todo lugar que continua a rodada. `finish` ("Encerrar") termina com as
+  perguntas cortadas nas respondidas, e é ignorada sem nenhuma resposta.
 - **Visual vem de `@countries/ui`.** Se faltar um componente, crie-o lá (genérico,
   com story), não aqui.
 
@@ -57,10 +63,12 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
 | `type-name`    | Escrever o nome     | `TypeNameQuestion`   | `{ text }` (vazio para "Não sei") |
 | `match-pairs`  | Ligar os pares      | `MatchPairsQuestion` | `{ mistakes }`                    |
 
-- Toda pergunta tem `answer`, o país sorteado, distinto dos das outras. Em `match-pairs`, os
+- Toda pergunta tem `answer`, o país sorteado, distinto dos das outras, exceto na rodada infinita. Em `match-pairs`, os
   outros 3 países saem das regras dos distratores: ela também conta como uma pergunta só.
 - **Distribuição:** `createRound` junta blocos com todos os tipos pedidos, cada um embaralhado,
   e corta no tamanho. As quantidades de dois tipos nunca diferem em mais de uma.
+- **Rodada infinita:** `createEndlessBlock` devolve um bloco, com uma pergunta de cada tipo. O país
+  sorteado não volta nas `min(10, metade do conjunto)` perguntas seguintes; depois disso, pode.
 - **Revisão:** cada `AnswerRecord` traz em `review` os países errados (nos pares, a bandeira e o
   nome de cada tentativa errada), e `wrongAnswers` tira os repetidos.
 - **Pares:** o andamento fica em `pairs` (`PairsProgress`), zerado a cada pergunta. O vermelho do
@@ -71,7 +79,8 @@ Este jogo é o **modelo** para os próximos: siga a mesma divisão.
   Texto vazio ou já tentado, com qualquer grafia, devolve o mesmo estado: é o que impede o Enter
   mantido pressionado de gastar várias. `misses` é zerado a cada pergunta.
 - **Aviso das tentativas:** é o `hint` do `TextField`, com o texto de `attemptsHint`. O campo fica
-  marcado como errado até o texto mudar (`edited`, em `TypeNameQuestion`), e o foco volta a ele. Por
+  marcado como errado até o texto mudar (`edited`, em `TypeNameQuestion`), e o foco volta a ele. Ele
+  treme a cada nome errado, mas não com "Não sei" (`shakeOnError`). Por
   ser também um `role="status"`, nos testes procure o do feedback dentro da região "Resultado da
   resposta".
 - **Texto:** `isAcceptedName` usa `normalizeName` e os `aliases` do catálogo, que trazem nomes em
@@ -127,6 +136,9 @@ para baixo.
   seja destacada durante o feedback. Até 10 perguntas, uma marca por pergunta; acima disso,
   barra contínua. A posição tem "Pergunta" em `sr-only`, para não se confundir com o total
   respondido, que a barra anuncia.
+- **Placar:** na rodada infinita, `EndlessHeader` troca a barra e a posição por "Pergunta 12" e
+  "9 acertos" (duas linhas no celular, uma a partir de `md`), e a `CodeStrip` mostra a posição sem
+  total. "Encerrar" não pede confirmação e fica `aria-disabled` até a primeira resposta.
 - **Carimbo:** `Stamp` sobre a bandeira só durante o feedback ("Visto concedido" ou "Visto
   negado" + país correto). Em "Escolher a bandeira", fica junto ao nome, num espaço reservado; em
   "Ligar os pares", não há carimbo. É decorativo: o mesmo resultado está no nome acessível das opções
@@ -142,19 +154,20 @@ para baixo.
 ## Configuração da rodada
 
 - `QuizConfig = { questionTypes, regions, sovereignOnly, excluded, size, maxAttempts }`, com `size`
-  em `5 | 10 | 20 | 'all'` e `maxAttempts` em `1 | 2 | 3 | 'unlimited'` (na tela, "Infinitas"; no estado da rodada, `Infinity`). Padrão: todos os tipos, os 6 continentes, sem
+  em `5 | 10 | 20 | 'endless'` (na tela, "Infinita") e `maxAttempts` em `1 | 2 | 3 | 'unlimited'` (na tela, "Infinitas"; no estado da rodada, `Infinity`). Padrão: todos os tipos, os 6 continentes, sem
   filtro, sem exclusões, 10 perguntas e 3 tentativas.
 - `maxAttempts` só vale para "Escrever o nome"; o controle fica sempre ativo, mesmo sem esse tipo.
 - `filterCandidates` aplica continente + soberania (é o que a lista mostra);
   `selectPool` tira também os `excluded`. As exclusões são códigos guardados à
   parte dos filtros, por isso desmarcar e remarcar um continente não as perde.
 - **Distratores só do conjunto:** a rodada é `createRound(selectPool(catalog, config),
-rng, { size: effectiveRoundSize(config, pool.length), types: config.questionTypes })`. Uma bandeira excluída nunca
+rng, { size: effectiveRoundSize(config, pool.length), types: config.questionTypes })` ou, na
+  infinita, `createEndlessBlock` com o mesmo conjunto. Uma bandeira excluída nunca
   aparece, nem como opção errada. Por isso o conjunto precisa de pelo menos
   `MIN_POOL_SIZE` (4) bandeiras.
 - `startBlocker(config, poolSize)` diz o que impede a rodada: `'pool'` (faltam bandeiras, vem
   antes), `'types'` (nenhum tipo marcado) ou nada.
-- `effectiveRoundSize`: `min(size, conjunto)`; `'all'` usa o conjunto inteiro.
+- `effectiveRoundSize`: `min(size, conjunto)`; `Infinity` com `'endless'`.
 
 ### `localStorage`
 
@@ -166,7 +179,8 @@ rng, { size: effectiveRoundSize(config, pool.length), types: config.questionType
   descartados; `regions` ou `questionTypes` vazio volta ao padrão; JSON corrompido ou
   `version` desconhecida → padrão inteiro. As versões 1 (sem `questionTypes` nem
   `maxAttempts`) e 2 (sem `maxAttempts`) ainda são lidas: o que falta fica com o padrão, e elas só
-  são regravadas na 3 ao "Começar". `loadConfig`/`saveConfig` nunca lançam.
+  são regravadas na 3 ao "Começar". O antigo `size: 'all'` ("Todas") é lido como `'endless'` em
+  qualquer versão. `loadConfig`/`saveConfig` nunca lançam.
 - `FlagQuizGame` recebe `storage?` (padrão `window.localStorage`, resolvido no
   `useEffect`). Testes e stories injetam um armazenamento em memória. **Mudou o
   formato?** Suba a `version` e trate a anterior em `parseStoredConfig`.
@@ -190,7 +204,8 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
 
 ## Comportamentos que os testes garantem
 
-- Respostas distintas, tantas quanto `effectiveRoundSize`; 4 opções distintas com
+- Respostas distintas, tantas quanto `effectiveRoundSize` (na infinita, elas se repetem, mas não de
+  perto); 4 opções distintas com
   exatamente uma correta, em posição aleatória; até 2 distratores da mesma região,
   o resto do conjunto. Respostas e distratores vêm só do conjunto (só Oceania →
   opções só da Oceania; conjunto de 4 → sempre essas 4; excluída nunca aparece).
@@ -199,7 +214,7 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   todas"/"Excluir todas" valem só para as visíveis; com menos de 4 bandeiras,
   "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
   começar"; o rodapé (`aria-live`) mostra, uma por linha e com os números em
-  destaque, "N bandeiras selecionadas" e "Rodada de X perguntas" (o número que muda pisca e quica, não ao abrir); armazenamento que lança não quebra o jogo.
+  destaque, "N bandeiras selecionadas" e "Rodada de X perguntas", ou "Rodada infinita" (o número que muda pisca e quica, não ao abrir); armazenamento que lança não quebra o jogo.
 - Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
   montadas na primeira abertura, e fechar não perde a busca nem as exclusões. Ao abrir
   (`scrollOnOpen`), a página rola até o título dela ficar no topo da tela.
@@ -216,7 +231,7 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   vai para o título da pergunta ou, em "Escrever o nome", para o campo; o foco vai para "Continuar" quando o
   feedback aparece; com o foco num botão, o Enter global é ignorado, para não
   avançar duas vezes.
-- Tela final: o foco vai para o título (`sr-only`); "N de M acertos" (M = tamanho da rodada), lista de erros com bandeira
+- Tela final: o foco vai para o título (`sr-only`); "N de M acertos" (M = tamanho da rodada ou, na infinita, as respondidas), lista de erros com bandeira
   e nome, "Jogar novamente" (nova rodada com a mesma configuração), "Mudar
   configuração" (volta à configuração preenchida, com foco no título) e "Voltar ao
   início".

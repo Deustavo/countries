@@ -221,20 +221,21 @@ test.describe('jogo de bandeiras', () => {
 });
 
 test.describe('celulares pequenos', () => {
-  test.beforeEach(async ({ page }) => {
-    // Só nomes curtos: com os mais longos, as opções ocupam mais linhas.
-    const excluded = getCountries()
-      .filter((c) => c.name.length > 10)
-      .map((c) => c.code);
-    await storeGameConfig(page, { excluded, size: 5 });
-  });
+  // Só nomes curtos: com os mais longos, as opções ocupam mais linhas.
+  const excluded = getCountries()
+    .filter((c) => c.name.length > 10)
+    .map((c) => c.code);
 
-  for (const [width, height] of [
-    [320, 568],
-    [360, 640],
-    [375, 667],
-  ]) {
-    test(`o feedback não cobre as opções em ${width}×${height}`, async ({ page }) => {
+  for (const [width, height, size] of [
+    [320, 568, 5],
+    [360, 640, 5],
+    [375, 667, 5],
+    [320, 568, 'endless'],
+  ] as const) {
+    test(`o feedback não cobre as opções em ${width}×${height}, tamanho ${size}`, async ({
+      page,
+    }) => {
+      await storeGameConfig(page, { excluded, size });
       await page.setViewportSize({ width, height });
       await page.goto('/jogos/bandeiras');
       await expect(options(page)).toHaveCount(4);
@@ -313,7 +314,7 @@ test.describe('nomes mais longos do catálogo', () => {
     // Só os 4 maiores nomes no conjunto: toda pergunta os mostra, e a rodada passa por todos.
     const byLength = [...getCountries()].sort((a, b) => b.name.length - a.name.length);
     const excluded = byLength.slice(4).map((c) => c.code);
-    await storeGameConfig(page, { excluded, size: 'all' });
+    await storeGameConfig(page, { excluded, size: 5 });
   });
 
   for (const width of [768, 1024, 1280]) {

@@ -5,6 +5,7 @@ import {
   type QuizConfig,
   REGIONS,
   ROUND_SIZE_OPTIONS,
+  type RoundSizeOption,
 } from './config';
 import { QUESTION_TYPES, type QuestionType } from './round';
 
@@ -38,6 +39,12 @@ function parseRegions(value: unknown): Region[] {
   return regions.length > 0 ? regions : [...DEFAULT_CONFIG.regions];
 }
 
+function parseSize(value: unknown): RoundSizeOption {
+  // "Todas" deixou de existir, e "Infinita" ocupou o lugar dela.
+  if (value === 'all') return 'endless';
+  return ROUND_SIZE_OPTIONS.find((s) => s === value) ?? DEFAULT_CONFIG.size;
+}
+
 function parseExcluded(value: unknown, knownCodes: ReadonlySet<string>): string[] {
   if (!Array.isArray(value)) return [...DEFAULT_CONFIG.excluded];
   const codes = value.filter((c): c is string => typeof c === 'string' && knownCodes.has(c));
@@ -64,7 +71,7 @@ export function parseStoredConfig(raw: string | null, knownCodes: ReadonlySet<st
     sovereignOnly:
       typeof data.sovereignOnly === 'boolean' ? data.sovereignOnly : DEFAULT_CONFIG.sovereignOnly,
     excluded: parseExcluded(data.excluded, knownCodes),
-    size: ROUND_SIZE_OPTIONS.find((s) => s === data.size) ?? DEFAULT_CONFIG.size,
+    size: parseSize(data.size),
     maxAttempts:
       MAX_ATTEMPTS_OPTIONS.find((n) => n === data.maxAttempts) ?? DEFAULT_CONFIG.maxAttempts,
   };

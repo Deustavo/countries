@@ -1,7 +1,7 @@
 import { foldAccents, type Region } from '@countries/countries';
 import { OPTIONS_PER_QUESTION, QUESTION_TYPES, type QuestionType, type QuizCountry } from './round';
 
-export type RoundSizeOption = 5 | 10 | 20 | 'all';
+export type RoundSizeOption = 5 | 10 | 20 | 'endless';
 export type MaxAttemptsOption = 1 | 2 | 3 | 'unlimited';
 
 /** Configuração de uma rodada: tipos de pergunta, de onde vêm as bandeiras e quantas perguntas. */
@@ -37,7 +37,7 @@ export const REGIONS: readonly Region[] = [
   'Antártida',
 ];
 
-export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'all'];
+export const ROUND_SIZE_OPTIONS: readonly RoundSizeOption[] = [5, 10, 20, 'endless'];
 
 export const MAX_ATTEMPTS_OPTIONS: readonly MaxAttemptsOption[] = [1, 2, 3, 'unlimited'];
 
@@ -72,9 +72,9 @@ export function selectPool<T extends QuizCountry>(catalog: readonly T[], config:
   return filterCandidates(catalog, config).filter((c) => !excluded.has(c.code));
 }
 
-/** Número de perguntas da rodada: o tamanho escolhido, limitado ao conjunto; `'all'` usa o conjunto inteiro. */
+/** Número de perguntas da rodada: o tamanho escolhido, limitado ao conjunto, ou `Infinity` na infinita. */
 export function effectiveRoundSize(config: QuizConfig, poolSize: number): number {
-  return config.size === 'all' ? poolSize : Math.min(config.size, poolSize);
+  return config.size === 'endless' ? Infinity : Math.min(config.size, poolSize);
 }
 
 /** O que impede a rodada de começar, se algo impede: faltam bandeiras (vem antes) ou tipos de pergunta. */

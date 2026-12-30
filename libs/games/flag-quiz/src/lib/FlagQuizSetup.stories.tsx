@@ -44,6 +44,10 @@ export const ListaAberta: Story = {
   },
 };
 
+export const RodadaInfinita: Story = {
+  args: { config: { ...DEFAULT_CONFIG, size: 'endless' } },
+};
+
 export const Insuficiente: Story = {
   args: { config: { ...DEFAULT_CONFIG, regions: ['Antártida'] } },
 };

@@ -2,8 +2,10 @@ import { getCountries } from '@countries/countries';
 import { DEFAULT_CONFIG, effectiveRoundSize, type QuizConfig, selectPool } from './config';
 import {
   type ChoiceQuestion,
+  createEndlessBlock,
   createRound as createMixedRound,
   type PairsQuestion,
+  type Question,
   QUESTION_TYPES,
   type QuestionType,
   type QuizCountry,
@@ -119,15 +121,19 @@ describe('createRound com o conjunto configurado', () => {
 
   it('o Brasil excluído nunca aparece, nem como resposta nem como distrator', () => {
     for (let seed = 1; seed <= 50; seed++) {
-      const { round } = roundFor({ regions: ['Américas'], excluded: ['BR'], size: 'all' }, seed);
-      expect(round).toHaveLength(48);
+      const { round } = roundFor({ regions: ['Américas'], excluded: ['BR'], size: 20 }, seed);
+      expect(round).toHaveLength(20);
       for (const q of round) expect(codes(q.options)).not.toContain('BR');
     }
   });
 
-  it('"Todas" usa cada bandeira do conjunto como resposta exatamente uma vez', () => {
-    const { pool, round } = roundFor({ regions: ['Oceania'], size: 'all' }, 3);
-    expect(round).toHaveLength(26);
+  it('conjunto menor que o tamanho: cada bandeira é a resposta exatamente uma vez', () => {
+    const oceania = codes(catalog.filter((c) => c.region === 'Oceania'));
+    const { pool, round } = roundFor(
+      { regions: ['Oceania'], excluded: oceania.slice(18), size: 20 },
+      3,
+    );
+    expect(round).toHaveLength(18);
     expect(round.map((q) => q.answer.code).sort()).toEqual(codes(pool).sort());
   });
 });
@@ -197,6 +203,83 @@ describe('tipos de pergunta na rodada', () => {
         expect(codes(shown).sort()).toEqual(codes(four).sort());
       }
     }
+  });
+});
+
+describe('createEndlessBlock', () => {
+  /** Junta blocos, como o jogo faz, até passar de `length` perguntas. */
+  function play(
+    pool: readonly QuizCountry[],
+    seed: number,
+    length = 400,
+    types: readonly QuestionType[] = QUESTION_TYPES,
+  ): Question[] {
+    const rng = seededRng(seed);
+    const questions: Question[] = [];
+    while (questions.length < length) {
+      questions.push(...createEndlessBlock(pool, rng, { types, previous: questions }));
+    }
+    return questions;
+  }
+  const answers = (questions: Question[]) => codes(questions.map((q) => q.answer));
+  const SEEDS = [1, 2, 3, 4, 5];
+
+  it.each([
+    [4, 2],
+    [7, 3],
+    [20, 10],
+    [241, 10],
+  ])('com %i bandeiras, um país não volta nas %i perguntas seguintes', (size, distance) => {
+    for (const seed of SEEDS) {
+      // Um tipo só: cada bloco tem uma pergunta, e a distância atravessa vários deles.
+      for (const types of [QUESTION_TYPES, ['type-name'] as const]) {
+        const list = answers(play(catalog.slice(0, size), seed, 400, types));
+        list.forEach((code, i) => {
+          expect(list.slice(i + 1, i + 1 + distance)).not.toContain(code);
+        });
+      }
+    }
+  });
+
+  it('um país volta antes de o conjunto se esgotar', () => {
+    for (const seed of SEEDS) {
+      expect(new Set(answers(play(catalog, seed, 240)).slice(0, 240)).size).toBeLessThan(240);
+    }
+  });
+
+  it('com 4 bandeiras, a ordem não vira um ciclo fixo, e todas aparecem', () => {
+    for (const seed of SEEDS) {
+      const list = answers(play(catalog.slice(0, 4), seed));
+      expect(new Set(list).size).toBe(4);
+      const gaps = new Set(list.slice(0, -4).map((code, i) => list.indexOf(code, i + 1) - i));
+      expect(gaps.size).toBeGreaterThan(1);
+    }
+  });
+
+  it('as quantidades dos tipos nunca diferem em mais de uma, a cada pergunta', () => {
+    for (const types of [QUESTION_TYPES, ['type-name', 'match-pairs'] as const]) {
+      const counts = new Map<QuestionType, number>(types.map((t) => [t, 0]));
+      for (const q of play(catalog, 6, 400, types)) {
+        counts.set(q.type, (counts.get(q.type) ?? 0) + 1);
+        const values = [...counts.values()];
+        expect(values).toHaveLength(types.length);
+        expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('só usa países do conjunto, inclusive nas opções', () => {
+    const pool = catalog.filter((c) => c.region === 'Oceania');
+    for (const q of play(pool, 7)) {
+      const shown =
+        q.type === 'match-pairs' ? q.flags : q.type === 'type-name' ? [q.answer] : q.options;
+      for (const country of shown) expect(pool).toContain(country);
+    }
+  });
+
+  it('falha com menos de 4 bandeiras ou sem tipos', () => {
+    expect(() => createEndlessBlock(catalog.slice(0, 3), seededRng(1))).toThrow();
+    expect(() => createEndlessBlock(catalog, seededRng(1), { types: [] })).toThrow();
   });
 });
 

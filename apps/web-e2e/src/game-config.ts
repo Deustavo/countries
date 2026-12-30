@@ -4,7 +4,8 @@ type StoredConfig = {
   questionTypes?: ('flag-to-name' | 'name-to-flag' | 'type-name' | 'match-pairs')[];
   regions?: string[];
   excluded?: string[];
-  size?: number | 'all';
+  /** `'all'` é o antigo "Todas", que o jogo só lê. */
+  size?: number | 'endless' | 'all';
   maxAttempts?: 1 | 2 | 3 | 'unlimited';
   version?: number;
 };

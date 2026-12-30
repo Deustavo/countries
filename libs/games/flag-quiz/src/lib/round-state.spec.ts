@@ -18,6 +18,7 @@ import {
   type RoundAction,
   type RoundState,
   shortcutAction,
+  totalQuestions,
   wrongAnswers,
 } from './round-state';
 import { seededRng } from './rng';
@@ -336,6 +337,78 @@ describe('ligar os pares', () => {
       startWith(textQuestion(KE), pairsQuestion),
     );
     expect(wrongAnswers(next)).toEqual([KE, GH]);
+  });
+});
+
+describe('rodada infinita', () => {
+  const right: RoundAction = { type: 'select', code: 'KE' };
+  const wrong: RoundAction = { type: 'select', code: 'GH' };
+  const finish: RoundAction = { type: 'finish' };
+
+  it('continue com `more` segue para as perguntas novas, mantendo as tentativas', () => {
+    const next = run([right, { type: 'continue', more: [textQuestion(NL)] }], startWith(choice));
+    expect(next.status).toBe('answering');
+    expect(currentQuestion(next)).toEqual(textQuestion(NL));
+    expect(totalQuestions(next)).toBe(2);
+    expect(attemptsLeft(next)).toBe(3);
+    expect(correctCount(next)).toBe(1);
+  });
+
+  it('continue sem `more`, ou com ele vazio, termina na última pergunta', () => {
+    for (const more of [undefined, []]) {
+      const next = run([right, { type: 'continue', more }], startWith(choice));
+      expect(next.status).toBe('finished');
+      expect(totalQuestions(next)).toBe(1);
+    }
+  });
+
+  it('um segundo continue seguido é ignorado', () => {
+    const more = [textQuestion(NL)];
+    const next = run([right, { type: 'continue', more }], startWith(choice));
+    expect(roundReducer(next, { type: 'continue', more })).toBe(next);
+  });
+
+  it('finish com o feedback na tela conta a pergunta atual', () => {
+    const next = run([right, finish], startWith(choice, textQuestion(NL)));
+    expect(next.status).toBe('finished');
+    expect(totalQuestions(next)).toBe(1);
+    expect(correctCount(next)).toBe(1);
+  });
+
+  it('finish antes de responder deixa a pergunta atual de fora', () => {
+    const next = run([wrong, { type: 'continue' }, finish], startWith(choice, textQuestion(NL)));
+    expect(next.status).toBe('finished');
+    expect(totalQuestions(next)).toBe(1);
+    expect(wrongAnswers(next)).toEqual([KE]);
+  });
+
+  it('finish com os pares pela metade não conta a pergunta nem os erros dela', () => {
+    const next = run(
+      [
+        right,
+        { type: 'continue' },
+        { type: 'pick', side: 'flag', code: 'JP' },
+        { type: 'pick', side: 'name', code: 'NL' },
+        finish,
+      ],
+      startWith(choice, pairsQuestion),
+    );
+    expect(totalQuestions(next)).toBe(1);
+    expect(wrongAnswers(next)).toEqual([]);
+  });
+
+  it('finish é ignorado sem respostas, em loading e em finished', () => {
+    const finished = run([right, finish], startWith(choice));
+    for (const state of [startWith(choice), initialRoundState, finished]) {
+      expect(roundReducer(state, finish)).toBe(state);
+    }
+  });
+
+  it('a mesma bandeira errada duas vezes conta nas duas perguntas e aparece uma vez', () => {
+    const next = run([wrong, { type: 'continue' }, wrong, finish], startWith(choice, choice));
+    expect(totalQuestions(next)).toBe(2);
+    expect(correctCount(next)).toBe(0);
+    expect(wrongAnswers(next)).toEqual([KE]);
   });
 });
 

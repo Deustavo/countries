@@ -263,11 +263,19 @@ describe('FlagQuizSetup', { timeout: 30_000 }, () => {
     expect(five).not.toBeInTheDocument();
   });
 
-  it('"Todas" usa uma pergunta por bandeira do conjunto', async () => {
+  it('"Infinita" aparece no lugar do número de perguntas', async () => {
     const { user, changes } = renderSetup({ regions: ['Oceania'] });
-    await user.click(sizeRadio('Todas'));
-    expect(changes.at(-1)?.size).toBe('all');
-    expect(summary()).toHaveTextContent('26 bandeiras selecionadas Rodada de 26 perguntas');
+    await user.click(sizeRadio('Infinita'));
+    expect(changes.at(-1)?.size).toBe('endless');
+    expect(summary()).toHaveTextContent(/^26 bandeiras selecionadas Rodada infinita$/);
+  });
+
+  it('"Infinita" também precisa de 4 bandeiras', async () => {
+    const { user, onStart } = renderSetup({ size: 'endless', regions: ['Antártida'] });
+    expect(summary()).toHaveTextContent('Selecione pelo menos 4 bandeiras para começar');
+    expect(startButton()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(startButton());
+    expect(onStart).not.toHaveBeenCalled();
   });
 
   it('só a Antártida bloqueia "Começar" com a mensagem', async () => {

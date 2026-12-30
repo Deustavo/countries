@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
+import { sheetOpened } from './game-sheet';
 
 // O Chromium sem interface esconde as barras de rolagem; sem isto o teste passaria sem
 // testar nada. Roda só no projeto `chromium` (veja playwright.config.mts): em celulares
@@ -74,6 +75,32 @@ test.describe('tela de 320 px', () => {
     await options.first().click();
     await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible();
     expect(await horizontalOverflow(page)).toEqual(fits);
+  });
+
+  test('rodada infinita: o cabeçalho cabe, mesmo com 3 dígitos em cada número', async ({
+    page,
+  }) => {
+    await storeGameConfig(page, { size: 'endless' });
+    await page.goto('/jogos/bandeiras');
+    const finish = page.getByRole('button', { name: 'Encerrar' });
+    await expect(finish).toBeVisible();
+    await sheetOpened(page);
+    expect(await horizontalOverflow(page)).toEqual(fits);
+    const before = await finish.boundingBox();
+
+    await page
+      .getByRole('group', { name: 'Opções de resposta' })
+      .getByRole('button')
+      .first()
+      .click();
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible();
+    // Jogar 100 perguntas demoraria: troca só os números na tela.
+    await page.locator('header p').evaluateAll((lines) => {
+      for (const line of lines) line.textContent = (line.textContent ?? '').replace(/\d+/, '888');
+    });
+    await expect(page.locator('header')).toContainText('Pergunta 888');
+    expect(await horizontalOverflow(page)).toEqual(fits);
+    expect(await finish.boundingBox()).toEqual(before);
   });
 });
 

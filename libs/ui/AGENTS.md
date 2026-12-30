@@ -68,6 +68,8 @@ src/
   `font-extrabold`) e Cousine 700 (`font-mono`, só no `CodeStrip`). `text-base` tem 18 px.
 - Botão só com ícone: `shape: 'square'` em `Button`/`buttonClasses()`, com `aria-label` e um
   ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
+- Botão em cabeçalho: `size: 'compact'` em `Button`/`buttonClasses()`, com 44 px de altura (o
+  comum tem 52) e menos margem lateral.
 - Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em
   todas as páginas. Não compense a largura da barra com `100vw` ou padding.
 - Confirmação antes de descartar algo: use `ConfirmDialog` (`<dialog>` modal nativo), controlado

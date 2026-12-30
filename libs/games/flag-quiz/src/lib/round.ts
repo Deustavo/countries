@@ -41,6 +41,8 @@ export const ROUND_SIZE = 10;
 export const OPTIONS_PER_QUESTION = 4;
 /** Quantos distratores, no máximo, vêm da mesma região da resposta. */
 export const SAME_REGION_DISTRACTORS = 2;
+/** Na rodada infinita, por quantas perguntas um país não volta a ser sorteado, no máximo. */
+export const MAX_REPEAT_DISTANCE = 10;
 
 /**
  * Sequência de tipos: blocos com todos os tipos, cada um embaralhado, cortados no tamanho.
@@ -91,6 +93,17 @@ function createQuestion(
   }
 }
 
+function assertPlayable(
+  catalog: readonly QuizCountry[],
+  types: readonly QuestionType[],
+  size: number,
+) {
+  if (catalog.length < Math.max(size, OPTIONS_PER_QUESTION)) {
+    throw new Error(`Catálogo pequeno demais: ${catalog.length} entradas para ${size} perguntas`);
+  }
+  if (types.length === 0) throw new Error('A rodada precisa de pelo menos um tipo de pergunta');
+}
+
 /**
  * Sorteia uma rodada: `size` países distintos do catálogo, um por pergunta, com os tipos de
  * pergunta distribuídos por igual em ordem aleatória.
@@ -100,13 +113,43 @@ export function createRound(
   rng: Rng,
   { size = ROUND_SIZE, types = QUESTION_TYPES }: RoundOptions = {},
 ): Question[] {
-  if (catalog.length < Math.max(size, OPTIONS_PER_QUESTION)) {
-    throw new Error(`Catálogo pequeno demais: ${catalog.length} entradas para ${size} perguntas`);
-  }
-  if (types.length === 0) throw new Error('A rodada precisa de pelo menos um tipo de pergunta');
+  assertPlayable(catalog, types, size);
 
   const sequence = sequenceTypes(types, size, rng);
   return sample(catalog, size, rng).map((answer, i) =>
     createQuestion(sequence[i], answer, catalog, rng),
   );
+}
+
+export type EndlessBlockOptions = {
+  /** Tipos de pergunta da rodada; padrão: todos. */
+  types?: readonly QuestionType[];
+  /** Perguntas que a rodada já tem, para não repetir as bandeiras recentes. */
+  previous?: readonly Question[];
+};
+
+/**
+ * Sorteia mais perguntas para a rodada infinita: uma de cada tipo, em ordem aleatória. Um país
+ * pode voltar, mas não nas perguntas seguintes: a distância é de `MAX_REPEAT_DISTANCE` ou, nos
+ * conjuntos pequenos, metade do conjunto, para sempre sobrar mais de um candidato.
+ */
+export function createEndlessBlock(
+  pool: readonly QuizCountry[],
+  rng: Rng,
+  { types = QUESTION_TYPES, previous = [] }: EndlessBlockOptions = {},
+): Question[] {
+  assertPlayable(pool, types, 1);
+  const distance = Math.min(MAX_REPEAT_DISTANCE, Math.floor(pool.length / 2));
+  const recent = previous.slice(-distance).map((q) => q.answer.code);
+
+  return shuffle(types, rng).map((type) => {
+    const blocked = new Set(recent.slice(-distance));
+    const [answer] = sample(
+      pool.filter((c) => !blocked.has(c.code)),
+      1,
+      rng,
+    );
+    recent.push(answer.code);
+    return createQuestion(type, answer, pool, rng);
+  });
 }

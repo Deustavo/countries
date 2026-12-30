@@ -133,6 +133,47 @@ export const RodadaLonga: Story = {
   },
 };
 
+/** Sem total: o placar e "Encerrar" ficam no lugar do progresso. */
+export const RodadaInfinita: Story = {
+  args: { startAt: 'round', storage: memoryStorage({ size: 'endless' }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await expect(canvas.getByText('Pergunta 1')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Encerrar' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  },
+};
+
+export const RodadaInfinitaFeedback: Story = {
+  args: { ...RodadaInfinita.args },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    await userEvent.click(findOption(canvas, true));
+    await expect(canvas.getByText('1 acerto')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Encerrar' })).not.toHaveAttribute(
+      'aria-disabled',
+    );
+  },
+};
+
+export const RodadaInfinitaResultado: Story = {
+  args: { ...RodadaInfinita.args },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('group', { name: 'Opções de resposta' });
+    for (let i = 0; i < 6; i++) {
+      await userEvent.click(findOption(canvas, i % 3 !== 0));
+      await userEvent.click(canvas.getByRole('button', { name: 'Continuar' }));
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Encerrar' }));
+    await expect(canvas.getByText(/de 6 acertos/)).toHaveTextContent('4 de 6 acertos');
+  },
+};
+
 export const ResultadoPerfeito: Story = {
   args: { startAt: 'round', storage: memoryStorage({ size: 5 }) },
   play: async ({ canvasElement }) => {

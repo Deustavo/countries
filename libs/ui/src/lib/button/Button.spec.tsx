@@ -28,6 +28,16 @@ describe('Button', () => {
     expect(classes).not.toContain('text-white');
   });
 
+  it('size "compact" troca a altura e a margem lateral', () => {
+    render(<Button size="compact">Encerrar</Button>);
+    const button = screen.getByRole('button', { name: 'Encerrar' });
+    expect(button).toHaveClass('min-h-11', 'px-4');
+    expect(button).not.toHaveClass('min-h-13');
+    expect(button).not.toHaveClass('px-6');
+    expect(button).not.toHaveAttribute('size');
+    expect(buttonClasses()).toContain('min-h-13');
+  });
+
   it('shape "square" troca o padding por um tamanho fixo', () => {
     render(
       <Button shape="square" aria-label="Configurar">

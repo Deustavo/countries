@@ -38,10 +38,22 @@ describe('armazenamento da configuração', () => {
     expect(loadConfig(storage, knownCodes)).toEqual(asia);
   });
 
-  it('"Todas" também volta', () => {
+  it('"Infinita" também volta', () => {
     const storage = memoryStorage();
-    saveConfig(storage, { ...DEFAULT_CONFIG, size: 'all' });
-    expect(loadConfig(storage, knownCodes).size).toBe('all');
+    saveConfig(storage, { ...DEFAULT_CONFIG, size: 'endless' });
+    expect(loadConfig(storage, knownCodes).size).toBe('endless');
+  });
+
+  it.each([1, 2, 3])('"Todas", na versão %i, vira "Infinita" sem perder o resto', (version) => {
+    const { questionTypes, maxAttempts, ...rest } = asia;
+    const added = [{}, { questionTypes }, { questionTypes, maxAttempts }][version - 1];
+    const raw = JSON.stringify({ version, ...rest, ...added, size: 'all' });
+    expect(parseStoredConfig(raw, knownCodes)).toEqual({
+      ...DEFAULT_CONFIG,
+      ...rest,
+      ...added,
+      size: 'endless',
+    });
   });
 
   it('sem nada guardado usa o padrão', () => {

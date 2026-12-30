@@ -1,5 +1,17 @@
-export { createRound, ROUND_SIZE, OPTIONS_PER_QUESTION, QUESTION_TYPES } from './lib/round';
-export type { Question, QuestionType, QuizCountry, RoundOptions } from './lib/round';
+export {
+  createRound,
+  createEndlessBlock,
+  ROUND_SIZE,
+  OPTIONS_PER_QUESTION,
+  QUESTION_TYPES,
+} from './lib/round';
+export type {
+  EndlessBlockOptions,
+  Question,
+  QuestionType,
+  QuizCountry,
+  RoundOptions,
+} from './lib/round';
 export { roundReducer, initialRoundState } from './lib/round-state';
 export type { RoundState, RoundAction, AnswerRecord } from './lib/round-state';
 export {

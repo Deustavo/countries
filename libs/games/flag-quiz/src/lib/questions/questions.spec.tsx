@@ -204,6 +204,26 @@ describe('Escrever o nome', () => {
     expect(hint()).toHaveTextContent(/^Nome errado\. Restam 2 tentativas$/);
   });
 
+  it('o campo treme a cada nome errado, inclusive na última tentativa', async () => {
+    const user = await renderRound('type-name', undefined, 2);
+    const box = field().parentElement;
+    expect(box).not.toHaveClass('motion-safe:animate-shake');
+    await user.keyboard('Atlântida{Enter}');
+    expect(box).toHaveClass('motion-safe:animate-shake');
+    await user.keyboard('s');
+    expect(box).not.toHaveClass('motion-safe:animate-shake');
+    await user.keyboard('{Enter}');
+    expect(answered()).toBe(true);
+    expect(box).toHaveClass('motion-safe:animate-shake');
+  });
+
+  it('"Não sei" marca o erro sem tremer o campo', async () => {
+    const user = await renderRound('type-name');
+    await user.click(screen.getByRole('button', { name: 'Não sei' }));
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
+    expect(field().parentElement).not.toHaveClass('motion-safe:animate-shake');
+  });
+
   it('acerto na 2ª tentativa é acerto', async () => {
     const user = await renderRound('type-name');
     const name = flagName();

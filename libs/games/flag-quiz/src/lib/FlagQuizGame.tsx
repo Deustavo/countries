@@ -28,6 +28,7 @@ import {
   startBlocker,
 } from './config';
 import { type ConfigStorage, loadConfig, saveConfig } from './config-storage';
+import { EndlessHeader } from './EndlessHeader';
 import { feedbackMessage } from './feedback-message';
 import { FlagQuizSetup } from './FlagQuizSetup';
 import { ExitButton, ExitLink, exitLinkHandler, GameSheet } from './GameSheet';
@@ -42,7 +43,7 @@ import {
 import { MatchPairsQuestion } from './questions/MatchPairsQuestion';
 import { NameToFlagQuestion } from './questions/NameToFlagQuestion';
 import { TypeNameQuestion } from './questions/TypeNameQuestion';
-import { createRound, type Question, type QuizCountry } from './round';
+import { createEndlessBlock, createRound, type Question, type QuizCountry } from './round';
 import {
   answeredCount,
   attemptsLeft,
@@ -131,12 +132,13 @@ export function FlagQuizGame({
   const deal = useCallback(
     (roundConfig: QuizConfig) => {
       const pool = selectPool(catalog, roundConfig);
+      const types = roundConfig.questionTypes;
       dispatch({
         type: 'restart',
-        questions: createRound(pool, rng, {
-          size: effectiveRoundSize(roundConfig, pool.length),
-          types: roundConfig.questionTypes,
-        }),
+        questions:
+          roundConfig.size === 'endless'
+            ? createEndlessBlock(pool, rng, { types })
+            : createRound(pool, rng, { size: effectiveRoundSize(roundConfig, pool.length), types }),
         maxAttempts: roundConfig.maxAttempts === 'unlimited' ? Infinity : roundConfig.maxAttempts,
       });
     },
@@ -214,6 +216,23 @@ export function FlagQuizGame({
   const index = open?.index ?? -1;
   const pairs = open?.pairs ?? emptyPairs;
 
+  // A configuração não muda durante a rodada: ela diz se a rodada em andamento é infinita.
+  const endless = config.size === 'endless';
+
+  /** Vai para a próxima pergunta; na rodada infinita, sorteia mais quando elas acabam. */
+  const advance = useCallback(() => {
+    if (state.status !== 'feedback') return;
+    const { questions } = state;
+    const more =
+      endless && state.index === questions.length - 1
+        ? createEndlessBlock(selectPool(catalog, config), rng, {
+            types: config.questionTypes,
+            previous: questions,
+          })
+        : undefined;
+    dispatch({ type: 'continue', more });
+  }, [state, endless, catalog, config, rng]);
+
   // A cada nova pergunta, leva o foco ao título para leitores de tela, ou ao campo de texto. Vale também para a
   // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
   useEffect(() => {
@@ -246,12 +265,12 @@ export function FlagQuizGame({
         if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)
           return;
         event.preventDefault();
-        dispatch({ type: 'continue' });
+        advance();
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, state.status, question, confirmingExit, closing]);
+  }, [phase, state.status, question, confirmingExit, closing, advance]);
 
   // Todas as telas usam a mesma folha: ela só é remontada, e só sobe, quando `sheetKey` muda.
   const sheet = (spread: boolean, content: ReactNode) => (
@@ -372,28 +391,38 @@ export function FlagQuizGame({
   };
 
   const total = totalQuestions(state);
-  const position = `${index + 1} de ${total}`;
+  const position = endless ? `${index + 1}` : `${index + 1} de ${total}`;
 
   return sheet(
     true,
     <>
-      <header className={cx('flex items-center gap-4 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <ExitButton label="Sair da rodada" onClick={() => setConfirmingExit(true)} />
-          <ProgressBar
-            value={answeredCount(state)}
-            max={total}
-            results={results}
-            current={index}
-            label="Progresso da rodada"
-          />
-        </div>
-        {/* "Pergunta" diferencia, para leitores de tela, a posição do total já respondido. */}
-        <p className="shrink-0 font-bold md:text-right">
-          <span className="sr-only">Pergunta </span>
-          {position}
-        </p>
-      </header>
+      {endless ? (
+        <EndlessHeader
+          position={index + 1}
+          correct={correctCount(state)}
+          canFinish={answeredCount(state) > 0}
+          onExit={() => setConfirmingExit(true)}
+          onFinish={() => dispatch({ type: 'finish' })}
+        />
+      ) : (
+        <header className={cx('flex items-center gap-4 pt-3 md:grid md:pt-5', SPREAD_COLUMNS)}>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <ExitButton label="Sair da rodada" onClick={() => setConfirmingExit(true)} />
+            <ProgressBar
+              value={answeredCount(state)}
+              max={total}
+              results={results}
+              current={index}
+              label="Progresso da rodada"
+            />
+          </div>
+          {/* "Pergunta" diferencia, para leitores de tela, a posição do total já respondido. */}
+          <p className="shrink-0 font-bold md:text-right">
+            <span className="sr-only">Pergunta </span>
+            {position}
+          </p>
+        </header>
+      )}
 
       <main className={cx('py-3 md:py-6', QUESTION_GRID)}>
         {renderQuestion(question)}
@@ -408,7 +437,7 @@ export function FlagQuizGame({
               variant={answer.correct ? 'success' : 'error'}
               title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
               message={feedbackMessage(answer)}
-              onContinue={() => dispatch({ type: 'continue' })}
+              onContinue={advance}
             />
           )}
         </div>

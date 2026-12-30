@@ -47,7 +47,7 @@ export type FlagQuizSetupProps = {
 
 const SIZE_OPTIONS = ROUND_SIZE_OPTIONS.map((size) => ({
   value: String(size),
-  label: size === 'all' ? 'Todas' : String(size),
+  label: size === 'endless' ? 'Infinita' : String(size),
 }));
 
 const ATTEMPTS_OPTIONS = MAX_ATTEMPTS_OPTIONS.map((n) => ({
@@ -275,8 +275,16 @@ export function FlagQuizSetup({
                   {poolSize === 1 ? 'bandeira selecionada' : 'bandeiras selecionadas'}
                 </span>{' '}
                 <span className="block text-muted">
-                  Rodada de <SummaryCount value={roundSize} />{' '}
-                  {roundSize === 1 ? 'pergunta' : 'perguntas'}
+                  {roundSize === Infinity ? (
+                    <>
+                      Rodada <strong className="font-bold text-ink">infinita</strong>
+                    </>
+                  ) : (
+                    <>
+                      Rodada de <SummaryCount value={roundSize} />{' '}
+                      {roundSize === 1 ? 'pergunta' : 'perguntas'}
+                    </>
+                  )}
                 </span>
               </>
             )}

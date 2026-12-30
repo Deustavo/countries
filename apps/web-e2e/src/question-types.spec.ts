@@ -103,7 +103,8 @@ async function answer(page: Page, correct: boolean): Promise<string[]> {
 async function openRound(page: Page, config: Parameters<typeof storeGameConfig>[1]) {
   await storeGameConfig(page, config);
   await page.goto('/jogos/bandeiras');
-  await expect(progress(page)).toBeVisible();
+  const header = page.getByRole('button', { name: 'Encerrar' });
+  await expect(config?.size === 'endless' ? header : progress(page)).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await sheetOpened(page);
 }
@@ -131,20 +132,23 @@ for (const type of NEW_TYPES) {
     await expect(page.getByRole('listitem')).toHaveText([...new Set(review)]);
   });
 
-  const sizes = [
-    [412, 839],
-    [1280, 800],
+  const sizes: [width: number, height: number, size: number | 'endless'][] = [
+    [412, 839, 5],
+    [1280, 800, 5],
+    [320, 568, 'endless'],
+    [1280, 800, 'endless'],
   ];
   // Só "Escrever o nome" muda antes do feedback, a cada tentativa errada.
-  if (type === 'type-name') sizes.push([320, 568]);
+  if (type === 'type-name') sizes.push([320, 568, 5]);
 
-  for (const [width, height] of sizes) {
+  for (const [width, height, size] of sizes) {
     for (const correct of [true, false]) {
-      test(`"${type}" em ${width}×${height}: nada se move ao ${correct ? 'acertar' : 'errar'}`, async ({
+      const round = size === 'endless' ? ' na rodada infinita' : '';
+      test(`"${type}" em ${width}×${height}${round}: nada se move ao ${correct ? 'acertar' : 'errar'}`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height });
-        await openRound(page, { questionTypes: [type], size: 5 });
+        await openRound(page, { questionTypes: [type], size });
         // Mede a cada quadro, para pegar também deslocamentos só durante as animações.
         await page.evaluate(() => {
           const samples: string[] = [];
@@ -155,9 +159,20 @@ for (const type of NEW_TYPES) {
             );
             const positions = [...areas].map((area) => {
               const { left, top, width, height } = area.getBoundingClientRect();
-              return [left, top, width, height];
+              // O tremor do campo errado é de propósito: desconta só o deslocamento dele.
+              const box = area.matches('input') ? area.parentElement : null;
+              const shake = box ? new DOMMatrix(getComputedStyle(box).transform).m41 : 0;
+              // Durante a animação, o navegador devolve 495,99994 em vez de 496.
+              return [left - shake, top, width, height].map((n) => Math.round(n * 100) / 100);
             });
-            samples.push(JSON.stringify([positions, document.documentElement.scrollHeight]));
+            // Do placar, só o lugar: a largura do texto muda com o número de acertos.
+            const header = [...document.querySelectorAll('header button, header p')].map((e) => {
+              const { left, top, height } = e.getBoundingClientRect();
+              return [left, top, height];
+            });
+            samples.push(
+              JSON.stringify([positions, header, document.documentElement.scrollHeight]),
+            );
             requestAnimationFrame(sample);
           };
           sample();
@@ -184,7 +199,7 @@ for (const type of NEW_TYPES) {
       await openRound(page, {
         questionTypes: [type],
         excluded: longest.slice(4).map((c) => c.code),
-        size: 'all',
+        size: 5,
       });
       const overflow = () =>
         page.evaluate((w) => {
@@ -207,13 +222,19 @@ for (const type of NEW_TYPES) {
   }
 }
 
-for (const type of ['name-to-flag', 'match-pairs'] as const) {
-  test(`"${type}": o feedback não cobre as respostas em 320×568`, async ({ page }) => {
+for (const [type, size] of [
+  ['name-to-flag', 5],
+  ['match-pairs', 5],
+  ['name-to-flag', 'endless'],
+  ['match-pairs', 'endless'],
+] as const) {
+  const round = size === 'endless' ? ', na rodada infinita' : '';
+  test(`"${type}": o feedback não cobre as respostas em 320×568${round}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const excluded = getCountries()
       .filter((c) => c.name.length > 10)
       .map((c) => c.code);
-    await openRound(page, { questionTypes: [type], excluded, size: 5 });
+    await openRound(page, { questionTypes: [type], excluded, size });
     await answer(page, false);
     await expect
       .poll(async () => {
@@ -250,7 +271,7 @@ test('escrever: "Holanda" é aceito, e o Enter mantido pressionado não continua
   const excluded = getCountries()
     .map((c) => c.code)
     .filter((c) => !kept.includes(c));
-  await openRound(page, { questionTypes: ['type-name'], excluded, size: 'all' });
+  await openRound(page, { questionTypes: ['type-name'], excluded, size: 5 });
   let accepted = false;
   for (let i = 0; i < 4; i++) {
     await expect(field(page)).toBeFocused();
@@ -276,30 +297,31 @@ test('escrever: "Holanda" é aceito, e o Enter mantido pressionado não continua
   await expect(page.getByText(/de 4 acertos/)).toHaveText('4 de 4 acertos');
 });
 
-test('escrever: o feedback não cobre o campo, e o aviso cabe em uma linha em 320×568', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await openRound(page, { questionTypes: ['type-name'], size: 5 });
-  await field(page).fill('Atlântida');
-  await field(page).press('Enter');
-  await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
-  const { height } = await box(hint(page));
-  expect(height).toBe(20);
-  for (const button of ['Verificar', 'Não sei']) {
-    await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
-  }
+for (const size of [5, 'endless'] as const)
+  test(`escrever, tamanho ${size}: o feedback não cobre o campo, e o aviso cabe em uma linha em 320×568`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openRound(page, { questionTypes: ['type-name'], size });
+    await field(page).fill('Atlântida');
+    await field(page).press('Enter');
+    await expect(hint(page)).toHaveText('Nome errado. Restam 2 tentativas');
+    const { height } = await box(hint(page));
+    expect(height).toBe(20);
+    for (const button of ['Verificar', 'Não sei']) {
+      await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+    }
 
-  await page.getByRole('button', { name: 'Não sei' }).click();
-  await expect
-    .poll(async () => {
-      const result = await box(panel(page));
-      return Math.round(result.y + result.height);
-    })
-    .toBe(568);
-  const input = await box(field(page));
-  expect(input.y + input.height).toBeLessThanOrEqual((await box(panel(page))).y);
-});
+    await page.getByRole('button', { name: 'Não sei' }).click();
+    await expect
+      .poll(async () => {
+        const result = await box(panel(page));
+        return Math.round(result.y + result.height);
+      })
+      .toBe(568);
+    const input = await box(field(page));
+    expect(input.y + input.height).toBeLessThanOrEqual((await box(panel(page))).y);
+  });
 
 test('escrever: aceita o nome em inglês e informa o nome do jogo', async ({ page }) => {
   const english: Record<string, string> = {
@@ -311,7 +333,7 @@ test('escrever: aceita o nome em inglês e informa o nome do jogo', async ({ pag
   const excluded = getCountries()
     .filter((c) => !(c.name in english))
     .map((c) => c.code);
-  await openRound(page, { questionTypes: ['type-name'], excluded, size: 'all' });
+  await openRound(page, { questionTypes: ['type-name'], excluded, size: 5 });
   for (let i = 0; i < 4; i++) {
     await expect(page.getByText(`${i + 1} de 4`)).toBeVisible();
     const name = await nameOfFlag(page.getByRole('img', { name: 'Bandeira a identificar' }));

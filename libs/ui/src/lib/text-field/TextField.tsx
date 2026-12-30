@@ -14,6 +14,8 @@ export type TextFieldProps = Omit<
   onChange?: (value: string) => void;
   /** Resultado da validação do texto. */
   status?: TextFieldStatus;
+  /** Se o campo treme ao entrar em erro. Passe `false` quando o erro não vem do texto escrito. */
+  shakeOnError?: boolean;
   /**
    * Texto de apoio sob o campo, anunciado a leitores de tela quando muda. Passe `''` para só
    * reservar a linha: sem a prop, ela não existe.
@@ -41,6 +43,7 @@ export function TextField({
   value,
   onChange,
   status = 'idle',
+  shakeOnError = true,
   hint,
   className,
   'aria-describedby': describedBy,
@@ -53,7 +56,12 @@ export function TextField({
       <label htmlFor={id} className="text-sm font-bold text-muted">
         {label}
       </label>
-      <div className="relative">
+      <div
+        className={cx(
+          'relative',
+          status === 'error' && shakeOnError && 'motion-safe:animate-shake',
+        )}
+      >
         <input
           {...props}
           id={id}

@@ -262,6 +262,93 @@ describe('FlagQuizGame', () => {
     expect(screen.getByText('2 de 20')).toBeInTheDocument();
   });
 
+  describe('rodada infinita', () => {
+    const four = catalog.slice(0, 4).map((c) => c.code);
+    const small: Partial<QuizConfig> = {
+      size: 'endless',
+      excluded: catalog.map((c) => c.code).filter((c) => !four.includes(c)),
+    };
+    const finish = () => screen.getByRole('button', { name: 'Encerrar' });
+    const next = () => screen.getByRole('button', { name: 'Continuar' });
+
+    async function renderEndless(config: Partial<QuizConfig> = {}) {
+      const user = await renderSetup(1, memoryStorage({ size: 'endless', ...config }));
+      await user.click(screen.getByRole('button', { name: 'Começar' }));
+      return user;
+    }
+
+    it('passa do tamanho do conjunto, só com ele, mesmo errando', async () => {
+      const user = await renderEndless(small);
+      const names = new Set(catalog.slice(0, 4).map((c) => c.name));
+      for (let i = 1; i <= 9; i++) {
+        expect(screen.getByText(`Pergunta ${i}`)).toBeInTheDocument();
+        expect(names).toContain(correctName());
+        await user.click(i % 2 ? wrongOption() : correctOption());
+        // Os dois caminhos de "Continuar": o botão e o Enter fora dele.
+        if (i % 3 === 0) {
+          act(() => (document.activeElement as HTMLElement).blur());
+          await user.keyboard('{Enter}');
+        } else await user.click(next());
+      }
+      await user.click(finish());
+      expect(screen.getByText(/de 9 acertos/)).toHaveTextContent('4 de 9 acertos');
+    });
+
+    it('o placar substitui o progresso e conta o acerto já no feedback', async () => {
+      const user = await renderEndless();
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.getByText('0 acertos')).toBeInTheDocument();
+      await user.click(correctOption());
+      expect(screen.getByText('1 acerto')).toBeInTheDocument();
+      expect(screen.getByText('Pergunta 1')).toBeInTheDocument();
+      await user.click(next());
+      await user.click(correctOption());
+      expect(screen.getByText('2 acertos')).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(/Pergunta \d+ de/);
+    });
+
+    it('"Encerrar" fica indisponível até a primeira resposta', async () => {
+      const user = await renderEndless();
+      expect(finish()).toHaveAttribute('aria-disabled', 'true');
+      await user.click(finish());
+      expect(options()).toHaveLength(4);
+      await user.click(correctOption());
+      expect(finish()).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('encerrar com o feedback na tela: conta a pergunta, sem confirmar', async () => {
+      const user = await renderEndless();
+      const name = correctName();
+      await user.click(wrongOption());
+      await user.click(finish());
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(screen.getByText(/de 1 acertos/)).toHaveTextContent('0 de 1 acertos');
+      expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([name]);
+      expect(screen.getByRole('heading', { name: /^Resultado da rodada/ })).toHaveFocus();
+    });
+
+    it('encerrar no meio da pergunta não a conta, e jogar de novo zera o placar', async () => {
+      const user = await renderEndless();
+      await user.click(correctOption());
+      await user.click(next());
+      await user.click(finish());
+      expect(screen.getByText(/de 1 acertos/)).toHaveTextContent('1 de 1 acertos');
+      expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+
+      await user.click(screen.getByRole('button', { name: 'Jogar novamente' }));
+      expect(screen.getByText('Pergunta 1')).toBeInTheDocument();
+      expect(screen.getByText('0 acertos')).toBeInTheDocument();
+      expect(finish()).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('as rodadas com tamanho não têm "Encerrar"', async () => {
+      const user = await renderGame();
+      await user.click(correctOption());
+      expect(screen.queryByRole('button', { name: 'Encerrar' })).not.toBeInTheDocument();
+      expect(progress()).toBeInTheDocument();
+    });
+  });
+
   describe('sair e trocar de tela', () => {
     const exitButton = () => screen.getByRole('button', { name: 'Sair da rodada' });
     const dialog = () => screen.queryByRole('alertdialog', { name: 'Abandonar a rodada?' });
@@ -485,9 +572,11 @@ describe('FlagQuizGame', () => {
       window.localStorage.clear();
       const user = userEvent.setup();
       render(<FlagQuizGame catalog={catalog} rng={seededRng(1)} />);
-      await user.click(await screen.findByRole('radio', { name: 'Todas' }));
+      await user.click(await screen.findByRole('radio', { name: 'Infinita' }));
       await user.click(screen.getByRole('button', { name: 'Começar' }));
-      expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').size).toBe('all');
+      expect(JSON.parse(window.localStorage.getItem(CONFIG_STORAGE_KEY) ?? '{}').size).toBe(
+        'endless',
+      );
       window.localStorage.clear();
     });
   });

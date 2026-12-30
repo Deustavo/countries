@@ -70,6 +70,8 @@ export function TypeNameQuestion({
             setEdited(true);
           }}
           status={fieldStatus}
+          // "Não sei" também termina em erro, mas não é um nome errado.
+          shakeOnError={rejected}
           hint={attemptsHint({ left: attemptsLeft, missed, rejected, answered })}
           readOnly={answered}
           // O navegador não pode sugerir nem corrigir a resposta.

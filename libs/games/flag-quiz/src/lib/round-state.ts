@@ -59,7 +59,10 @@ export type AnswerAction =
 
 export type RoundAction =
   | AnswerAction
-  | { type: 'continue' }
+  /** `more`: perguntas novas, na rodada infinita, que entram no fim da rodada. */
+  | { type: 'continue'; more?: Question[] }
+  /** Encerra a rodada antes do fim, só com as perguntas já respondidas. */
+  | { type: 'finish' }
   | { type: 'restart'; questions: Question[]; maxAttempts: number };
 
 export const initialRoundState: RoundState = { status: 'loading' };
@@ -146,7 +149,7 @@ function submitText(state: AnsweringState, input: string): RoundState {
 
 /**
  * Máquina de estados da rodada: `answering` → `feedback` → (`answering` | `finished`).
- * `restart` começa uma rodada nova a partir de qualquer estado. Ações fora do estado
+ * `restart` começa uma rodada nova a partir de qualquer estado, e `finish` a encerra antes do fim. Ações fora do estado
  * esperado, ou que não combinam com o tipo da pergunta, retornam o mesmo estado.
  */
 export function roundReducer(state: RoundState, action: RoundAction): RoundState {
@@ -165,10 +168,19 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
   if (action.type === 'continue') {
     if (state.status !== 'feedback') return state;
     const next = state.index + 1;
-    if (next >= state.questions.length) {
-      return { status: 'finished', questions: state.questions, answers: state.answers };
+    const questions = action.more ? [...state.questions, ...action.more] : state.questions;
+    if (next >= questions.length) {
+      return { status: 'finished', questions, answers: state.answers };
     }
-    return { ...state, status: 'answering', index: next, pairs: emptyPairs, misses: [] };
+    return { ...state, status: 'answering', questions, index: next, pairs: emptyPairs, misses: [] };
+  }
+
+  if (action.type === 'finish') {
+    if (state.status !== 'answering' && state.status !== 'feedback') return state;
+    const { questions, answers } = state;
+    if (answers.length === 0) return state;
+    // A pergunta sem resposta fica de fora: o total do resultado é o de respondidas.
+    return { status: 'finished', questions: questions.slice(0, answers.length), answers };
   }
 
   if (state.status !== 'answering') return state;
