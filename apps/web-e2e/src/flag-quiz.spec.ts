@@ -1,6 +1,6 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { storeGameConfig } from './game-config';
+import { openAdvanced, storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 
 const options = (page: Page) =>
@@ -301,6 +301,8 @@ test.describe('sem rolagem horizontal', () => {
 
       await page.getByRole('button', { name: 'Mudar configuração' }).click();
       await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
+      expect(await overflow(page, width)).toBe(0);
+      await openAdvanced(page);
       expect(await overflow(page, width)).toBe(0);
       await page.getByRole('button', { name: /^Escolher bandeiras/ }).click();
       await expect(page.getByRole('checkbox', { name: 'Brasil' })).toBeAttached();

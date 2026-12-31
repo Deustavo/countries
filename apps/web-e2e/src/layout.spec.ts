@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { storeGameConfig } from './game-config';
+import { openAdvanced, storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 
 // O Chromium sem interface esconde as barras de rolagem; sem isto o teste passaria sem
@@ -146,12 +146,15 @@ test.describe('espaço da barra de rolagem', () => {
     expect(await horizontalLayout(page)).toEqual(before);
   });
 
-  test('abrir "Escolher bandeiras" não move nada na horizontal', async ({ page }) => {
+  test('abrir as avançadas e "Escolher bandeiras" não move nada na horizontal', async ({
+    page,
+  }) => {
     await page.goto('/jogos/bandeiras/configurar');
     const toggle = page.getByRole('button', { name: /^Escolher bandeiras/ });
-    await expect(toggle).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible();
     expect(await scrolls(page)).toBe(false);
     const before = await horizontalLayout(page);
+    await openAdvanced(page);
     await toggle.click();
     await expect.poll(() => scrolls(page)).toBe(true);
     expect(await horizontalLayout(page)).toEqual(before);

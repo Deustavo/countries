@@ -1,6 +1,6 @@
 import { getCountries } from '@countries/countries';
 import { customize } from '@countries/game-kit';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { DEFAULT_CONFIG, type QuizConfig } from './config';
@@ -9,7 +9,10 @@ import { FlagQuizSetup } from './FlagQuizSetup';
 
 const catalog = getCountries();
 
-/** Por padrão, parte de "Customizado" com o catálogo inteiro; `settings` abre em outra dificuldade. */
+/**
+ * Por padrão, parte de "Customizado" com o catálogo inteiro; `settings` abre em outra dificuldade.
+ * Abre as configurações avançadas, que os testes daqui usam.
+ */
 function renderSetup(initial: Partial<QuizConfig> = {}, settings?: QuizSettings) {
   const onStart = vi.fn();
   const changes: QuizConfig[] = [];
@@ -34,6 +37,8 @@ function renderSetup(initial: Partial<QuizConfig> = {}, settings?: QuizSettings)
   }
   const user = userEvent.setup();
   render(<Controlled />);
+  const advanced = screen.getByRole('button', { name: 'Configurações avançadas' });
+  if (advanced.getAttribute('aria-expanded') === 'false') fireEvent.click(advanced);
   return { user, onStart, changes };
 }
 

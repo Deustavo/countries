@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { storeGameConfig } from './game-config';
+import { openAdvanced, storeGameConfig } from './game-config';
 
 const difficulty = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Dificuldade' }).getByRole('radio', { name });
@@ -34,6 +34,7 @@ test.describe('dificuldade', () => {
     await openSetup(page);
     await expect(difficulty(page, 'Fácil')).toBeChecked();
     await expect(summary(page)).toHaveText('57 bandeiras selecionadas Rodada de 10 perguntas');
+    await openAdvanced(page);
     await expect(attempts(page, '3')).toBeChecked();
     await choose(page, 'Médio');
     await expect(summary(page)).toContainText('157 bandeiras selecionadas');
@@ -106,6 +107,7 @@ test.describe('dificuldade', () => {
     await expect(difficulty(page, 'Fácil')).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(difficulty(page, 'Médio')).toBeChecked();
+    await openAdvanced(page);
     await expect(attempts(page, '2')).toBeChecked();
   });
 });

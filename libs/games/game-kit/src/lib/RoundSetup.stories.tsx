@@ -1,6 +1,7 @@
 import { getCountries } from '@countries/countries';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 import { createLevels, customize, type GameSettings } from './difficulty';
 import { GameSheet } from './GameSheet';
 import { DEFAULT_POOL_CONFIG, type PoolConfig } from './pool';
@@ -58,6 +59,16 @@ export const Bandeiras: Story = {
   },
 };
 
+export const AvancadasAbertas: Story = {
+  args: { words: paises },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Configurações avançadas' }));
+    await expect(await canvas.findByRole('group', { name: 'Continentes' })).toBeVisible();
+  },
+};
+
+/** As avançadas já vêm abertas. */
 export const Insuficiente: Story = {
   args: { words: paises, custom: { ...DEFAULT_POOL_CONFIG, regions: ['Antártida'] } },
 };

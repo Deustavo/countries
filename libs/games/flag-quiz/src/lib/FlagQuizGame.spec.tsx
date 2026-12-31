@@ -563,6 +563,7 @@ describe('FlagQuizGame', () => {
         size: 20,
       });
       const user = await renderSetup(1, storage);
+      await user.click(screen.getByRole('button', { name: 'Configurações avançadas' }));
       const continents = within(screen.getByRole('group', { name: 'Continentes' }));
       const checked = continents
         .getAllByRole('checkbox')
@@ -581,6 +582,7 @@ describe('FlagQuizGame', () => {
     it('"Mudar configuração" volta à configuração preenchida', async () => {
       const storage = memoryStorage({ regions: ['Oceania'], size: 5 });
       const user = await renderSetup(2, storage);
+      await user.click(screen.getByRole('button', { name: 'Configurações avançadas' }));
       await user.click(screen.getByRole('switch', { name: 'Só países soberanos' }));
       await user.click(screen.getByRole('button', { name: 'Começar' }));
       for (let i = 0; i < 5; i++) {
@@ -590,6 +592,7 @@ describe('FlagQuizGame', () => {
       await user.click(screen.getByRole('button', { name: 'Mudar configuração' }));
 
       expect(screen.getByRole('heading', { name: 'Configure sua rodada' })).toHaveFocus();
+      await user.click(screen.getByRole('button', { name: 'Configurações avançadas' }));
       expect(screen.getByRole('switch', { name: 'Só países soberanos' })).toHaveAttribute(
         'aria-checked',
         'true',

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 type StoredConfig = {
   questionTypes?: ('flag-to-name' | 'name-to-flag' | 'type-name' | 'match-pairs')[];
@@ -24,4 +24,13 @@ export async function storeGameConfig(page: Page, config: StoredConfig = {}) {
     },
     JSON.stringify({ version: 3, questionTypes: ['flag-to-name'], ...config }),
   );
+}
+
+export const advancedToggle = (page: Page) =>
+  page.getByRole('button', { name: 'Configurações avançadas' });
+
+/** Abre "Configurações avançadas", que começa fechada ao entrar na configuração. */
+export async function openAdvanced(page: Page) {
+  await advancedToggle(page).click();
+  await expect(advancedToggle(page)).toHaveAttribute('aria-expanded', 'true');
 }

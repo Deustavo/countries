@@ -56,7 +56,7 @@ export const EditarViraCustomizado: Story = {
   args: { difficulty: 'easy' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('checkbox', { name: /^África/ }));
+    await userEvent.click(canvas.getByRole('radio', { name: '20' }));
     await expect(canvas.getByRole('radio', { name: 'Customizado' })).toBeChecked();
   },
 };
@@ -80,8 +80,11 @@ export const ListaAberta: Story = {
   args: { config: { ...DEFAULT_CONFIG, regions: ['Américas'], excluded: ['BR'] } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText(/^Escolher bandeiras/));
-    // A lista só fica acessível quando a animação de abrir começa.
+    await userEvent.click(canvas.getByRole('button', { name: 'Configurações avançadas' }));
+    // O conteúdo de cada seção só fica acessível quando a animação de abrir começa.
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^Escolher bandeiras/ }, { timeout: 5000 }),
+    );
     await userEvent.type(await canvas.findByRole('searchbox', { name: 'Buscar bandeira' }), 'bra');
     await expect(canvas.getByRole('checkbox', { name: 'Brasil' })).not.toBeChecked();
   },

@@ -1,6 +1,6 @@
 import { getCountries, type Region } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { storeGameConfig } from './game-config';
+import { advancedToggle, openAdvanced, storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 
 const byName = new Map(getCountries().map((c) => [c.name, c]));
@@ -93,6 +93,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await storeGameConfig(page);
     await page.goto('/jogos/bandeiras/configurar');
     await expect(startButton(page)).toBeVisible();
+    await openAdvanced(page);
   });
 
   test('só Europa e tamanho 5: 5 perguntas europeias e "N de 5 acertos"', async ({ page }) => {
@@ -151,6 +152,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
     await page.goto('/jogos/bandeiras/configurar');
     await expect(startButton(page)).toBeVisible();
+    await openAdvanced(page);
     await expect(chip(page, 'Ásia')).toBeChecked();
     for (const region of REGIONS.filter((r) => r !== 'Ásia')) {
       await expect(chip(page, region)).not.toBeChecked();
@@ -174,6 +176,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await expect(attemptsHint(page)).toHaveText('Você tem 2 tentativas');
 
     await page.goto('/jogos/bandeiras/configurar');
+    await openAdvanced(page);
     await expect(attemptsRadio(page, '2')).toBeChecked();
 
     await page.goto('/jogos/bandeiras');
@@ -201,6 +204,7 @@ test.describe('configuração do jogo de bandeiras', () => {
     await page.getByRole('button', { name: 'Mudar configuração' }).click();
 
     await expect(page.getByRole('heading', { name: 'Configure sua rodada' })).toBeFocused();
+    await openAdvanced(page);
     await expect(chip(page, 'Oceania')).toBeChecked();
     await expect(chip(page, 'Europa')).not.toBeChecked();
     await expect(page.getByRole('switch', { name: 'Só países soberanos' })).toHaveAttribute(
@@ -240,12 +244,25 @@ test.describe('configuração do jogo de bandeiras', () => {
   });
 
   test('só com o teclado: configura, exclui uma bandeira e começa', async ({ page }) => {
+    await page.reload();
     // Troca "Escrever o nome" e volta, para a rodada continuar só com "Escolher o país".
     await tabTo(page, typeChip(page, 'Escrever o nome'));
     await page.keyboard.press('Space');
     await expect(typeChip(page, 'Escrever o nome')).toBeChecked();
     await page.keyboard.press('Space');
     await expect(typeChip(page, 'Escrever o nome')).not.toBeChecked();
+
+    await tabTo(page, sizeRadio(page, '10'));
+    await page.keyboard.press('ArrowRight');
+    await expect(sizeRadio(page, '20')).toBeChecked();
+
+    // Fechada, a seção não recebe foco: dela, Tab vai direto para "Começar".
+    await tabTo(page, advancedToggle(page));
+    await page.keyboard.press('Tab');
+    await expect(startButton(page)).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expect(advancedToggle(page)).toHaveAttribute('aria-expanded', 'true');
 
     // África: Tab até o chip e Espaço para desmarcar.
     await tabTo(page, chip(page, 'África'));
@@ -255,10 +272,6 @@ test.describe('configuração do jogo de bandeiras', () => {
     await tabTo(page, page.getByRole('switch', { name: 'Só países soberanos' }));
     await page.keyboard.press('Space');
     await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-
-    await tabTo(page, sizeRadio(page, '10'));
-    await page.keyboard.press('ArrowRight');
-    await expect(sizeRadio(page, '20')).toBeChecked();
 
     await tabTo(page, attemptsRadio(page, '3'));
     await page.keyboard.press('ArrowRight');
@@ -335,6 +348,7 @@ test.describe('tipos de pergunta na configuração', () => {
     });
     await page.goto('/jogos/bandeiras/configurar');
     await expect(summary(page)).toHaveText('56 bandeiras selecionadas Rodada de 5 perguntas');
+    await openAdvanced(page);
     await expect(chip(page, 'Europa')).toBeChecked();
     await expect(chip(page, 'Ásia')).not.toBeChecked();
     for (const type of QUESTION_TYPES) await expect(typeChip(page, type)).toBeChecked();
@@ -349,6 +363,7 @@ test.describe('tipos de pergunta na configuração', () => {
     });
     await page.goto('/jogos/bandeiras/configurar');
     await expect(summary(page)).toHaveText('56 bandeiras selecionadas Rodada de 5 perguntas');
+    await openAdvanced(page);
     for (const region of REGIONS) {
       await expect(chip(page, region)).toBeChecked({ checked: region === 'Europa' });
     }
@@ -407,10 +422,61 @@ async function expectListAtTop(page: Page) {
 
 const isSorted = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]);
 
+test.describe('configurações avançadas', () => {
+  test('começam fechadas; fechar e reabrir mantém os ajustes', async ({ page }) => {
+    await page.goto('/jogos/bandeiras/configurar');
+    await expect(advancedToggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(typeChip(page, 'Ligar os pares')).toBeVisible();
+    await expect(sizeRadio(page, '10')).toBeAttached();
+    await expect(continents(page)).toHaveCount(0);
+
+    await openAdvanced(page);
+    await unselect(chip(page, 'Europa'));
+    const withoutEurope = '37 bandeiras selecionadas Rodada de 10 perguntas';
+    await expect(summary(page)).toHaveText(withoutEurope);
+    await advancedToggle(page).click();
+    await expect(continents(page)).toBeHidden();
+    await expect(summary(page)).toHaveText(withoutEurope);
+    await openAdvanced(page);
+    await expect(chip(page, 'Europa')).not.toBeChecked();
+  });
+
+  test('com bandeiras de menos guardadas, já vêm abertas', async ({ page }) => {
+    await storeGameConfig(page, { regions: ['Antártida'] });
+    await page.goto('/jogos/bandeiras');
+    await expect(summary(page)).toHaveText('Selecione pelo menos 4 bandeiras para começar');
+    await expect(advancedToggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(chip(page, 'Antártida')).toBeChecked();
+  });
+
+  for (const width of [320, 1280]) {
+    test(`abertas, com a lista, cabem na largura de ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/jogos/bandeiras/configurar');
+      await openAdvanced(page);
+      await openList(page);
+      await expect(flagList(page).getByRole('checkbox', { name: 'Brasil' })).toBeAttached();
+      // A seção corta o que passa dela: confere os controles, e não só a página.
+      const cut = await advancedToggle(page).evaluate((button) => {
+        const content = document.getElementById(button.getAttribute('aria-controls') ?? '');
+        const right = content?.getBoundingClientRect().right ?? 0;
+        return [...(content?.querySelectorAll('label, button, input, legend') ?? [])]
+          .filter(
+            (el) => el.getBoundingClientRect().right > right || el.scrollWidth > el.clientWidth + 1,
+          )
+          .filter((el) => !el.matches('input'))
+          .map((el) => el.textContent);
+      });
+      expect(cut).toEqual([]);
+    });
+  }
+});
+
 test.describe('lista "Escolher bandeiras" recolhível', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/jogos/bandeiras/configurar');
     await expect(startButton(page)).toBeVisible();
+    await openAdvanced(page);
   });
 
   test('abre e fecha animando a altura, sem saltos para trás', async ({ page }) => {
@@ -509,6 +575,7 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
     });
     await page.reload({ waitUntil: 'networkidle' });
     await expect(startButton(page)).toBeVisible();
+    await openAdvanced(page);
     expect(requested).toEqual([]);
 
     await openList(page);
@@ -554,10 +621,16 @@ test.describe('aviso de mais conteúdo para rolar', () => {
   });
 
   test.describe('em tela baixa', () => {
-    test.use({ viewport: { width: 880, height: 560 } });
+    test.use({
+      viewport: { width: 880, height: 560 },
+      contextOptions: { reducedMotion: 'reduce' },
+    });
 
     test('mostra as direções em que ainda há itens', async ({ page }) => {
       await expectHints(page, { top: false, bottom: true });
+      await openAdvanced(page);
+      // Com movimento reduzido, a rolagem ao abrir é imediata e não disputa com a do teste.
+      await expect(hint(page, 'top')).toHaveAttribute('data-visible', 'true');
       await scrollTo(page, 'middle');
       await expectHints(page, { top: true, bottom: true });
       await scrollTo(page, 'end');
@@ -565,6 +638,7 @@ test.describe('aviso de mais conteúdo para rolar', () => {
     });
 
     test('não cobre o controle com foco do teclado', async ({ page }) => {
+      await openAdvanced(page);
       await openList(page);
       await expectHints(page, { top: true, bottom: true });
       await listToggle(page).focus();
@@ -588,6 +662,7 @@ test.describe('aviso de mais conteúdo para rolar', () => {
 
     test('só aparece quando a lista aberta passa da tela', async ({ page }) => {
       await expectHints(page, { top: false, bottom: false });
+      await openAdvanced(page);
       await openList(page);
       await expect(hint(page, 'bottom')).toHaveAttribute('data-visible', 'true');
     });

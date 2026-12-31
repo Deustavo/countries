@@ -65,6 +65,11 @@ const { loadSettings, loadDifficulty, saveSettings } = createSettingsStorage({
 - `words` diz como a tela chama o que é escolhido ("bandeiras" ou "países") e o gênero, para a
   concordância. `children` recebe `update` e devolve os controles próprios do jogo, que ficam logo
   depois da dificuldade. `blockerMessage` impede a rodada; a falta de países é avisada antes dele.
+- **Básicas e avançadas:** dificuldade, controles do jogo e tamanho da rodada ficam sempre visíveis.
+  Continentes, soberania, tentativas e a lista ficam em "Configurações avançadas", um `Disclosure`
+  fechado ao entrar, ou aberto se já faltam países. Opção nova comum aos jogos: só vai para as básicas
+  se a maioria das pessoas a muda. Nos testes, abra a seção antes de procurar uma opção avançada (no
+  e2e, `openAdvanced`).
 - Vai dentro de um `GameSheet`. O rodapé `sticky` tem fundo liso, porque o conteúdo rola por baixo
   dele. Dois `ScrollHint` avisam que há mais conteúdo acima ou abaixo: acrescentou uma seção no fim?
   Mova o `lastItemRef` para ela. O `scroll-mt` e o `scroll-mb` dos itens somam o rodapé e esses

@@ -58,7 +58,7 @@ export type RoundSetupProps<C extends PoolConfig> = {
   words: SetupWords;
   /** O que mais impede a rodada, além da falta de países, que é avisada antes. */
   blockerMessage?: string;
-  /** Controles próprios do jogo, logo depois da dificuldade; editam a configuração com `update`. */
+  /** Controles próprios do jogo, nas básicas, logo depois da dificuldade; editam a configuração com `update`. */
   children?: (update: (patch: Partial<C>) => void) => ReactNode;
 };
 
@@ -141,6 +141,8 @@ export function RoundSetup<C extends PoolConfig>({
       : blockerMessage;
   /** Terminação das palavras que concordam: "Incluir todas", "Incluir todos". */
   const ending = words.gender === 'feminine' ? 'a' : 'o';
+  /** Se já faltavam países ao abrir a tela: o que resolve isso está nas avançadas, que abrem junto. */
+  const [startsBlocked] = useState(poolSize < MIN_POOL_SIZE);
   const roundSize = effectiveRoundSize(config, poolSize);
 
   const update = (patch: Partial<C> | Partial<PoolConfig>) => {
@@ -206,99 +208,104 @@ export function RoundSetup<C extends PoolConfig>({
 
         {children?.(update)}
 
-        <fieldset className="flex min-w-0 flex-col">
-          <legend className="mb-3 text-base font-bold">Continentes</legend>
-          <div className="flex flex-wrap gap-x-2 gap-y-3">
-            {REGIONS.map((region) => (
-              <ToggleChip
-                key={region}
-                label={region}
-                count={counts[region]}
-                checked={config.regions.includes(region)}
-                onChange={(checked) => toggleRegion(region, checked)}
-              />
-            ))}
-          </div>
-        </fieldset>
-
-        <Switch
-          label="Só países soberanos"
-          description="Deixa de fora territórios como Groenlândia e Aruba"
-          checked={config.sovereignOnly}
-          onChange={(sovereignOnly) => update({ sovereignOnly })}
+        <SegmentedControl
+          legend="Tamanho da rodada"
+          options={SIZE_OPTIONS}
+          value={String(config.size)}
+          onChange={(value) => update({ size: parseSize(value) })}
         />
 
-        <div className="grid gap-8 sm:grid-cols-2 sm:gap-4">
-          <SegmentedControl
-            legend="Tamanho da rodada"
-            options={SIZE_OPTIONS}
-            value={String(config.size)}
-            onChange={(value) => update({ size: parseSize(value) })}
-          />
-          <SegmentedControl
-            legend={words.attempts}
-            options={ATTEMPTS_OPTIONS}
-            value={String(config.maxAttempts)}
-            onChange={(value) => update({ maxAttempts: parseAttempts(value) })}
-          />
-        </div>
-
         <div ref={lastItemRef}>
-          <Disclosure
-            title={`Escolher ${words.many} (${poolSize} de ${candidates.length})`}
-            scrollOnOpen
-          >
-            <div className="flex flex-col gap-4">
-              <SearchField
-                label={`Buscar ${words.one}`}
-                placeholder="Ex.: Brasil"
-                value={query}
-                onChange={setQuery}
-              />
-              <div className="flex flex-wrap gap-x-2 gap-y-3">
-                <Button
-                  variant="secondary"
-                  disabled={visibleCodes.length === 0}
-                  onClick={() => setExcluded(visibleCodes, false)}
-                >
-                  Incluir tod{ending}s
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={visibleCodes.length === 0}
-                  onClick={() => setExcluded(visibleCodes, true)}
-                >
-                  Excluir tod{ending}s
-                </Button>
-              </div>
+          <Disclosure title="Configurações avançadas" defaultOpen={startsBlocked} scrollOnOpen>
+            <div className="flex flex-col gap-8 md:gap-6">
+              <fieldset className="flex min-w-0 flex-col">
+                <legend className="mb-3 text-base font-bold">Continentes</legend>
+                <div className="flex flex-wrap gap-x-2 gap-y-3">
+                  {REGIONS.map((region) => (
+                    <ToggleChip
+                      key={region}
+                      label={region}
+                      count={counts[region]}
+                      checked={config.regions.includes(region)}
+                      onChange={(checked) => toggleRegion(region, checked)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
 
-              <div
-                role="group"
-                aria-label={words.many[0].toUpperCase() + words.many.slice(1)}
-                className="flex flex-col gap-6"
+              <Switch
+                label="Só países soberanos"
+                description="Deixa de fora territórios como Groenlândia e Aruba"
+                checked={config.sovereignOnly}
+                onChange={(sovereignOnly) => update({ sovereignOnly })}
+              />
+
+              <SegmentedControl
+                legend={words.attempts}
+                options={ATTEMPTS_OPTIONS}
+                value={String(config.maxAttempts)}
+                onChange={(value) => update({ maxAttempts: parseAttempts(value) })}
+              />
+
+              <Disclosure
+                title={`Escolher ${words.many} (${poolSize} de ${candidates.length})`}
+                scrollOnOpen
               >
-                {groups.length === 0 && (
-                  <p className="text-muted">
-                    {`${words.gender === 'feminine' ? 'Nenhuma' : 'Nenhum'} ${words.one} encontrad${ending}.`}
-                  </p>
-                )}
-                {groups.map(({ region, items }) => (
-                  <fieldset key={region} className="min-w-0">
-                    <legend className="mb-3 text-base font-bold text-muted">{region}</legend>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {items.map((country) => (
-                        <SelectableTile
-                          key={country.code}
-                          label={country.name}
-                          imageSrc={flagUrl(country.code)}
-                          checked={!excluded.has(country.code)}
-                          onChange={(checked) => setExcluded([country.code], !checked)}
-                        />
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
+                <div className="flex flex-col gap-4">
+                  <SearchField
+                    label={`Buscar ${words.one}`}
+                    placeholder="Ex.: Brasil"
+                    value={query}
+                    onChange={setQuery}
+                  />
+                  <div className="flex flex-wrap gap-x-2 gap-y-3">
+                    <Button
+                      variant="secondary"
+                      disabled={visibleCodes.length === 0}
+                      onClick={() => setExcluded(visibleCodes, false)}
+                    >
+                      Incluir tod{ending}s
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={visibleCodes.length === 0}
+                      onClick={() => setExcluded(visibleCodes, true)}
+                    >
+                      Excluir tod{ending}s
+                    </Button>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label={words.many[0].toUpperCase() + words.many.slice(1)}
+                    className="flex flex-col gap-6"
+                  >
+                    {groups.length === 0 && (
+                      <p className="text-muted">
+                        {`${words.gender === 'feminine' ? 'Nenhuma' : 'Nenhum'} ${words.one} encontrad${ending}.`}
+                      </p>
+                    )}
+                    {groups.map(({ region, items }) => (
+                      <fieldset key={region} className="min-w-0">
+                        <legend className="mb-3 text-base font-bold text-muted">{region}</legend>
+                        {/* A margem negativa dá aos nomes longos, em telas de 320 px, a largura que as
+                            duas seções recolhíveis tiram. */}
+                        <div className="-mx-2 grid grid-cols-2 gap-3 sm:mx-0 sm:grid-cols-4">
+                          {items.map((country) => (
+                            <SelectableTile
+                              key={country.code}
+                              label={country.name}
+                              imageSrc={flagUrl(country.code)}
+                              checked={!excluded.has(country.code)}
+                              onChange={(checked) => setExcluded([country.code], !checked)}
+                            />
+                          ))}
+                        </div>
+                      </fieldset>
+                    ))}
+                  </div>
+                </div>
+              </Disclosure>
             </div>
           </Disclosure>
         </div>

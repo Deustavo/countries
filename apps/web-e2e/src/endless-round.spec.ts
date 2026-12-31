@@ -1,6 +1,6 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { storeGameConfig } from './game-config';
+import { openAdvanced, storeGameConfig } from './game-config';
 
 const FOUR = ['BR', 'JP', 'KE', 'FR'];
 /** Exclui tudo menos 4 bandeiras. */
@@ -107,6 +107,7 @@ test.describe('rodada infinita', () => {
     await storeGameConfig(page, { regions: ['Europa'], size: 'all' });
     await page.goto('/jogos/bandeiras/configurar');
     await expect(sizeRadio(page, 'Infinita')).toBeChecked();
+    await openAdvanced(page);
     await expect(continent(page, 'Europa')).toBeChecked();
     await expect(continent(page, 'Ásia')).not.toBeChecked();
 

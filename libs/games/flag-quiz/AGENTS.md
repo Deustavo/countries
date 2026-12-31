@@ -251,7 +251,7 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
   "Começar" fica `aria-disabled` e aparece "Selecione pelo menos 4 bandeiras para
   começar"; o rodapé (`aria-live`) mostra, uma por linha e com os números em
   destaque, "N bandeiras selecionadas" e "Rodada de X perguntas", ou "Rodada infinita" (o número que muda pisca e quica, não ao abrir); armazenamento que lança não quebra o jogo.
-- Lista "Escolher bandeiras": é um `Disclosure`, fechado ao entrar; as bandeiras só são
+- Lista "Escolher bandeiras": fica em "Configurações avançadas" e é outro `Disclosure`, fechado ao entrar; as bandeiras só são
   montadas na primeira abertura, e fechar não perde a busca nem as exclusões. Ao abrir
   (`scrollOnOpen`), a página rola até o título dela ficar no topo da tela.
 - A bandeira perguntada usa `alt="Bandeira a identificar"`, mais o continente se houver sigla: nunca
