@@ -11,7 +11,8 @@ const size = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Tamanho da rodada' }).getByRole('radio', { name, exact: true });
 const summary = (page: Page) => page.locator('footer [aria-live="polite"]');
 const startButton = (page: Page) => page.getByRole('button', { name: 'Começar' });
-const playLink = (page: Page) => page.getByRole('link', { name: 'Jogar Bandeiras do mundo' });
+const playLink = (page: Page) =>
+  page.getByRole('link', { name: 'Jogar sozinho Bandeiras do mundo' });
 
 /** Clica no rótulo visível: o rádio nativo fica oculto. */
 async function choose(page: Page, name: string) {

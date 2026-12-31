@@ -3,7 +3,7 @@
 Jogos curtos, no estilo Duolingo, para aprender sobre os países do mundo. O primeiro
 é **Bandeiras do mundo**: rodadas que misturam escolher o país, escolher a bandeira, escrever o
 nome e ligar os pares, com feedback na hora. O segundo é **Países no mapa**: encontrar cada país num
-globo 3D que gira e dá zoom. O catálogo tem 241 países, territórios
+globo 3D que gira e dá zoom. "Bandeiras do mundo" também pode ser jogado online, contra outra pessoa. O catálogo tem 241 países, territórios
 e as nações do Reino Unido, com nomes em português do Brasil.
 
 ## Como rodar
@@ -15,6 +15,9 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
+Para jogar online em desenvolvimento, rode também a API, do repositório `countries-api`, na pasta ao lado
+(`npm ci`, `cp .dev.vars.example .dev.vars` e `npm run dev`), e abra "Jogar online" em duas abas.
+
 ## Scripts
 
 | Script                          | O que faz                                                                  |
@@ -24,6 +27,7 @@ npm run dev          # http://localhost:3000
 | `npm run lint`                  | ESLint em todos os projetos (inclui as regras de fronteira entre libs)     |
 | `npm run test`                  | Testes unitários (Vitest)                                                  |
 | `npm run e2e`                   | Testes ponta a ponta (Playwright)                                          |
+| `npm run e2e:online`            | Partidas online de verdade, com a API de `../countries-api`                |
 | `npm run storybook`             | Storybook com o design system e as telas dos jogos (http://localhost:6006) |
 | `npm run test:storybook`        | Roda as stories no Chromium, com checagem de acessibilidade                |
 | `npm run test:storybook:light`  | O mesmo, no tema claro (o padrão é o escuro)                               |

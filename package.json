@@ -15,6 +15,7 @@
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",
     "e2e": "nx e2e web-e2e",
+    "e2e:online": "playwright test --config apps/web-e2e/online.config.mts",
     "storybook": "nx storybook ui",
     "test:storybook": "nx test-storybook ui",
     "test:storybook:light": "VITE_STORYBOOK_THEME=light nx test-storybook ui --skip-nx-cache",

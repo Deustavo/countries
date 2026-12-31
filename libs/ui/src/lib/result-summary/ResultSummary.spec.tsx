@@ -38,6 +38,23 @@ describe('ResultSummary', () => {
     expect(screen.getByRole('button', { name: 'Jogar novamente' })).toBeInTheDocument();
   });
 
+  it('aceita título, detalhes e aviso próprios', () => {
+    render(
+      <ResultSummary
+        correct={0}
+        total={10}
+        mistakes={[]}
+        headline="Você perdeu"
+        details={<p>0 a 980</p>}
+        emptyMessage="Nada para revisar"
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Você perdeu' })).toBeInTheDocument();
+    expect(screen.getByText('0 a 980')).toBeInTheDocument();
+    expect(screen.getByText('Nada para revisar')).toBeInTheDocument();
+    expect(screen.queryByText('Você não errou nenhuma!')).toBeNull();
+  });
+
   it('escolhe a manchete pela proporção de acertos', () => {
     expect(resultHeadline(10, 10)).toBe('Perfeito!');
     expect(resultHeadline(7, 10)).toBe('Muito bem!');

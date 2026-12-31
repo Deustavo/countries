@@ -12,7 +12,7 @@
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/tsconfig.storybook.json"
     ],
-    "sharedGlobals": []
+    "sharedGlobals": [{ "env": "NEXT_PUBLIC_MATCH_API_URL" }]
   },
   "plugins": [
     {

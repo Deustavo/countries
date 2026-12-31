@@ -7,7 +7,8 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 const question = (page: Page) => page.getByText('Encontre no globo');
 const start = (page: Page) => page.getByRole('button', { name: 'Começar' });
 const option = (page: Page, name: string) => page.locator('label').filter({ hasText: name });
-const play = (page: Page, game: string) => page.getByRole('link', { name: `Jogar ${game}` });
+const play = (page: Page, game: string) =>
+  page.getByRole('link', { name: new RegExp(`^Jogar (sozinho )?${game}$`) });
 
 test('"Jogar" no cartão começa direto uma rodada do nível fácil', async ({ page }) => {
   await page.goto('/');

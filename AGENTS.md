@@ -19,6 +19,10 @@ seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
 | `flag-quiz` | `libs/games/flag-quiz` | `type:feature`  | Lógica pura + tela do jogo de bandeiras (modelo para novos jogos)            | [libs/games/flag-quiz/AGENTS.md](libs/games/flag-quiz/AGENTS.md) |
 | `map-globe` | `libs/games/map-globe` | `type:feature`  | Lógica pura + tela do jogo do globo 3D (three.js)                            | [libs/games/map-globe/AGENTS.md](libs/games/map-globe/AGENTS.md) |
 
+O modo online de **Bandeiras do mundo** usa uma API que fica em outro repositório, `countries-api`, na pasta ao
+lado, com o próprio `AGENTS.md`. Ela copia daqui as regras do jogo e o contrato das mensagens (veja "Modo
+online" em `libs/games/flag-quiz/AGENTS.md`).
+
 Outras pastas: `tools/scripts/` (geradores do catálogo e dos mapas), `openspec/` (specs e mudanças).
 
 Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
@@ -60,6 +64,7 @@ npx nx run-many -t lint         # lint de todos os projetos
 npx nx run-many -t test         # testes unitários (Vitest)
 npx nx build web                # build de produção
 npx nx e2e web-e2e              # Playwright (sobe o dev server)
+npm run e2e:online              # partidas de verdade, com a API de ../countries-api
 npx nx test-storybook ui        # roda as stories no Chromium, com checagem de a11y
 npm run test:storybook:light    # o mesmo, no tema claro (o padrão é o escuro)
 npx nx build-storybook ui       # Storybook estático
@@ -113,6 +118,8 @@ Uma tarefa ou mudança só está pronta quando:
 - [ ] o comportamento das specs está implementado (sem "deixar para depois" calado);
 - [ ] `npx nx run-many -t lint test build` passa;
 - [ ] `npx nx e2e web-e2e` passa, e fluxos novos de usuário têm teste e2e;
+- [ ] mudança no modo online ou em arquivo copiado pela API: `npm run e2e:online` passa, e a API foi
+      sincronizada (`npm run sync:game`, em `countries-api`);
 - [ ] componentes novos de UI têm story para cada variação, e `npx nx test-storybook ui` e
       `npm run test:storybook:light` passam (tema escuro e claro);
 - [ ] o `AGENTS.md` afetado está atualizado (comandos, passos, regras);

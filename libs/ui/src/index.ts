@@ -75,3 +75,7 @@ export {
   themeInitScript,
 } from './lib/theme/theme';
 export type { Theme } from './lib/theme/theme';
+export { Countdown } from './lib/countdown/Countdown';
+export type { CountdownProps } from './lib/countdown/Countdown';
+export { OpponentProgress } from './lib/opponent-progress/OpponentProgress';
+export type { OpponentProgressProps } from './lib/opponent-progress/OpponentProgress';

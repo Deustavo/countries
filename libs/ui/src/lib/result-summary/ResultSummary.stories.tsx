@@ -52,3 +52,13 @@ export const Perfeito: Story = { args: { correct: 10, mistakes: [] } };
 export const MuitosErros: Story = {
   args: { correct: 30, total: 50, mistakes: manyMistakes },
 };
+/** Com título, placar e aviso próprios, como no resultado de uma partida. */
+export const ComPlacar: Story = {
+  args: {
+    correct: 8,
+    mistakes: [],
+    headline: 'Você venceu!',
+    details: <p>1.240 pontos contra 980</p>,
+    emptyMessage: 'Nenhuma bandeira para revisar',
+  },
+};

@@ -10,7 +10,14 @@ import {
 } from '@countries/ui';
 import type { CSSProperties } from 'react';
 import { DifficultyCaption } from '../difficulty';
-import { type GameEntry, gameHref, games, gameSettingsHref, type PlayableGame } from '../games';
+import {
+  type GameEntry,
+  gameHref,
+  gameOnlineHref,
+  games,
+  gameSettingsHref,
+  type PlayableGame,
+} from '../games';
 import { HomeScreen, LeaveLink } from '../home-screen';
 import { ThemeSwitcher } from '../theme';
 
@@ -57,7 +64,9 @@ export default function HomePage() {
  * altura do título, dos botões e dos espaços.
  */
 function illustrationSize(game: GameEntry) {
-  return game.comingSoon ? 'size-28 sm:size-24 min-[56rem]:size-36' : 'size-[calc(100cqw-7.5rem)]';
+  if (game.comingSoon) return 'size-28 sm:size-24 min-[56rem]:size-36';
+  // A segunda linha de botões tira mais altura; em cartões estreitos, o cartão cresce.
+  return game.online ? 'size-[max(7rem,100cqw-11.5rem)]' : 'size-[calc(100cqw-7.5rem)]';
 }
 
 function GameListCard({ game }: { game: GameEntry }) {
@@ -102,27 +111,41 @@ function GameListCard({ game }: { game: GameEntry }) {
 
 function PlayActions({ game }: { game: PlayableGame }) {
   const difficultyId = `${game.slug}-dificuldade`;
+  const play = game.online ? 'Jogar sozinho' : 'Jogar';
   return (
-    <div className="flex gap-3">
-      <LeaveLink
-        href={gameHref(game)}
-        className={cx(
-          buttonClasses({ shape: game.showsDifficulty ? 'stacked' : 'default' }),
-          'flex-1',
-        )}
-        aria-label={`Jogar ${game.title}`}
-        aria-describedby={game.showsDifficulty ? difficultyId : undefined}
-      >
-        Jogar
-        {game.showsDifficulty && <DifficultyCaption id={difficultyId} slug={game.slug} />}
-      </LeaveLink>
-      {game.configurable && (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-3">
         <LeaveLink
-          href={gameSettingsHref(game)}
-          className={buttonClasses({ variant: 'secondary', shape: 'square' })}
-          aria-label={`Configurar ${game.title}`}
+          href={gameHref(game)}
+          className={cx(
+            buttonClasses({ shape: game.showsDifficulty ? 'stacked' : 'default' }),
+            'flex-1',
+          )}
+          aria-label={`${play} ${game.title}`}
+          aria-describedby={game.showsDifficulty ? difficultyId : undefined}
         >
-          <GearIcon />
+          {play}
+          {game.showsDifficulty && <DifficultyCaption id={difficultyId} slug={game.slug} />}
+        </LeaveLink>
+        {game.configurable && (
+          <LeaveLink
+            href={gameSettingsHref(game)}
+            className={buttonClasses({ variant: 'secondary', shape: 'square' })}
+            aria-label={`Configurar ${game.title}`}
+          >
+            <GearIcon />
+          </LeaveLink>
+        )}
+      </div>
+      {game.online && (
+        <LeaveLink
+          href={gameOnlineHref(game)}
+          // Quem joga sozinho não baixa o modo online.
+          prefetch={false}
+          className={buttonClasses({ variant: 'secondary', fullWidth: true })}
+          aria-label={`Jogar online ${game.title}`}
+        >
+          Jogar online
         </LeaveLink>
       )}
     </div>

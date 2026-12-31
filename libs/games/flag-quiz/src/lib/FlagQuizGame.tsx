@@ -23,7 +23,6 @@ import {
   CodeStrip,
   ConfirmDialog,
   cx,
-  FeedbackPanel,
   ProgressBar,
   ResultSummary,
 } from '@countries/ui';
@@ -46,7 +45,6 @@ import {
 } from './difficulty';
 import { feedbackMessage } from './feedback-message';
 import { FlagQuizSetup } from './FlagQuizSetup';
-import { FlagToNameQuestion } from './questions/FlagToNameQuestion';
 import {
   ANSWER_CELL,
   FLAG_WIDTH,
@@ -54,10 +52,8 @@ import {
   QUESTION_GRID,
   SPREAD_COLUMNS,
 } from './questions/layout';
-import { MatchPairsQuestion } from './questions/MatchPairsQuestion';
-import { NameToFlagQuestion } from './questions/NameToFlagQuestion';
-import { TypeNameQuestion } from './questions/TypeNameQuestion';
-import { createEndlessBlock, createRound, type Question, type QuizCountry } from './round';
+import { QuestionStage } from './QuestionStage';
+import { createEndlessBlock, createRound, type QuizCountry } from './round';
 import {
   answeredCount,
   attemptsLeft,
@@ -67,7 +63,6 @@ import {
   emptyPairs,
   initialRoundState,
   roundReducer,
-  shortcutAction,
   totalQuestions,
   wrongAnswers,
 } from './round-state';
@@ -97,15 +92,6 @@ function loadPage(href: string) {
   window.location.assign(href);
 }
 
-/** Se o usuário está escrevendo: um campo só de leitura, já respondido, não conta. */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (target instanceof HTMLInputElement && target.readOnly) return false;
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-  );
-}
-
 /**
  * Tela do jogo de bandeiras: configuração da rodada (`setup`) e a rodada (`playing`),
  * com feedback imediato e resultado. `startAt` define por qual das duas começa.
@@ -127,9 +113,6 @@ export function FlagQuizGame({
   const [state, dispatch] = useReducer(roundReducer, initialRoundState);
   const { closing, onClosed, screenKey, closeThen, closeAndLeave } = useScreenChange();
   const [confirmingExit, setConfirmingExit] = useState(false);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  /** Só existe em "Escrever o nome", e aí recebe o foco no lugar do título. */
-  const fieldRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const storageRef = useRef<ConfigStorage | undefined>(undefined);
   const knownCodes = useMemo(() => new Set(catalog.map((c) => c.code)), [catalog]);
@@ -206,7 +189,6 @@ export function FlagQuizGame({
   );
   const open = state.status === 'answering' || state.status === 'feedback' ? state : undefined;
   const index = open?.index ?? -1;
-  const pairs = open?.pairs ?? emptyPairs;
 
   // A configuração não muda durante a rodada: ela diz se a rodada em andamento é infinita.
   const endless = config.size === 'endless';
@@ -226,44 +208,10 @@ export function FlagQuizGame({
     dispatch({ type: 'continue', more });
   }, [state, endless, catalog, config, settings.difficulty, rng]);
 
-  // A cada nova pergunta, leva o foco ao título para leitores de tela, ou ao campo de texto. Vale também para a
-  // primeira: o botão que começou a rodada some, e no início direto a página acabou de abrir.
-  useEffect(() => {
-    // Na primeira, a folha ainda está subindo: rolar até o título tiraria a tela do lugar.
-    if (phase === 'playing' && state.status === 'answering')
-      (fieldRef.current ?? titleRef.current)?.focus({ preventScroll: index === 0 });
-  }, [phase, index, state.status]);
-
   // No fim da rodada, "Continuar" some com o foco: ele vai para o título do resultado.
   useEffect(() => {
     if (phase === 'playing' && state.status === 'finished') resultRef.current?.focus();
   }, [phase, state.status]);
-
-  // Atalhos: números respondem, conforme o tipo da pergunta; Enter continua após o feedback.
-  useEffect(() => {
-    // Com a janela de confirmação aberta ou a folha descendo, a rodada não responde.
-    if (phase !== 'playing' || confirmingExit || closing) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (isTypingTarget(event.target)) return;
-
-      if (state.status === 'answering' && question) {
-        const action = shortcutAction(question, event.key);
-        if (action) {
-          event.preventDefault();
-          dispatch(action);
-        }
-      } else if (state.status === 'feedback' && event.key === 'Enter') {
-        // Com o foco num botão, o Enter já aciona o próprio botão.
-        if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)
-          return;
-        event.preventDefault();
-        advance();
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, state.status, question, confirmingExit, closing, advance]);
 
   // Todas as telas usam a mesma folha: ela só é remontada, e só sobe, quando `screenKey` muda.
   const sheet = (spread: boolean, content: ReactNode) => (
@@ -340,57 +288,6 @@ export function FlagQuizGame({
 
   if (!question) return sheet(true, <LoadingContent spread />);
 
-  const renderQuestion = (current: Question) => {
-    const select = (code: string) => dispatch({ type: 'select', code });
-    switch (current.type) {
-      case 'flag-to-name':
-        return (
-          <FlagToNameQuestion
-            question={current}
-            catalog={catalog}
-            answer={answer}
-            titleRef={titleRef}
-            onSelect={select}
-          />
-        );
-      case 'name-to-flag':
-        return (
-          <NameToFlagQuestion
-            question={current}
-            catalog={catalog}
-            answer={answer}
-            titleRef={titleRef}
-            onSelect={select}
-          />
-        );
-      case 'type-name':
-        return (
-          <TypeNameQuestion
-            key={index}
-            question={current}
-            catalog={catalog}
-            answer={answer}
-            attemptsLeft={attemptsLeft(state)}
-            missed={(open?.misses.length ?? 0) > 0}
-            fieldRef={fieldRef}
-            onSubmit={(text) => dispatch({ type: 'submit-text', text })}
-            onGiveUp={() => dispatch({ type: 'give-up' })}
-          />
-        );
-      case 'match-pairs':
-        return (
-          <MatchPairsQuestion
-            key={index}
-            question={current}
-            catalog={catalog}
-            progress={pairs}
-            titleRef={titleRef}
-            onPick={(side, code) => dispatch({ type: 'pick', side, code })}
-          />
-        );
-    }
-  };
-
   const total = totalQuestions(state);
   const position = endless ? `${index + 1}` : `${index + 1} de ${total}`;
 
@@ -426,24 +323,20 @@ export function FlagQuizGame({
         </header>
       )}
 
-      <main className={cx('py-3 md:py-6', QUESTION_GRID)}>
-        {renderQuestion(question)}
-
-        {/* Reserva a altura do painel, para ele aparecer sem mexer no resto da tela. No
-            celular ele é fixo e cobre também a faixa de código, que completa a reserva. */}
-        <div className="row-start-4 min-h-36 short:min-h-26 md:max-lg:grid md:max-lg:content-end md:col-start-2 md:row-start-3 lg:min-h-26">
-          {answer && (
-            <FeedbackPanel
-              key={index}
-              className="max-md:fixed max-md:inset-x-0 max-md:bottom-0"
-              variant={answer.correct ? 'success' : 'error'}
-              title={answer.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
-              message={feedbackMessage(answer)}
-              onContinue={advance}
-            />
-          )}
-        </div>
-      </main>
+      <QuestionStage
+        index={index}
+        question={question}
+        catalog={catalog}
+        pairs={open?.pairs ?? emptyPairs}
+        attemptsLeft={attemptsLeft(state)}
+        missed={(open?.misses.length ?? 0) > 0}
+        answer={answer}
+        message={answer && feedbackMessage(answer)}
+        // Com a janela de confirmação aberta ou a folha descendo, a rodada não responde.
+        paused={confirmingExit || closing}
+        onAction={dispatch}
+        onContinue={advance}
+      />
 
       <CodeStrip text={`P Bandeiras  Pergunta ${position}`} />
 

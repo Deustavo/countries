@@ -12,6 +12,12 @@ export type ResultSummaryProps = {
   correct: number;
   total: number;
   mistakes: readonly ResultMistake[];
+  /** Título do resultado; padrão: um elogio conforme os acertos. */
+  headline?: string;
+  /** Abaixo do título (ex.: o placar de uma partida). */
+  details?: ReactNode;
+  /** Texto no lugar da revisão, quando não há erros. */
+  emptyMessage?: string;
   /** Ações ao final (ex.: "Jogar novamente"). */
   actions?: ReactNode;
   className?: string;
@@ -33,6 +39,9 @@ export function ResultSummary({
   correct,
   total,
   mistakes,
+  headline = resultHeadline(correct, total),
+  details,
+  emptyMessage = 'Você não errou nenhuma!',
   actions,
   className,
 }: ResultSummaryProps) {
@@ -52,8 +61,9 @@ export function ResultSummary({
           {total} acertos
         </p>
         <h2 id="result-summary-title" className="text-4xl font-bold">
-          {resultHeadline(correct, total)}
+          {headline}
         </h2>
+        {details}
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
@@ -78,7 +88,7 @@ export function ResultSummary({
           </div>
         ) : (
           <p className="rounded-button border border-success bg-success-soft px-4 py-3 font-bold text-success-ink">
-            Você não errou nenhuma!
+            {emptyMessage}
           </p>
         )}
 

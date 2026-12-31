@@ -26,6 +26,7 @@ conjunto, níveis, gravação, configuração e folha) está em
 | `src/lib/FlagQuizSetup.tsx`     | `RoundSetup`, do `game-kit`, com os tipos de pergunta                                                                                   | sim                      |
 | `src/lib/QuestionTypesHelp.tsx` | Botão "?" da configuração e a janela que explica cada tipo de pergunta, um por etapa                                                    | sim                      |
 | `src/lib/FlagQuizGame.tsx`      | Client Component: fases `setup`/`playing`, compõe `@countries/ui`                                                                       | sim                      |
+| `src/lib/QuestionStage.tsx`     | A pergunta atual, com feedback, foco e atalhos; usada também no modo online                                                             | sim                      |
 | `src/lib/questions/`            | Uma tela por tipo de pergunta e o que elas dividem (`layout.tsx`, `option-state.ts`)                                                    | sim                      |
 
 - **Toda regra do jogo fica nas funções puras** e é testada sem renderizar nada
@@ -294,6 +295,33 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
    `libs/games/*/src/**/*.stories.tsx`.
 5. Exporte a API em `src/index.ts`.
 6. No app: registre o jogo e crie a rota (veja `apps/web/AGENTS.md`).
+
+## Modo online
+
+Duas pessoas respondem às mesmas perguntas, cada uma no próprio ritmo, em até 2 minutos. Entrada própria,
+`@countries/flag-quiz/online`, para o jogo sozinho não a carregar. Fica em `src/lib/online/`:
+
+| Arquivo           | O que é                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `protocol.ts`     | Contrato com a API: mensagens, erros, prazos e `PROTOCOL_VERSION`. Só tipos e constantes       |
+| `match-client.ts` | `MatchClient`: busca, entrada na partida, reconexão. Sem React; relógio e WebSocket injetáveis |
+| `useMatch.ts`     | Liga o `MatchClient` à tela                                                                    |
+| `OnlineMatch.tsx` | Telas: busca, contagem, pergunta, espera pelo outro, resultado e avisos                        |
+| `messages.ts`     | Textos do resultado e dos avisos                                                               |
+| `fake-api.ts`     | API de mentira, para testes e stories                                                          |
+
+- **O servidor decide.** A tela mostra o que a API manda e nunca corrige, pontua ou avança por conta própria.
+- `QuestionStage` é a pergunta com o feedback, o foco e os atalhos, igual nos dois modos: mude nela, e não
+  em uma das telas.
+- A credencial da partida é secreta: vai só na mensagem `join` e fica no `sessionStorage`. Nunca a ponha num
+  endereço nem num registro.
+- **A API copia arquivos daqui:** `protocol.ts`, `round.ts`, `round-state.ts`, `answer-text.ts`, `lookalikes.ts`,
+  `config.ts` e `difficulty.ts`, além do catálogo e do `game-kit/settings` (lista em `tools/sync-game.mjs`, no
+  `countries-api`). Mudou um deles? Rode `npm run sync:game` e `npm run check` lá.
+- Mudou o contrato de um jeito que a página antiga não entende? Suba `PROTOCOL_VERSION` e publique a API antes do
+  site.
+
+Para jogar em desenvolvimento, rode `npm run dev` nos dois repositórios e abra "Jogar online" em duas abas.
 
 ## Comandos
 

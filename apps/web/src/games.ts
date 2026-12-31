@@ -16,6 +16,8 @@ export type PlayableGame = GameInfo & {
   preview: { flags: string[] } | { image: string };
   /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
   configurable?: boolean;
+  /** Se tem partidas online em /jogos/<slug>/online: o cartão mostra "Jogar sozinho" e "Jogar online". */
+  online?: boolean;
   /** Se o botão "Jogar" mostra, numa segunda linha, a dificuldade guardada do jogo (`difficulty.tsx`). */
   showsDifficulty?: boolean;
 };
@@ -32,6 +34,7 @@ export const games: GameEntry[] = [
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
+    online: true,
     configurable: true,
     showsDifficulty: true,
   },
@@ -52,6 +55,11 @@ export function gameHref(game: PlayableGame): string {
 /** Endereço da tela de configuração, para jogos com `configurable`. */
 export function gameSettingsHref(game: PlayableGame): string {
   return `${gameHref(game)}/configurar`;
+}
+
+/** Endereço das partidas online, para jogos com `online`. */
+export function gameOnlineHref(game: PlayableGame): string {
+  return `${gameHref(game)}/online`;
 }
 
 export function getGame(slug: string): GameEntry {

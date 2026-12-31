@@ -303,7 +303,7 @@ test.describe('configuração do jogo de bandeiras', () => {
 
     await page.getByRole('button', { name: 'Sair da rodada' }).click();
     await page.getByRole('button', { name: 'Abandonar rodada' }).click();
-    await page.getByRole('link', { name: 'Jogar Bandeiras do mundo' }).click();
+    await page.getByRole('link', { name: 'Jogar sozinho Bandeiras do mundo' }).click();
     await expect(page).toHaveURL(/\/jogos\/bandeiras$/);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
     await expect(startButton(page)).toHaveCount(0);

@@ -22,6 +22,11 @@ componentes visuais e dados ficam nas libs.
 | `/jogos/mapa`                 | `src/app/jogos/mapa/page.tsx`                 | `MapGlobeScreen` com `startAt="round"`                                                                   |
 | `/jogos/mapa/configurar`      | `src/app/jogos/mapa/configurar/page.tsx`      | `MapGlobeScreen` com `startAt="setup"`                                                                   |
 
+- `/jogos/bandeiras/online` (`src/app/jogos/bandeiras/online/page.tsx`) abre `OnlineMatch`, de
+  `@countries/flag-quiz/online`, já procurando adversário.
+- **API de partidas:** o endereço vem de `NEXT_PUBLIC_MATCH_API_URL`, lido no build. Em desenvolvimento, é o de
+  `.env.development` (`http://localhost:8787`); em produção, o da Vercel. Sem ele, a página diz que o modo
+  online está indisponível, e o resto do site funciona.
 - As duas rotas de cada jogo usam o mesmo Client Component (`src/flag-quiz-screen.tsx` e
   `src/map-globe-screen.tsx`). "Começar" e "Mudar configuração" trocam de tela sem carregar outra
   página, e `showGameRoute` (`src/game-routes.ts`) põe no navegador o endereço e o título da rota da
@@ -41,6 +46,8 @@ componentes visuais e dados ficam nas libs.
   `npx nx run map-globe:generate`: não edite à mão.
 - A página inicial não baixa o three.js, o mapa do globo nem o catálogo, nem ao adiantar as páginas
   dos jogos. `apps/web-e2e/src/map-globe-setup.spec.ts` confere; no build, é onde isso importa.
+- Ela também não baixa o modo online: o link "Jogar online" tem `prefetch={false}`
+  (`home.spec.ts` confere).
 
 ## Capa e papel
 
@@ -86,6 +93,7 @@ export const games: GameEntry[] = [
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
+    online: true,
     configurable: true,
     showsDifficulty: true,
   },
@@ -107,6 +115,8 @@ Com `showsDifficulty: true`, o botão "Jogar" mostra, numa segunda linha menor, 
 daquele jogo, lida pela função do `slug` em `loaders` (`src/difficulty.tsx`). Ela só é conhecida no
 cliente: o HTML do servidor reserva a linha vazia. Importe da entrada `/difficulty` do jogo (ex.:
 `@countries/flag-quiz/difficulty`), e não da principal, que traria o jogo para a página inicial.
+Com `online: true`, o cartão troca "Jogar" por "Jogar sozinho" e ganha, embaixo, "Jogar online", que leva a
+`gameOnlineHref(game)`. Hoje só o de bandeiras tem.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
 dos botões, e não tem rota nem `preview` (a ilustração é o `MapIcon`). Hoje nenhum jogo está assim.
 `getGame(slug)` fornece título e descrição aos metadados da rota. O cartão só mostra a descrição dos
