@@ -43,8 +43,14 @@ export function Disclosure({
     // Sem transição (movimento reduzido, jsdom), a lista é vazia e o fim é imediato.
     const animations = contentRef.current?.getAnimations?.() ?? [];
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      // Se o foco já entrou no conteúdo, rolar de volta ao título atrapalharia.
-      if (!active || contentRef.current?.contains(document.activeElement)) return;
+      if (!active) return;
+      // Se o foco já entrou no conteúdo, rolar de volta ao título atrapalharia. Mas ele pode ter entrado
+      // num item ainda cortado pela animação, que o navegador não teve como mostrar.
+      const focused = document.activeElement;
+      if (focused && contentRef.current?.contains(focused)) {
+        focused.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       rootRef.current?.scrollIntoView?.({
         behavior: reduced ? 'instant' : 'smooth',

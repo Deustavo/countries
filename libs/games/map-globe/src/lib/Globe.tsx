@@ -132,7 +132,7 @@ export function Globe({
       '=': () => scene.zoomBy(0.7),
       '-': () => scene.zoomBy(1 / 0.7),
       // Mantido pressionado, selecionaria e logo confirmaria o país.
-      Enter: () => !event.repeat && scene.pickCenter(),
+      Enter: () => !event.repeat && scene.pickCenter(event.timeStamp),
     };
     const action = actions[event.key];
     if (!action) return;

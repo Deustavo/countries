@@ -57,6 +57,8 @@ async function keepOnly(page: Page, keep: Region[]) {
 async function openList(page: Page) {
   await listToggle(page).click();
   await expect(listToggle(page)).toHaveAttribute('aria-expanded', 'true');
+  // No quadro em que abre, o conteúdo ainda está oculto, e um Tab passaria direto por ele.
+  await expect(page.getByRole('searchbox', { name: 'Buscar bandeira' })).toBeVisible();
 }
 
 /** Nomes das 4 opções e o código da bandeira exibida. */
@@ -552,18 +554,17 @@ test.describe('lista "Escolher bandeiras" recolhível', () => {
     let tiles = 0;
     for (let i = 0; i < 24; i++) {
       await page.keyboard.press('Tab');
-      const { covered, tile } = await page.evaluate(() => {
-        const focused = document.activeElement;
-        const footer = document.querySelector('footer');
-        if (!focused || !footer) throw new Error('sem foco ou sem rodapé');
-        const item = focused.closest('label') ?? focused;
-        return {
-          covered: item.getBoundingClientRect().bottom - footer.getBoundingClientRect().top,
-          tile: focused.matches('[aria-label="Bandeiras"] input'),
-        };
-      });
-      expect(covered).toBeLessThanOrEqual(0);
-      if (tile) tiles++;
+      const covered = () =>
+        page.evaluate(() => {
+          const focused = document.activeElement;
+          const footer = document.querySelector('footer');
+          if (!focused || !footer) throw new Error('sem foco ou sem rodapé');
+          const item = focused.closest('label') ?? focused;
+          return item.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
+        });
+      // A página pode ainda estar rolando até a lista.
+      await expect.poll(covered).toBeLessThanOrEqual(0);
+      if (await page.locator('[aria-label="Bandeiras"] input:focus').count()) tiles++;
     }
     expect(tiles).toBeGreaterThan(10);
   });

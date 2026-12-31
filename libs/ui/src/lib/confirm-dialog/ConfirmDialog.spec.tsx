@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 
@@ -40,10 +40,24 @@ describe('ConfirmDialog', () => {
     expect([onCancel.mock.calls.length, onConfirm.mock.calls.length]).toEqual([1, 1]);
   });
 
-  it('fechada pelo navegador (Esc), cancela', () => {
+  it('com Esc, cancela e deixa `open` fechar', () => {
+    const { onCancel } = setup();
+    // `false`: o navegador não fecha a janela por conta própria.
+    expect(fireEvent(dialog() as Element, new Event('cancel', { cancelable: true }))).toBe(false);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('fechada pelo navegador, cancela', () => {
     const { onCancel } = setup();
     screen.getByRole<HTMLDialogElement>('alertdialog').close();
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('ignora o aviso atrasado de um fechamento anterior', () => {
+    const { onCancel } = setup();
+    fireEvent(dialog() as Element, new Event('close'));
+    expect(onCancel).not.toHaveBeenCalled();
   });
 
   it('fechar por `open` não conta como cancelar', () => {

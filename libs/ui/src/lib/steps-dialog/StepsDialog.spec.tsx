@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StepsDialog } from './StepsDialog';
 
@@ -65,8 +65,17 @@ describe('StepsDialog', () => {
     const { user, onClose } = setup();
     await user.click(button('Fechar'));
     expect(onClose).toHaveBeenCalledTimes(1);
-    screen.getByRole<HTMLDialogElement>('dialog').close();
+    // `false`: o navegador não fecha a janela por conta própria; quem fecha é `open`.
+    expect(fireEvent(dialog() as Element, new Event('cancel', { cancelable: true }))).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(2);
+    screen.getByRole<HTMLDialogElement>('dialog').close();
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('ignora o aviso atrasado de um fechamento anterior', () => {
+    const { onClose } = setup();
+    fireEvent(dialog() as Element, new Event('close'));
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('fechar por `open` não chama `onClose`, e reabrir volta à primeira etapa', async () => {

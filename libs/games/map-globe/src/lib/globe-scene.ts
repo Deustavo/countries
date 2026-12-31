@@ -248,10 +248,10 @@ export class GlobeScene {
   }
 
   /** Escolhe o que está no centro (uso pelo teclado). */
-  pickCenter() {
+  pickCenter(time: number) {
     // Uma seta logo antes já mudou a vista, mas a câmera só a acompanharia no próximo quadro.
     this.updateCamera();
-    this.pick(this.pickAt(this.width / 2, this.height / 2, false));
+    this.pick(this.pickAt(this.width / 2, this.height / 2, false), time);
   }
 
   /** Posição do país na tela, em px do canvas; `undefined` se estiver do outro lado. */
@@ -624,9 +624,8 @@ export class GlobeScene {
     });
   }
 
-  private pick(code: string | undefined) {
-    if (code)
-      this.options.onPick({ code, name: this.world.names[code] ?? code }, performance.now());
+  private pick(code: string | undefined, time: number) {
+    if (code) this.options.onPick({ code, name: this.world.names[code] ?? code }, time);
   }
 
   // ---- Gestos ----
@@ -701,7 +700,8 @@ export class GlobeScene {
       if (!gesture || event.type === 'pointercancel') return;
       if (!gesture.moved && !gesture.multi) {
         const { x, y } = at(event);
-        this.pick(this.pickAt(x, y, event.pointerType !== 'mouse'));
+        // A hora do toque, e não a de agora: num aparelho lento, um toque duplo pareceria dois.
+        this.pick(this.pickAt(x, y, event.pointerType !== 'mouse'), event.timeStamp);
       } else if (!gesture.multi) {
         this.startSpin(event.timeStamp);
       }

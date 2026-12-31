@@ -45,8 +45,17 @@ export function ConfirmDialog({
       role="alertdialog"
       aria-labelledby={titleId}
       aria-describedby={messageId}
-      // Quando quem usa fecha por `open`, ele já é falso aqui; só o Esc chega com ele aberto.
-      onClose={open ? onCancel : undefined}
+      // Esc: quem fecha é `open`. Se o navegador fechasse antes, um Enter logo depois, no botão que
+      // abre a janela, chegaria com `open` ainda verdadeiro e se perderia.
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+      // O navegador pode fechar mesmo assim. Quando quem usa fecha por `open`, ele já é falso aqui. O
+      // evento chega atrasado: se a janela já reabriu, é da vez anterior.
+      onClose={() => {
+        if (open && !dialogRef.current?.open) onCancel();
+      }}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line-strong bg-canvas p-6 text-ink backdrop:bg-black/60 motion-safe:open:animate-fade-in"
     >
       <h2 id={titleId} className="text-2xl leading-tight font-bold">

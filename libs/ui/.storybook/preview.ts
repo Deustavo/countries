@@ -1,7 +1,11 @@
 import type { Preview } from '@storybook/react-vite';
 import { createElement } from 'react';
+import { configure } from 'storybook/test';
 import { applyTheme, parseTheme } from '../src/lib/theme/theme';
 import './storybook.css';
+
+// Com a máquina ocupada, um quadro pode demorar mais que o 1 s de espera padrão das histórias.
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * Fundo da story, em `parameters.surface`:

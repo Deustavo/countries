@@ -40,14 +40,21 @@ test.describe('globo', () => {
     await openGlobe(page);
     const code = await askedCode(page);
     const { x, y } = await turnTo(page, code);
-    const tap = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
-    await tap();
-    await tap();
+    // O teste diz a hora de cada toque: com a máquina ocupada, o intervalo de verdade varia.
+    const tap = async (time: number) => {
+      await page.evaluate((timeStamp) => {
+        Object.defineProperty(PointerEvent.prototype, 'timeStamp', {
+          configurable: true,
+          get: () => timeStamp,
+        });
+      }, time);
+      await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    };
+    await tap(10_000);
+    await tap(10_200);
     await expect(selected(page)).toBeAttached();
     await expect(result(page)).toHaveCount(0);
-    // eslint-disable-next-line playwright/no-wait-for-timeout -- o intervalo é a regra testada
-    await page.waitForTimeout(600);
-    await tap();
+    await tap(10_600);
     await expect(result(page)).toContainText('Você encontrou:');
   });
 

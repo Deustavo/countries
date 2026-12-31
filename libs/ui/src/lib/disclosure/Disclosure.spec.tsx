@@ -92,6 +92,27 @@ describe('Disclosure', () => {
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
     });
 
+    it('se o foco entra durante a abertura, mostra o item com foco, e não o título', async () => {
+      let finish = () => undefined as void;
+      const finished = new Promise<void>((resolve) => (finish = resolve));
+      Element.prototype.getAnimations = () => [{ finished } as unknown as Animation];
+      const user = renderDisclosure({
+        scrollOnOpen: true,
+        children: <input aria-label="Dentro" />,
+      });
+      await user.click(title());
+      await user.tab();
+      const field = screen.getByRole('textbox', { name: 'Nome' });
+      expect(field).toHaveFocus();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      finish();
+      await vi.waitFor(() =>
+        expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' }),
+      );
+      expect(scrollIntoView.mock.contexts[0]).toBe(field);
+      Reflect.deleteProperty(Element.prototype, 'getAnimations');
+    });
+
     it('não rola ao montar com defaultOpen', async () => {
       renderDisclosure({ scrollOnOpen: true, defaultOpen: true });
       await Promise.resolve();

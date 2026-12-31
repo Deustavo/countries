@@ -1,7 +1,7 @@
 import { getCountries, getCountry } from '@countries/countries';
 import { type ConfigStorage, seededRng } from '@countries/game-kit';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import type { QuizConfig } from './config';
 import { CONFIG_STORAGE_KEY } from './config-storage';
 import { FlagQuizGame } from './FlagQuizGame';
@@ -93,8 +93,9 @@ export const ConfirmarSaida: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Sair da rodada' }));
     const dialog = await canvas.findByRole('alertdialog');
-    // A janela aparece aos poucos.
-    await waitFor(() => expect(dialog).toBeVisible());
+    // A janela aparece aos poucos, e com a máquina ocupada isso passa do prazo de um `waitFor`.
+    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+    await expect(dialog).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Continuar jogando' })).toHaveFocus();
   },
 };
