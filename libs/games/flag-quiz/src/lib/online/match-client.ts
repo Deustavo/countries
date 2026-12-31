@@ -1,18 +1,21 @@
+import type { AnswerAction } from '../round-state';
+import { applyLocally } from './optimistic';
 import {
   type ErrorCode,
   type MatchClientMessage,
   type MatchServerMessage,
   type MatchTicket,
   type MatchView,
+  MAX_TEXT_LENGTH,
   PING,
   PING_INTERVAL_MS,
+  type PlayerMessage,
   PONG,
   PROTOCOL_VERSION,
   type QueueClientMessage,
   type QueueServerMessage,
   SILENCE_LIMIT_MS,
 } from './protocol';
-import type { AnswerAction } from '../round-state';
 
 type ViewIn<P extends MatchView['phase']> = Extract<MatchView, { phase: P }>;
 
@@ -29,11 +32,10 @@ export type OnlineState =
   | { screen: 'found'; startsAt: number | null; resuming: boolean }
   | {
       screen: 'playing';
+      /** Já com as ações que a API ainda não confirmou. */
       view: ViewIn<'playing'>;
       endsAt: number;
       reconnecting: boolean;
-      /** Se há uma resposta enviada e ainda não corrigida. */
-      pending: boolean;
     }
   | { screen: 'finished'; view: ViewIn<'finished'> }
   | { screen: 'unavailable'; reason: StateReason };
@@ -64,6 +66,10 @@ export const GIVE_UP_MS = 10_000;
 export const GIVE_UP_PLAYING_MS = 130_000;
 /** Uma tentativa que não recebe nada neste tempo é refeita. */
 const ATTEMPT_MS = 5_000;
+/** Ações sem confirmação que a tela aceita; o reenvio não pode passar do ritmo que a API aceita. */
+export const MAX_PENDING = 15;
+/** Uma ação sem confirmação neste tempo indica que a conexão morreu. */
+export const CONFIRM_MS = 5_000;
 const MAX_RETRY_DELAY_MS = 4_000;
 const OPEN = 1;
 
@@ -107,14 +113,22 @@ export class MatchClient {
   /** Refaz a conexão atual. */
   private reconnect: (() => void) | undefined;
   private attempts = 0;
+  /** Último estado que a API mandou, sem as ações pendentes. */
+  private confirmed: ViewIn<'playing'> | undefined;
+  /** Ações já na tela que a API ainda não confirmou, em ordem. */
+  private pending: (PlayerMessage & { id: number })[] = [];
+  private lastId = 0;
+  /** Se a conexão atual já trouxe o estado: antes dele, as ações só entram na lista. */
+  private synced = false;
   private readonly timers: Record<
-    'attempt' | 'retry' | 'giveUp' | 'ping' | 'slow' | 'exhausted',
+    'attempt' | 'retry' | 'giveUp' | 'ping' | 'confirm' | 'slow' | 'exhausted',
     ReturnType<typeof setTimeout> | undefined
   > = {
     attempt: undefined,
     retry: undefined,
     giveUp: undefined,
     ping: undefined,
+    confirm: undefined,
     slow: undefined,
     exhausted: undefined,
   };
@@ -159,19 +173,69 @@ export class MatchClient {
     this.stop();
   }
 
+  /** Responde à pergunta atual: aparece na hora e vai para a API em seguida, ou quando ela voltar. */
   readonly answer = (action: AnswerAction): void => {
-    const question = this.position();
-    if (question === undefined || !this.send({ type: 'answer', question, action })) return;
-    if (this.state.screen === 'playing') this.set({ ...this.state, pending: true });
+    if (this.state.screen !== 'playing' || this.pending.length >= MAX_PENDING) return;
+    const { you } = this.state.view;
+    const sendable =
+      action.type === 'submit-text'
+        ? { ...action, text: action.text.slice(0, MAX_TEXT_LENGTH) }
+        : action;
+    const message = { type: 'answer', question: you.index, action: sendable } as const;
+    // Sem efeito na tela, também não teria na API: as regras são as mesmas.
+    if (applyLocally(you, message) !== you) this.act(message);
   };
 
+  /**
+   * Vai para a próxima pergunta. Se a resposta ainda não foi confirmada, a troca acontece assim que
+   * for. Numa queda, espera a volta: a API só conta o tempo da pergunta depois de receber isto.
+   */
   readonly next = (): void => {
-    const question = this.position();
-    if (question !== undefined) this.send({ type: 'continue', question });
+    if (this.state.screen !== 'playing' || this.state.reconnecting) return;
+    const { index, current } = this.state.view.you;
+    if (!current?.answer) return;
+    if (this.pending.some((m) => m.type === 'continue' && m.question === index)) return;
+    this.act({ type: 'continue', question: index });
   };
 
-  private position(): number | undefined {
-    return this.state.screen === 'playing' ? this.state.view.you.index : undefined;
+  private act(message: PlayerMessage): void {
+    const numbered = { ...message, id: ++this.lastId };
+    this.pending.push(numbered);
+    if (this.synced) {
+      this.send(numbered);
+      this.awaitConfirmation();
+    }
+    this.showPending();
+  }
+
+  /** Redesenha a partida: o que a API confirmou, mais as ações pendentes. */
+  private showPending(): void {
+    if (this.state.screen !== 'playing' || !this.confirmed) return;
+    const you = this.pending.reduce(applyLocally, this.confirmed.you);
+    this.set({ ...this.state, view: { ...this.confirmed, you } });
+  }
+
+  private awaitConfirmation(): void {
+    const { socket } = this;
+    if (socket) this.timers.confirm ??= setTimeout(() => this.lost(socket), CONFIRM_MS);
+  }
+
+  private confirm(view: ViewIn<'playing'>): void {
+    const { handled } = view.you;
+    this.confirmed = view;
+    this.lastId = Math.max(this.lastId, handled);
+    this.pending = this.pending.filter(({ id }) => id > handled);
+    // Numa conexão nova, o que não chegou à API pela anterior vai de novo.
+    if (!this.synced) for (const message of this.pending) this.send(message);
+    this.synced = true;
+    this.clear('confirm');
+    if (this.pending.length > 0) this.awaitConfirmation();
+  }
+
+  private forgetActions(): void {
+    this.confirmed = undefined;
+    this.pending = [];
+    this.lastId = 0;
   }
 
   private search(returning?: MatchTicket): void {
@@ -203,6 +267,7 @@ export class MatchClient {
   }
 
   private enterMatch(ticket: MatchTicket): void {
+    this.forgetActions();
     const hello: MatchClientMessage = {
       type: 'join',
       version: PROTOCOL_VERSION,
@@ -224,14 +289,16 @@ export class MatchClient {
           startsAt: this.now() + view.remainingMs,
           resuming: false,
         });
-      case 'playing':
+      case 'playing': {
+        this.confirm(view);
+        const you = this.pending.reduce(applyLocally, view.you);
         return this.set({
           screen: 'playing',
-          view,
+          view: { ...view, you },
           endsAt: this.now() + view.remainingMs,
           reconnecting: false,
-          pending: false,
         });
+      }
       case 'finished':
         this.keepTicket(undefined);
         this.disconnect();
@@ -244,9 +311,11 @@ export class MatchClient {
 
   private failed(code: ErrorCode): void {
     switch (code) {
-      // Uma mensagem recusada não acaba com a partida; se insistir, a API fecha a conexão.
+      // Uma ação recusada não acaba com a partida: a tela volta ao que a API confirmou.
       case 'invalid-message':
-        return;
+        this.pending = [];
+        this.clear('confirm');
+        return this.showPending();
       // A partida guardada nesta aba já foi apagada.
       case 'match-not-found':
         return this.searchAgain();
@@ -329,7 +398,8 @@ export class MatchClient {
     const { socket } = this;
     // Antes de fechar: o fechamento pedido aqui não pode parecer uma queda.
     this.socket = undefined;
-    this.clear('attempt', 'ping');
+    this.synced = false;
+    this.clear('attempt', 'ping', 'confirm');
     socket?.close();
   }
 

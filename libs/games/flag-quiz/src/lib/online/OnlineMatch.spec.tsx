@@ -170,35 +170,37 @@ describe('partida', () => {
     );
   });
 
-  it('responde pelos atalhos e continua com Enter', () => {
+  it('responde pelos atalhos e continua com Enter, sem esperar a API', () => {
     const { api } = playing();
-    fireEvent.keyDown(window, { key: '2' });
-    const code = 'options' in choice ? choice.options[1].code : '';
-    expect(api.last.sent.at(-1)).toEqual({
-      type: 'answer',
-      question: 0,
-      action: { type: 'select', code },
-    });
+    const options = 'options' in choice ? choice.options : [];
+    const key = String(options.findIndex((o) => o.code === choice.answer.code) + 1);
+    fireEvent.keyDown(window, { key });
+    expect(api.last.sent.at(-1)).toMatchObject({ type: 'answer', question: 0 });
+    expect(screen.getByText('Mandou bem!')).toBeVisible();
+    expect(screen.queryByText(/pontos/)).toBeNull();
 
     act(() =>
-      api.last.show(playingView(choice, { current: { answer: answered(true), points: 180 } })),
+      api.last.show(
+        playingView(choice, {
+          current: { answer: answered(true), points: 180 },
+          you: { next: typed, handled: 1 },
+        }),
+      ),
     );
-    expect(screen.getByText('Mandou bem!')).toBeVisible();
     expect(screen.getByText('+180 pontos')).toBeVisible();
     fireEvent.keyDown(document.body, { key: 'Enter' });
-    expect(api.last.sent.at(-1)).toEqual({ type: 'continue', question: 0 });
+    expect(api.last.sent.at(-1)).toMatchObject({ type: 'continue', question: 0 });
+    expect(heading('Escreva o nome do país desta bandeira')).toBeVisible();
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
-  it('não diz que o nome está errado antes da correção', () => {
-    const { api } = playing(playingView(typed, { current: { missed: true, attemptsLeft: 1 } }));
+  it('avisa na hora do nome errado', () => {
+    playing(playingView(typed));
     const field = screen.getByRole('textbox');
-    fireEvent.change(field, { target: { value: typed.answer.name } });
+    fireEvent.change(field, { target: { value: 'Atlântida' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verificar' }));
-    expect(field).toHaveValue(typed.answer.name);
-    expect(screen.queryByText(/Nome errado/)).toBeNull();
-
-    act(() => api.last.show(playingView(typed, { current: { missed: true, attemptsLeft: 1 } })));
     expect(screen.getByText(/Nome errado/)).toBeInTheDocument();
+    expect(field).toHaveValue('');
   });
 
   it('avisa da queda, sem tirar a pergunta', () => {

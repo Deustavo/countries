@@ -24,6 +24,7 @@ const current = (extra: Json = {}) => ({
   pairs: { matched: [], attempts: [], showLastError: false },
   attemptsLeft: 2,
   missed: false,
+  misses: [],
   answer: null,
   points: null,
   ...extra,
@@ -31,7 +32,7 @@ const current = (extra: Json = {}) => ({
 const playing = ({ remainingMs = 120_000, you = {}, opponent = {} } = {}) => ({
   phase: 'playing',
   remainingMs,
-  you: { index: 0, points: 0, results: [], current: current(), ...you },
+  you: { index: 0, points: 0, results: [], current: current(), next: null, handled: 0, ...you },
   opponent: { index: 0, done: false, connected: true, ...opponent },
 });
 const finished = (extra: Json = {}) => ({
@@ -106,10 +107,12 @@ test('acha adversário, joga pelo teclado e vê o resultado', async ({ page }) =
   await expect(page.getByRole('timer', { name: /Tempo restante/ })).toHaveText(/^(2:00|1:5\d)$/);
   await expect(page.getByText('Adversário na pergunta 3 de 10')).toBeAttached();
 
+  // A API de mentira ainda não respondeu: a correção é da própria tela.
   await page.keyboard.press('2');
+  await expect(page.getByText('Mandou bem!')).toBeVisible();
   await expect
     .poll(() => api.received.at(-1))
-    .toEqual({ type: 'answer', question: 0, action: { type: 'select', code: 'JP' } });
+    .toEqual({ type: 'answer', question: 0, id: 1, action: { type: 'select', code: 'JP' } });
   const answer = {
     question: QUESTION,
     correct: true,
@@ -118,14 +121,22 @@ test('acha adversário, joga pelo teclado e vê o resultado', async ({ page }) =
   };
   api.show(
     playing({
-      you: { points: 180, results: [true], current: current({ answer, points: 180 }) },
+      you: {
+        points: 180,
+        results: [true],
+        current: current({ answer, points: 180 }),
+        next: { ...QUESTION, answer: OPTIONS[0] },
+        handled: 1,
+      },
       opponent: { index: 3 },
     }),
   );
   await expect(page.getByText('+180 pontos')).toBeVisible();
   await expect(page.getByText('Adversário na pergunta 4 de 10')).toBeAttached();
   await page.keyboard.press('Enter');
-  await expect.poll(() => api.received.at(-1)).toEqual({ type: 'continue', question: 0 });
+  await expect.poll(() => api.received.at(-1)).toEqual({ type: 'continue', question: 0, id: 2 });
+  await expect(page.getByText('Você: 2 de 10')).toBeVisible();
+  await expect(page.getByText('Mandou bem!')).toHaveCount(0);
 
   api.show(finished());
   await expect(heading(page, 'Resultado da partida: Você venceu!')).toBeFocused();

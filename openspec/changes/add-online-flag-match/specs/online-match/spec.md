@@ -28,6 +28,25 @@ Cada jogador SHALL avançar ao acionar "Continuar", sem esperar o adversário.
 - **WHEN** um jogador termina a 10ª pergunta antes do outro
 - **THEN** ele vê que terminou, o cronômetro e em qual pergunta o adversário está
 
+### Requirement: Resposta imediata na tela
+A tela SHALL mostrar o efeito de cada ação do jogador sem esperar a rede: a opção escolhida, a correção, os pares, o nome errado e a próxima pergunta. A API confirma depois, e só ela dá os pontos. Se ela discordar, vale o que ela diz.
+
+#### Scenario: Rede lenta
+- **WHEN** o jogador escolhe uma opção e a API leva 1 segundo para responder
+- **THEN** a correção aparece na hora, e os pontos, quando a API responde
+
+#### Scenario: Continuar
+- **WHEN** a resposta já foi confirmada e o jogador aciona "Continuar"
+- **THEN** a próxima pergunta aparece na hora
+
+#### Scenario: Continuar antes da confirmação
+- **WHEN** o jogador aciona "Continuar" antes de a API confirmar a resposta
+- **THEN** a próxima pergunta aparece sozinha assim que a confirmação chega
+
+#### Scenario: Resposta durante uma queda
+- **WHEN** o jogador responde com a conexão caída
+- **THEN** a correção aparece, a resposta é enviada quando a conexão volta, e a próxima pergunta espera a volta
+
 ### Requirement: Cronômetro da partida
 A partida SHALL durar no máximo 2 minutos, com o tempo restante sempre visível e igual para os dois. O cronômetro MUST seguir também durante o feedback e a confirmação de saída.
 

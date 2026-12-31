@@ -46,13 +46,21 @@ export type QueueClientMessage = {
 export type QueueServerMessage =
   { type: 'searching' } | ({ type: 'matched' } & MatchTicket) | ErrorMessage;
 
+/**
+ * Ação do jogador na pergunta `question` (posição, a partir de 0); se não for a atual, é ignorada.
+ * `id` cresce a cada ação da partida, a partir de 1. O site aplica a ação na hora e, depois de uma
+ * queda, reenvia as que não foram confirmadas; a API ignora as que já tratou. Sem `id`, sempre trata.
+ */
+export type PlayerMessage = { question: number; id?: number } & (
+  { type: 'answer'; action: AnswerAction } | { type: 'continue' }
+);
+
+/** Maior texto aceito em `submit-text`. */
+export const MAX_TEXT_LENGTH = 100;
+
 /** `/matches/:id`: do site para a API. A primeira mensagem é sempre `join`. */
 export type MatchClientMessage =
-  | { type: 'join'; version: number; credential: string }
-  /** `question`: posição da pergunta, a partir de 0; se não for a atual, a mensagem é ignorada. */
-  | { type: 'answer'; question: number; action: AnswerAction }
-  | { type: 'continue'; question: number }
-  | { type: 'leave' };
+  { type: 'join'; version: number; credential: string } | PlayerMessage | { type: 'leave' };
 
 /** Pergunta atual de um jogador e o andamento dela. */
 export type CurrentQuestion = {
@@ -61,6 +69,8 @@ export type CurrentQuestion = {
   attemptsLeft: number;
   /** Se já houve algum nome errado em "Escrever o nome". */
   missed: boolean;
+  /** Os nomes errados já tentados. */
+  misses: string[];
   answer: AnswerRecord | null;
   /** Pontos da resposta; `null` antes dela. */
   points: number | null;
@@ -74,6 +84,10 @@ export type OwnProgress = {
   results: boolean[];
   /** `null` depois da última pergunta. */
   current: CurrentQuestion | null;
+  /** A próxima pergunta, para "Continuar" não esperar a rede. Só depois de responder à atual. */
+  next: Question | null;
+  /** `id` da última ação tratada pela API; 0 se nenhuma. */
+  handled: number;
 };
 
 /** Tudo o que se sabe do adversário antes do fim. Não acrescente acertos nem pontos. */

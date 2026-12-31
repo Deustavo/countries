@@ -305,12 +305,16 @@ Duas pessoas respondem às mesmas perguntas, cada uma no próprio ritmo, em até
 | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `protocol.ts`     | Contrato com a API: mensagens, erros, prazos e `PROTOCOL_VERSION`. Só tipos e constantes       |
 | `match-client.ts` | `MatchClient`: busca, entrada na partida, reconexão. Sem React; relógio e WebSocket injetáveis |
+| `optimistic.ts`   | O efeito de uma ação na tela antes da confirmação da API                                       |
 | `useMatch.ts`     | Liga o `MatchClient` à tela                                                                    |
 | `OnlineMatch.tsx` | Telas: busca, contagem, pergunta, espera pelo outro, resultado e avisos                        |
 | `messages.ts`     | Textos do resultado e dos avisos                                                               |
 | `fake-api.ts`     | API de mentira, para testes e stories                                                          |
 
-- **O servidor decide.** A tela mostra o que a API manda e nunca corrige, pontua ou avança por conta própria.
+- **A tela responde na hora; o servidor decide.** Toda ação do jogador aparece sem esperar a rede
+  (`applyLocally`, com o mesmo `roundReducer` da API) e fica pendente até o `handled` da API passar do `id` dela.
+  A tela é sempre o último estado confirmado mais as pendentes. Os pontos vêm só da API. Ação nova segue o
+  mesmo caminho: nunca espere a resposta para mudar a tela.
 - `QuestionStage` é a pergunta com o feedback, o foco e os atalhos, igual nos dois modos: mude nela, e não
   em uma das telas.
 - A credencial da partida é secreta: vai só na mensagem `join` e fica no `sessionStorage`. Nunca a ponha num

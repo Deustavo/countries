@@ -18,11 +18,22 @@ A API SHALL sortear as perguntas, corrigir as respostas, contar o tempo e somar 
 - **THEN** ela é ignorada
 
 ### Requirement: Uma pergunta de cada vez
-A API SHALL enviar a cada jogador só a pergunta atual dele. As seguintes MUST NOT sair do servidor antes da hora.
+A API SHALL enviar a cada jogador só a pergunta atual dele e, depois que ele a responde, também a seguinte, para "Continuar" não esperar a rede. As outras MUST NOT sair do servidor antes da hora.
 
 #### Scenario: Dados recebidos
-- **WHEN** o jogador está na pergunta 3
+- **WHEN** o jogador ainda não respondeu à pergunta 3
 - **THEN** nada do que o navegador recebeu tem as perguntas de 4 a 10
+
+#### Scenario: Pergunta respondida
+- **WHEN** o jogador responde à pergunta 3
+- **THEN** ele recebe a pergunta 4, e nada das de 5 a 10
+
+### Requirement: Ação contada uma vez
+A API SHALL tratar cada ação numerada de um jogador uma vez só, na ordem, e dizer até qual já tratou.
+
+#### Scenario: Ação reenviada depois de uma queda
+- **WHEN** o site reenvia uma ação que a API já tinha tratado
+- **THEN** ela é ignorada, e os pontos não mudam
 
 ### Requirement: Mensagens validadas
 A API SHALL recusar qualquer mensagem fora do contrato: tipo desconhecido, campo a mais ou a menos, valor inválido ou tamanho acima de 1 KB. A recusa MUST NOT derrubar a partida nem revelar detalhes internos.

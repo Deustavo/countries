@@ -1,7 +1,10 @@
+import type { AnswerRecord } from '../round-state';
 import { FakeApi, memoryStorage, playingView, questionOf, TICKET } from './fake-api';
 import {
+  CONFIRM_MS,
   GIVE_UP_MS,
   MatchClient,
+  MAX_PENDING,
   MAX_SEARCH_MS,
   SLOW_SEARCH_MS,
   socketUrl,
@@ -10,6 +13,14 @@ import {
 import { PROTOCOL_VERSION } from './protocol';
 
 const question = questionOf('flag-to-name');
+const following = questionOf('name-to-flag');
+const right = { type: 'select', code: question.answer.code } as const;
+const record: AnswerRecord = {
+  question,
+  correct: true,
+  response: { selectedCode: question.answer.code },
+  review: [],
+};
 const finished = {
   phase: 'finished',
   reason: 'completed',
@@ -168,36 +179,166 @@ describe('partida', () => {
     expect(client.getState()).toMatchObject({ screen: 'playing', endsAt: Date.now() + 90_000 });
   });
 
-  it('envia respostas com a posição da pergunta', () => {
+  /** O que a API manda depois de corrigir a resposta certa à primeira pergunta. */
+  const corrected = (handled = 1) =>
+    playingView(question, {
+      current: { answer: record, points: 180 },
+      you: { points: 180, results: [true], next: following, handled },
+    });
+  const you = (client: MatchClient) => {
+    const state = client.getState();
+    if (state.screen !== 'playing') throw new Error(state.screen);
+    return state.view.you;
+  };
+
+  it('mostra a correção e a pergunta seguinte sem esperar a API', () => {
     const { api, client } = setup();
     const socket = api.match();
-    socket.show(playingView(question, { index: 3 }));
-    client.answer({ type: 'select', code: 'BR' });
-    expect(client.getState()).toMatchObject({ pending: true });
+    socket.show(playingView(question));
+    client.answer(right);
+    expect(you(client)).toMatchObject({
+      results: [true],
+      points: 0,
+      current: { answer: { correct: true }, points: null },
+    });
+    socket.show(corrected());
+    expect(you(client)).toMatchObject({ points: 180, current: { points: 180 } });
+
     client.next();
+    expect(you(client)).toMatchObject({
+      index: 1,
+      results: [true],
+      current: { question: following, answer: null, attemptsLeft: 2 },
+    });
     expect(socket.sent.slice(1)).toEqual([
-      { type: 'answer', question: 3, action: { type: 'select', code: 'BR' } },
-      { type: 'continue', question: 3 },
+      { type: 'answer', question: 0, action: right, id: 1 },
+      { type: 'continue', question: 0, id: 2 },
     ]);
-    socket.show(playingView(question, { index: 4 }));
-    expect(client.getState()).toMatchObject({ pending: false });
   });
 
-  it('avisa e volta com a mesma credencial depois de uma queda', () => {
+  it('"Continuar" antes da confirmação troca de pergunta assim que ela chega, uma vez só', () => {
+    const { api, client } = setup();
+    const socket = api.match();
+    socket.show(playingView(question));
+    client.answer(right);
+    client.next();
+    client.next();
+    expect(socket.sent).toHaveLength(3);
+    expect(you(client).index).toBe(0);
+    socket.show(corrected());
+    expect(you(client)).toMatchObject({ index: 1, current: { question: following } });
+  });
+
+  it('uma novidade do adversário não desfaz o que ainda não foi confirmado', () => {
+    const { api, client } = setup();
+    const socket = api.match();
+    socket.show(playingView(question));
+    client.answer(right);
+    socket.show(playingView(question, { opponent: { index: 3 } }));
+    expect(client.getState()).toMatchObject({
+      view: { opponent: { index: 3 }, you: { current: { answer: { correct: true } } } },
+    });
+  });
+
+  it('se a API discorda, vale o que ela diz', () => {
+    const { api, client } = setup();
+    const socket = api.match();
+    socket.show(playingView(question));
+    client.answer(right);
+    const wrong = { ...record, correct: false };
+    socket.show(
+      playingView(question, {
+        current: { answer: wrong, points: 0 },
+        you: { results: [false], handled: 1 },
+      }),
+    );
+    expect(you(client)).toMatchObject({ results: [false], current: { answer: wrong } });
+
+    client.next();
+    socket.receive({ type: 'error', code: 'invalid-message' });
+    expect(you(client).results).toEqual([false]);
+  });
+
+  it('não envia o que não tem efeito', () => {
+    const { api, client } = setup();
+    const socket = api.match();
+    socket.show(playingView(question));
+    client.next();
+    client.answer({ type: 'give-up' });
+    client.answer(right);
+    client.answer(right);
+    expect(socket.sent).toHaveLength(2);
+  });
+
+  it('corta o texto no tamanho que a API aceita', () => {
+    const { api, client } = setup();
+    const socket = api.match();
+    socket.show(playingView(questionOf('type-name')));
+    client.answer({ type: 'submit-text', text: 'x'.repeat(500) });
+    expect(socket.sent.at(-1)).toMatchObject({ action: { text: 'x'.repeat(100) } });
+  });
+
+  it('guarda a resposta dada numa queda e a envia na volta, com a mesma credencial', () => {
     const { api, client } = setup();
     api.match().show(playingView(question));
     api.last.drop();
     expect(client.getState()).toMatchObject({ screen: 'playing', reconnecting: true });
-    client.answer({ type: 'select', code: 'BR' });
-    expect(client.getState()).toMatchObject({ pending: false });
+    client.answer(right);
+    expect(you(client).results).toEqual([true]);
+    // A pergunta seguinte espera a volta: a API só conta o tempo dela depois.
+    client.next();
 
     vi.advanceTimersByTime(500);
     api.last.open();
-    expect(api.last.sent).toEqual([
-      { type: 'join', version: PROTOCOL_VERSION, credential: TICKET.credential },
-    ]);
+    const joined = { type: 'join', version: PROTOCOL_VERSION, credential: TICKET.credential };
+    expect(api.last.sent).toEqual([joined]);
     api.last.show(playingView(question));
     expect(client.getState()).toMatchObject({ reconnecting: false });
+    expect(api.last.sent).toEqual([joined, { type: 'answer', question: 0, action: right, id: 1 }]);
+  });
+
+  it('na volta, não reenvia o que a API já tinha tratado', () => {
+    const { api, client } = setup();
+    api.match().show(playingView(question));
+    client.answer(right);
+    api.last.drop();
+    vi.advanceTimersByTime(500);
+    api.last.open();
+    api.last.show(corrected());
+    expect(api.last.sent).toHaveLength(1);
+    client.next();
+    expect(api.last.sent.at(-1)).toEqual({ type: 'continue', question: 0, id: 2 });
+  });
+
+  it('depois de recarregar, continua a numeração da API', () => {
+    const { api, client } = setup({ saved: true });
+    api.last.open();
+    api.last.show(corrected(7));
+    client.next();
+    expect(api.last.sent.at(-1)).toMatchObject({ id: 8 });
+  });
+
+  it('refaz a conexão se uma ação não é confirmada', () => {
+    const { api, client } = setup();
+    api.match().show(playingView(question));
+    client.answer(right);
+    vi.advanceTimersByTime(CONFIRM_MS - 1);
+    expect(client.getState()).toMatchObject({ reconnecting: false });
+    vi.advanceTimersByTime(1);
+    expect(client.getState()).toMatchObject({ reconnecting: true });
+  });
+
+  it('numa queda longa, para de acumular ações', () => {
+    const pairs = questionOf('match-pairs');
+    const { api, client } = setup();
+    api.match().show(playingView(pairs));
+    api.last.drop();
+    for (let i = 0; i < 40; i++)
+      client.answer({ type: 'pick', side: 'flag', code: pairs.answer.code });
+    vi.advanceTimersByTime(500);
+    api.last.open();
+    api.last.show(playingView(pairs));
+    expect(api.last.sent).toHaveLength(1 + MAX_PENDING);
   });
 
   it('percebe a conexão que morreu sem avisar', () => {

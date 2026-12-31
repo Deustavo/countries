@@ -42,7 +42,12 @@ O custo é ficar preso à Cloudflare. A decisão 4 limita isso à camada de tran
 
 O tempo vai como "faltam N ms", contado no navegador com `performance.now()`, para não depender do relógio do aparelho.
 
-O site só mostra o que recebe, sem corrigir por conta própria. Isso custa uma ida e volta por clique; em troca, os dois lados nunca divergem.
+O site mostra cada ação **na hora** e confirma depois. A primeira versão esperava a API a cada clique, e o jogo parecia travado. Como funciona:
+
+- O site aplica a ação com o mesmo `roundReducer` da API (`online/optimistic.ts`). Só os pontos esperam, porque dependem do relógio dela.
+- Cada ação tem um `id` crescente. O estado diz até qual a API já tratou (`handled`); a tela é sempre o último estado confirmado mais as ações pendentes, e uma divergência se corrige sozinha.
+- Depois de uma queda, o site reenvia as pendentes, e a API ignora as repetidas. Sem confirmação em 5 segundos, a conexão é refeita.
+- Com a resposta corrigida, a API já manda a pergunta seguinte. Durante uma queda, "Continuar" espera: senão a pergunta seria respondida sem o tempo dela contar.
 
 ### 3. O código do jogo é copiado deste repositório para a API
 
@@ -118,6 +123,7 @@ Os e2e do site simulam a API no Playwright, para rodarem sem o outro repositóri
 - [As cópias do jogo ficam velhas na API] → A API manda as perguntas prontas e corrige sozinha: uma lista antiga de países não quebra a partida. O contrato tem versão.
 - [O limitador é aproximado e por região: na API publicada, demorou uns 35 segundos para começar a barrar] → Serve contra abuso comum; o limite diário do plano segura o resto.
 - [Alguém gasta o limite diário de propósito] → O modo online para até o dia seguinte, sem cobrança; o resto do site não depende dele.
+- [Quem inspeciona a página vê a pergunta seguinte enquanto lê a correção] → Aceito: não há ranking nem prêmio, e a resposta da pergunta atual já vai para o navegador.
 - [A distância até o servidor pesa nos pontos] → O tempo é medido por pergunta e jogador; 50 ms valem meio ponto.
 - [O botão "Jogar" muda de nome] → Os e2e que o procuram são atualizados na mesma tarefa.
 

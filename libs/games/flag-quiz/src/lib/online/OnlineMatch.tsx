@@ -23,7 +23,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { feedbackMessage } from '../feedback-message';
 import { SPREAD_COLUMNS } from '../questions/layout';
 import { QuestionStage } from '../QuestionStage';
-import type { QuizCountry } from '../round';
+import type { Question, QuizCountry } from '../round';
 import type { MatchSocket, OnlineState, TicketStorage } from './match-client';
 import { finishMessage, formatPoints, outcomeTitle, unavailableText } from './messages';
 import { MATCH_SIZE } from './protocol';
@@ -295,6 +295,18 @@ type PlayingContentProps = {
   onExit: () => void;
 };
 
+/** Bandeiras que a pergunta mostra. */
+function flagCodes(question: Question): string[] {
+  switch (question.type) {
+    case 'name-to-flag':
+      return question.options.map((c) => c.code);
+    case 'match-pairs':
+      return question.flags.map((c) => c.code);
+    default:
+      return [question.answer.code];
+  }
+}
+
 function PlayingContent({
   state,
   catalog,
@@ -315,11 +327,18 @@ function PlayingContent({
   else if (!opponent.connected) opponentStatus = 'offline';
 
   const answer = current?.answer ?? undefined;
+  // Os pontos chegam um instante depois do acerto: vão no fim, e o espaço guarda o lugar da linha.
   const message =
     answer &&
-    [current?.points ? `+${formatPoints(current.points)}` : undefined, feedbackMessage(answer)]
+    [feedbackMessage(answer), current?.points ? `+${formatPoints(current.points)}` : undefined]
       .filter(Boolean)
       .join('. ');
+
+  // Adianta as bandeiras da próxima pergunta, para ela já aparecer inteira.
+  useEffect(() => {
+    if (!you.next) return;
+    for (const code of flagCodes(you.next)) new Image().src = flagUrl(code);
+  }, [you.next]);
 
   return (
     <>
@@ -370,10 +389,9 @@ function PlayingContent({
           catalog={catalog}
           pairs={current.pairs}
           attemptsLeft={current.attemptsLeft}
-          // Até a correção chegar, a tentativa anterior não pode fazer a nova parecer errada.
-          missed={current.missed && !state.pending}
+          missed={current.missed}
           answer={answer}
-          message={message || undefined}
+          message={message || (answer?.correct ? '\u00a0' : undefined)}
           paused={confirmingExit || closing}
           onAction={onAnswer}
           onContinue={onNext}

@@ -43,6 +43,8 @@ As tarefas dos grupos 1 a 4 acontecem no repositório novo, `../countries-api`, 
 - [x] 6.4 Criar a rota `/jogos/bandeiras/online` e a leitura de `NEXT_PUBLIC_MATCH_API_URL`; verificar com e2e de esperar, cancelar, achar adversário, jogar, tempo esgotado e API fora do ar, em 320, 412 e 1280 px e nos dois temas
 - [x] 6.5 Atualizar os `AGENTS.md` da raiz, de `apps/web` e de `flag-quiz` (o de `ui` não lista componentes e não muda), inclusive a regra de sincronizar a API; verificar que os arquivos e nomes citados existem
 
+- [x] 6.6 Mostrar cada ação na hora e confirmar depois: ações numeradas e pergunta seguinte na API, `online/optimistic.ts` no site; verificar com testes de confirmação, discordância, reenvio e queda, e com um e2e em que a API ainda não respondeu
+
 ## 7. Página inicial
 
 - [x] 7.1 Mostrar "Jogar sozinho" e "Jogar online" no cartão e atualizar os e2e que procuram "Jogar Bandeiras do mundo"; verificar em 320, 412 e 1280 px que tudo cabe, sem rolagem vertical em 1000 × 1000, e que a página inicial não baixa o modo online
@@ -50,7 +52,7 @@ As tarefas dos grupos 1 a 4 acontecem no repositório novo, `../countries-api`, 
 ## 8. Integração e publicação
 
 - [x] 8.1 Criar `npm run e2e:online`, com dois navegadores e a API de verdade; verificar formação da dupla, partida completa, queda no meio, abandono e fim por tempo
-- [ ] 8.2 Rodar `npx nx run-many -t lint test build`, `npx nx e2e web-e2e`, `npx nx test-storybook ui`, `npm run test:storybook:light` e `openspec validate add-online-flag-match --strict` no site, e `npm run check` na API; verificar que tudo passa. Falta só o e2e "o rodapé fixo não cobre o item com foco do teclado" (`flag-quiz-setup.spec.ts`), instável já antes desta mudança; o resto passa
+- [x] 8.2 Rodar `npx nx run-many -t lint test build`, `npx nx e2e web-e2e`, `npx nx test-storybook ui`, `npm run test:storybook:light` e `openspec validate add-online-flag-match --strict` no site, e `npm run check` na API; verificar que tudo passa
 - [x] 8.3 Com o usuário: criar o repositório no GitHub e a conta gratuita na Cloudflare, sem forma de pagamento, publicar a API e configurar a Vercel (Migration Plan); verificar `/health` no endereço público
 - [ ] 8.4 Com o usuário, jogar uma partida entre um computador e um celular em redes diferentes; verificar tempo, andamento do adversário e resultado nos dois
 
