@@ -111,10 +111,10 @@ async function timedOutMatch([a, b]: [Player, Player]) {
 }
 
 // Um teste só: a fila é uma para todo mundo, e testes em paralelo formariam duplas entre si. As
-// duplas se formam uma de cada vez, e as três partidas correm juntas.
+// duplas se formam uma de cada vez, e cada partida começa logo: a espera custaria pontos de rapidez.
 test('partida completa com recarga, abandono e fim por tempo', async ({ browser }) => {
-  const complete = await newPair(browser);
-  const abandoned = await newPair(browser);
-  const timedOut = await newPair(browser);
-  await Promise.all([completeMatch(complete), abandonedMatch(abandoned), timedOutMatch(timedOut)]);
+  const matches = [completeMatch(await newPair(browser))];
+  matches.push(abandonedMatch(await newPair(browser)));
+  matches.push(timedOutMatch(await newPair(browser)));
+  await Promise.all(matches);
 });

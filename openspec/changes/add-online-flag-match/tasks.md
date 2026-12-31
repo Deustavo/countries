@@ -51,7 +51,7 @@ As tarefas dos grupos 1 a 4 acontecem no repositório novo, `../countries-api`, 
 
 - [x] 8.1 Criar `npm run e2e:online`, com dois navegadores e a API de verdade; verificar formação da dupla, partida completa, queda no meio, abandono e fim por tempo
 - [ ] 8.2 Rodar `npx nx run-many -t lint test build`, `npx nx e2e web-e2e`, `npx nx test-storybook ui`, `npm run test:storybook:light` e `openspec validate add-online-flag-match --strict` no site, e `npm run check` na API; verificar que tudo passa. Falta só o e2e "o rodapé fixo não cobre o item com foco do teclado" (`flag-quiz-setup.spec.ts`), instável já antes desta mudança; o resto passa
-- [ ] 8.3 Com o usuário: criar o repositório no GitHub e a conta gratuita na Cloudflare, sem forma de pagamento, publicar a API e configurar a Vercel (Migration Plan); verificar `/health` no endereço público
+- [x] 8.3 Com o usuário: criar o repositório no GitHub e a conta gratuita na Cloudflare, sem forma de pagamento, publicar a API e configurar a Vercel (Migration Plan); verificar `/health` no endereço público
 - [ ] 8.4 Com o usuário, jogar uma partida entre um computador e um celular em redes diferentes; verificar tempo, andamento do adversário e resultado nos dois
 
 ## Workflow follow-up
