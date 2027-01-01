@@ -6,6 +6,7 @@ import {
   MIN_POOL_SIZE,
   type PoolConfig,
   type PoolCountry,
+  selectPool,
 } from '@countries/game-kit/settings';
 
 /** O que a pergunta mostra, na ordem da configuração. */
@@ -48,4 +49,26 @@ export function globeCatalog<T extends PoolCountry>(catalog: readonly T[]): T[] 
 /** Se há países suficientes para a rodada. */
 export function canStart(poolSize: number): boolean {
   return poolSize >= MIN_POOL_SIZE;
+}
+
+/** Tentativas por país na partida online (o médio do jogo sozinho tem 2). */
+export const MATCH_MAX_ATTEMPTS = 3;
+
+/**
+ * Configuração da partida online: o nível médio do globo, só países soberanos, 3 tentativas e
+ * "Bandeira e nome". Depende só do catálogo, nunca da configuração guardada do jogo sozinho.
+ * Pura: a API copia este arquivo para sortear as partidas.
+ */
+export function matchConfig(catalog: readonly PoolCountry[]): MapConfig {
+  return {
+    ...levelConfig('medium', globeCatalog(catalog)),
+    sovereignOnly: true,
+    prompt: 'both',
+    maxAttempts: MATCH_MAX_ATTEMPTS,
+  };
+}
+
+/** Países de onde saem as perguntas da partida online. */
+export function matchPool<T extends PoolCountry>(catalog: readonly T[]): T[] {
+  return selectPool(globeCatalog(catalog), matchConfig(catalog));
 }

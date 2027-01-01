@@ -43,6 +43,7 @@ export const games: GameEntry[] = [
     title: 'Países no mapa',
     description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
     preview: { image: '/globe/world-map.svg' },
+    online: true,
     configurable: true,
     showsDifficulty: true,
   },

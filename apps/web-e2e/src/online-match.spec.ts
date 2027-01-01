@@ -57,7 +57,7 @@ async function fakeApi(page: Page, { pair = true } = {}) {
       api.match?.send(JSON.stringify({ type: 'state', view }));
     },
   };
-  await page.routeWebSocket(/\/queue$/, (ws) => {
+  await page.routeWebSocket(/\/queue\/flags$/, (ws) => {
     api.queue = ws;
     ws.onMessage((data) => {
       if (data === 'ping') return ws.send('pong');
@@ -193,7 +193,7 @@ test('o tempo esgotado encerra a partida', async ({ page }) => {
 
 test('com a API fora do ar, avisa e leva ao jogo sozinho', async ({ page }) => {
   test.setTimeout(40_000);
-  await page.routeWebSocket(/\/queue$/, (ws) => ws.close({ code: 1011 }));
+  await page.routeWebSocket(/\/queue\/flags$/, (ws) => ws.close({ code: 1011 }));
   await page.goto(url);
   await expect(heading(page, 'Modo online indisponível')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();

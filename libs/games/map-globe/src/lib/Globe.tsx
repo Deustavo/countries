@@ -43,6 +43,34 @@ declare global {
   }
 }
 
+const worlds = new Map<string, Promise<WorldFile>>();
+
+/**
+ * O mapa (`world.json`), baixado uma vez por endereço e guardado: o globo, a pré-carga e quem precisa
+ * dos nomes usam o mesmo. Se falhar, é esquecido, para "Tentar de novo" baixar outra vez.
+ */
+export function loadWorld(worldUrl: string = WORLD_URL): Promise<WorldFile> {
+  let world = worlds.get(worldUrl);
+  if (!world) {
+    world = fetch(worldUrl).then((response) => {
+      if (!response.ok) throw new Error(`Mapa indisponível (${response.status})`);
+      return response.json() as Promise<WorldFile>;
+    });
+    worlds.set(worldUrl, world);
+    world.catch(() => worlds.delete(worldUrl));
+  }
+  return world;
+}
+
+/**
+ * Começa a baixar o three.js (`globe-scene`) e o mapa antes de o globo montar (ex.: na contagem da
+ * partida online). Falhas ficam para o globo mostrar, quando montar.
+ */
+export function preloadGlobe(worldUrl: string = WORLD_URL): void {
+  import('./globe-scene').catch(() => undefined);
+  loadWorld(worldUrl).catch(() => undefined);
+}
+
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Globe({
@@ -76,13 +104,10 @@ export function Globe({
     };
     (async () => {
       try {
-        // three.js só é baixado aqui, e não com a página.
+        // three.js só é baixado aqui (ou antes, por `preloadGlobe`), e não com a página.
         const [{ GlobeScene }, file] = await Promise.all([
           import('./globe-scene'),
-          fetch(worldUrl, { signal: abort.signal }).then((response) => {
-            if (!response.ok) throw new Error(`Mapa indisponível (${response.status})`);
-            return response.json() as Promise<WorldFile>;
-          }),
+          loadWorld(worldUrl),
         ]);
         if (abort.signal.aborted || !canvasRef.current) return;
         const scene = new GlobeScene(canvasRef.current, file, {

@@ -21,9 +21,11 @@ componentes visuais e dados ficam nas libs.
 | `/jogos/bandeiras/configurar` | `src/app/jogos/bandeiras/configurar/page.tsx` | `FlagQuizScreen` com `startAt="setup"`: abre na configuração da rodada                                   |
 | `/jogos/mapa`                 | `src/app/jogos/mapa/page.tsx`                 | `MapGlobeScreen` com `startAt="round"`                                                                   |
 | `/jogos/mapa/configurar`      | `src/app/jogos/mapa/configurar/page.tsx`      | `MapGlobeScreen` com `startAt="setup"`                                                                   |
+| `/jogos/bandeiras/online`     | `src/app/jogos/bandeiras/online/page.tsx`     | `OnlineMatch`, de `@countries/flag-quiz/online`, já procurando adversário                                |
+| `/jogos/mapa/online`          | `src/app/jogos/mapa/online/page.tsx`          | `MapOnlineMatch`, de `@countries/map-globe/online`, já procurando adversário                             |
 
-- `/jogos/bandeiras/online` (`src/app/jogos/bandeiras/online/page.tsx`) abre `OnlineMatch`, de
-  `@countries/flag-quiz/online`, já procurando adversário.
+- As páginas online passam `apiUrl` e `soloHref` (`gameHref(game)`, para "Jogar sozinho" na espera); a das
+  bandeiras passa também o catálogo (`getFlagQuizCatalog()`). As perguntas vêm da API.
 - **API de partidas:** o endereço vem de `NEXT_PUBLIC_MATCH_API_URL`, lido no build. Em desenvolvimento, é o de
   `.env.development` (`http://localhost:8787`); em produção, o da Vercel. Sem ele, a página diz que o modo
   online está indisponível, e o resto do site funciona.
@@ -102,6 +104,7 @@ export const games: GameEntry[] = [
     title: 'Países no mapa',
     description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
     preview: { image: '/globe/world-map.svg' },
+    online: true,
     configurable: true,
     showsDifficulty: true,
   },
@@ -116,7 +119,8 @@ daquele jogo, lida pela função do `slug` em `loaders` (`src/difficulty.tsx`). 
 cliente: o HTML do servidor reserva a linha vazia. Importe da entrada `/difficulty` do jogo (ex.:
 `@countries/flag-quiz/difficulty`), e não da principal, que traria o jogo para a página inicial.
 Com `online: true`, o cartão troca "Jogar" por "Jogar sozinho" e ganha, embaixo, "Jogar online", que leva a
-`gameOnlineHref(game)`. Hoje só o de bandeiras tem.
+`gameOnlineHref(game)` (`/jogos/<slug>/online`). Hoje os dois jogos têm. O link "Jogar online" tem
+`prefetch={false}`, para a página inicial não baixar o modo online.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
 dos botões, e não tem rota nem `preview` (a ilustração é o `MapIcon`). Hoje nenhum jogo está assim.
 `getGame(slug)` fornece título e descrição aos metadados da rota. O cartão só mostra a descrição dos

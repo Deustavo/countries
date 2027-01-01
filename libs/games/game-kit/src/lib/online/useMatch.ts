@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { MatchClient, type MatchClientOptions } from './match-client';
+import { type AnsweredQuestion, MatchClient, type MatchClientOptions } from './match-client';
 
 /** Procura adversário assim que a tela monta e fecha a conexão ao desmontar. As opções valem só na montagem. */
-export function useMatch(options: MatchClientOptions) {
-  const [client] = useState(() => new MatchClient(options));
+export function useMatch<Current extends AnsweredQuestion, Question, Mistake, Action>(
+  options: MatchClientOptions<Current, Question, Action>,
+) {
+  const [client] = useState(() => new MatchClient<Current, Question, Mistake, Action>(options));
   const state = useSyncExternalStore(client.subscribe, client.getState, client.getState);
 
   useEffect(() => {

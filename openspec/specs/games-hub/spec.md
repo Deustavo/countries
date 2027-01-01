@@ -11,13 +11,13 @@ A página inicial SHALL exibir um cartão para cada jogo disponível, com nome e
 
 #### Scenario: Usuário abre a página inicial
 - **WHEN** o usuário acessa a raiz do site (`/`)
-- **THEN** a página exibe os cartões "Bandeiras do mundo" e "Países no mapa", cada um com um botão "Jogar" e sem texto de apoio
+- **THEN** a página exibe os cartões "Bandeiras do mundo" e "Países no mapa", o primeiro com "Jogar sozinho" e "Jogar online", o segundo com "Jogar", e os dois sem texto de apoio
 
 ### Requirement: Navegação para o jogo
-Acionar a ação de jogar de um cartão SHALL levar o usuário à página do jogo correspondente. A página de cada jogo MUST começar direto uma rodada, sem passar pela tela de configuração.
+Acionar a ação de jogar sozinho de um cartão ("Jogar sozinho" ou, nos jogos sem modo online, "Jogar") SHALL levar o usuário à página do jogo correspondente. A página de cada jogo MUST começar direto uma rodada, sem passar pela tela de configuração.
 
 #### Scenario: Usuário escolhe o jogo de bandeiras
-- **WHEN** o usuário aciona "Jogar" no cartão "Bandeiras do mundo"
+- **WHEN** o usuário aciona "Jogar sozinho" no cartão "Bandeiras do mundo"
 - **THEN** o site navega para `/jogos/bandeiras` e mostra a primeira pergunta de uma rodada com a última configuração salva
 
 #### Scenario: Usuário escolhe o jogo do mapa
@@ -32,11 +32,11 @@ Todos os textos visíveis do site SHALL estar em português do Brasil.
 - **THEN** rótulos, botões, mensagens de feedback e nomes de países aparecem em português do Brasil, e o documento declara `lang="pt-BR"`
 
 ### Requirement: Botão de configuração no cartão
-O cartão de um jogo configurável SHALL ter, ao lado direito de "Jogar", um botão quadrado que mostra só uma engrenagem e leva à tela de configuração do jogo. O botão MUST ter nome acessível e a mesma altura de "Jogar".
+O cartão de um jogo configurável SHALL ter, ao lado direito de "Jogar" (ou "Jogar sozinho"), um botão quadrado que mostra só uma engrenagem e leva à tela de configuração do jogo. O botão MUST ter nome acessível e a mesma altura do botão ao lado.
 
 #### Scenario: Dois botões no cartão
 - **WHEN** o usuário abre a página inicial
-- **THEN** o cartão "Bandeiras do mundo" mostra "Jogar" e, à direita dele, na mesma linha, o botão quadrado com a engrenagem, sem texto visível
+- **THEN** o cartão "Bandeiras do mundo" mostra "Jogar sozinho" e, à direita dele, na mesma linha, o botão quadrado com a engrenagem, sem texto visível
 
 #### Scenario: Abrir a configuração
 - **WHEN** o usuário aciona o botão da engrenagem no cartão "Bandeiras do mundo"
@@ -62,27 +62,27 @@ A página inicial SHALL exibir, depois dos jogos disponíveis, um cartão inativ
 - **THEN** ele aparece por último na lista, com aparência mais discreta e o texto "Em breve", sem nada para acionar
 
 ### Requirement: Dificuldade no cartão
-O botão "Jogar" de cada cartão SHALL mostrar, numa segunda linha com fonte menor, a dificuldade da próxima rodada daquele jogo: "Fácil", "Médio", "Difícil" ou "Customizado". Sem nada guardado, MUST mostrar "Fácil". O texto MUST fazer parte da descrição acessível de "Jogar".
+O botão "Jogar" de cada cartão, ou "Jogar sozinho" nos jogos com modo online, SHALL mostrar, numa segunda linha com fonte menor, a dificuldade da próxima rodada daquele jogo: "Fácil", "Médio", "Difícil" ou "Customizado". Sem nada guardado, MUST mostrar "Fácil". O texto MUST fazer parte da descrição acessível desse botão.
 
 #### Scenario: Primeira visita
 - **WHEN** o usuário sem nada guardado abre a página inicial
-- **THEN** a segunda linha de "Jogar" é "Fácil"
+- **THEN** a segunda linha do botão é "Fácil"
 
 #### Scenario: Depois de jogar em outro nível
 - **WHEN** o usuário começa uma rodada no difícil e volta à página inicial, pelo jogo ou pelo navegador
-- **THEN** a segunda linha de "Jogar" é "Difícil"
+- **THEN** a segunda linha do botão é "Difícil"
 
 #### Scenario: Configuração editada
 - **WHEN** o usuário começa uma rodada com opções editadas e volta à página inicial
-- **THEN** a segunda linha de "Jogar" é "Customizado"
+- **THEN** a segunda linha do botão é "Customizado"
 
 #### Scenario: Leitor de tela
-- **WHEN** um leitor de tela chega ao botão "Jogar" com o nível fácil
-- **THEN** ele anuncia "Jogar Bandeiras do mundo" e a descrição "Dificuldade: Fácil"
+- **WHEN** um leitor de tela chega ao botão "Jogar sozinho" com o nível fácil
+- **THEN** ele anuncia "Jogar sozinho Bandeiras do mundo" e a descrição "Dificuldade: Fácil"
 
 #### Scenario: Armazenamento bloqueado
 - **WHEN** o armazenamento do navegador está indisponível
-- **THEN** a segunda linha de "Jogar" é "Fácil", sem erro
+- **THEN** a segunda linha do botão é "Fácil", sem erro
 
 #### Scenario: Nada se move
 - **WHEN** a página inicial termina de carregar e a dificuldade aparece
@@ -90,7 +90,7 @@ O botão "Jogar" de cada cartão SHALL mostrar, numa segunda linha com fonte men
 
 #### Scenario: Dificuldades independentes
 - **WHEN** o usuário começa uma rodada do mapa no difícil e nunca jogou o jogo de bandeiras
-- **THEN** "Jogar" mostra "Difícil" no cartão "Países no mapa" e "Fácil" no cartão "Bandeiras do mundo"
+- **THEN** "Jogar" mostra "Difícil" no cartão "Países no mapa", e "Jogar sozinho" mostra "Fácil" no cartão "Bandeiras do mundo"
 
 ### Requirement: Nome e ícone do site
 O site SHALL se chamar "Devorador de países". O nome MUST ser o título principal da página inicial e aparecer no título de todas as páginas na aba do navegador. O site MUST ter um ícone próprio.
@@ -121,3 +121,22 @@ A ilustração do cartão "Países no mapa" SHALL ser um mapa-múndi com os cont
 #### Scenario: Leitor de tela
 - **WHEN** um leitor de tela percorre o cartão
 - **THEN** ele não anuncia a ilustração
+
+### Requirement: Jogar online no cartão
+O cartão de um jogo com modo online SHALL ter o botão "Jogar online" abaixo de "Jogar sozinho", na largura toda, que leva à página do modo online. Nesta versão, só "Bandeiras do mundo" MUST ter modo online.
+
+#### Scenario: Botões do cartão de bandeiras
+- **WHEN** o usuário abre a página inicial
+- **THEN** o cartão "Bandeiras do mundo" mostra "Jogar sozinho" com a engrenagem e, abaixo, "Jogar online"
+
+#### Scenario: Abrir o modo online
+- **WHEN** o usuário aciona "Jogar online"
+- **THEN** o site navega para `/jogos/bandeiras/online`
+
+#### Scenario: Leitor de tela
+- **WHEN** um leitor de tela chega ao botão
+- **THEN** ele anuncia "Jogar online Bandeiras do mundo", sem dificuldade
+
+#### Scenario: Cabe no cartão
+- **WHEN** a página inicial é exibida em 320, 412 ou 1280 px de largura
+- **THEN** os botões e a ilustração ficam inteiros no cartão, sem rolagem horizontal

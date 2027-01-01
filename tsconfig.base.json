@@ -20,10 +20,14 @@
       "@countries/countries": ["./libs/countries/src/index.ts"],
       "@countries/game-kit": ["./libs/games/game-kit/src/index.ts"],
       "@countries/game-kit/settings": ["./libs/games/game-kit/src/settings.ts"],
+      "@countries/game-kit/online": ["./libs/games/game-kit/src/online.ts"],
+      "@countries/game-kit/online/protocol": ["./libs/games/game-kit/src/lib/online/protocol.ts"],
+      "@countries/game-kit/online/testing": ["./libs/games/game-kit/src/online-testing.ts"],
       "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"],
       "@countries/flag-quiz/online": ["./libs/games/flag-quiz/src/online.ts"],
       "@countries/map-globe": ["./libs/games/map-globe/src/index.ts"],
       "@countries/map-globe/difficulty": ["./libs/games/map-globe/src/difficulty.ts"],
+      "@countries/map-globe/online": ["./libs/games/map-globe/src/online.ts"],
       "@countries/flag-quiz/difficulty": ["./libs/games/flag-quiz/src/difficulty.ts"]
     }
   },

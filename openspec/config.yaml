@@ -6,6 +6,23 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 skillsScope: project
 
+rules:
+  tasks:
+    - Comece com a seção "## Execução", para o tech lead (a sessão que aplica a mudança) distribuir as tarefas entre subagentes o mais rápido possível
+    - Nela, uma tabela de ondas com, em cada onda, as frentes que rodam em paralelo, as tarefas de cada frente, os arquivos e pastas que só ela pode mudar e de que onda ou tarefa ela depende
+    - Frentes paralelas nunca mudam os mesmos arquivos; se duas precisam do mesmo arquivo, ficam em ondas diferentes ou numa frente só
+    - Diga o que fica com o tech lead, como integração entre frentes, verificações gerais, publicação, marcar as tarefas e tudo o que pede o usuário
+    - Maximize o paralelismo, separando cedo o que não depende de nada e sem juntar numa frente tarefas independentes só por serem do mesmo assunto
+
+operations:
+  apply:
+    guidance:
+      - Você é o tech lead. Leia a seção "Execução" do tasks.md e rode cada onda disparando, numa mesma mensagem, um subagente openspec-worker por frente (ferramenta Agent), para as frentes correrem em paralelo; se esse tipo não estiver carregado na sessão, use general-purpose e mande-o seguir .claude/agents/openspec-worker.md do repositório
+      - No pedido de cada subagente, diga a mudança, as tarefas, os arquivos que só ele pode mudar, o que as outras frentes estão fazendo e como verificar; ele não marca tarefas nem publica
+      - Ao fim de cada onda, revise o que voltou, confira que nenhuma frente mexeu fora dos seus arquivos, rode as verificações da onda, corrija a integração e só então marque as tarefas e comece a próxima
+      - Se o plano não tem a seção "Execução", monte as ondas antes de começar, pelas dependências e arquivos das tarefas, e mostre-as ao usuário
+      - Publicar, arquivar e o que depende do usuário ficam com você e pedem confirmação dele
+
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
 # Example:

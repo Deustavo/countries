@@ -1,7 +1,7 @@
 import { getCountries } from '@countries/countries';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { FakeApi, memoryStorage, playingView, questionOf } from './fake-api';
+import { autoReply, memoryStorage, playingView, questionOf } from './fake-api';
 import { OnlineMatch, type OnlineMatchProps } from './OnlineMatch';
 import type { MatchView } from './protocol';
 
@@ -11,23 +11,7 @@ const choice = questionOf('flag-to-name');
 /** Responde pela API: forma a dupla e mostra `view`; sem ela, fica procurando. */
 function renderWith(view?: MatchView) {
   return function Render(args: OnlineMatchProps) {
-    const api = new FakeApi();
-    const createSocket = (url: string) => {
-      const socket = api.createSocket(url);
-      setTimeout(() => {
-        // O React monta duas vezes em desenvolvimento: só a conexão ainda aberta responde.
-        if (socket.readyState === 3) return;
-        if (view && url.includes('/queue')) api.match();
-        else {
-          socket.open();
-          if (view) socket.show(view);
-          else socket.receive({ type: 'searching' });
-        }
-        if (view) api.last.show(view);
-      });
-      return socket;
-    };
-    return <OnlineMatch {...args} storage={memoryStorage()} createSocket={createSocket} />;
+    return <OnlineMatch {...args} storage={memoryStorage()} createSocket={autoReply(view)} />;
   };
 }
 

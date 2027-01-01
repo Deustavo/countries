@@ -3,7 +3,7 @@
 import { flagUrl } from '@countries/countries';
 import { EndlessHeader, ExitButton } from '@countries/game-kit';
 import { Button, ConfirmDialog, cx, FeedbackPanel, FlagImage, ProgressBar } from '@countries/ui';
-import { type Ref, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import type { Prompt } from './config';
 import { Globe, type GlobeHandle } from './Globe';
 import { feedbackMessage, missMessage } from './messages';
@@ -24,10 +24,18 @@ export type GlobeRoundProps = {
   /** Sai do jogo, já confirmado. */
   onExit: () => void;
   worldUrl?: string;
+  /**
+   * Cabeçalho no lugar do da rodada (barra de progresso e posição, ou o da infinita), com a própria
+   * saída: ex.: o cronômetro e o andamento do adversário, na partida online.
+   */
+  header?: ReactNode;
+  /** Complemento do texto do painel de feedback (ex.: os pontos da resposta, na partida online). */
+  feedbackExtra?: string;
 };
 
 /** Largura e margens de tudo que fica acima e abaixo do globo. */
-const COLUMN = 'mx-auto w-full max-w-3xl px-4';
+export const GLOBE_COLUMN = 'mx-auto w-full max-w-3xl px-4';
+const COLUMN = GLOBE_COLUMN;
 
 /** Tela da pergunta, para dentro de um `GlobeScreen`. */
 export function GlobeRound({
@@ -40,6 +48,8 @@ export function GlobeRound({
   onFinish,
   onExit,
   worldUrl,
+  header,
+  feedbackExtra,
 }: GlobeRoundProps) {
   const globeRef = useRef<GlobeHandle>(null);
   const globeBoxRef = useRef<HTMLDivElement>(null);
@@ -84,31 +94,32 @@ export function GlobeRound({
 
   return (
     <>
-      {endless ? (
-        <EndlessHeader
-          className={cx(COLUMN, 'pt-2')}
-          position={index + 1}
-          correct={correctCount(answers)}
-          canFinish={answers.length > 0}
-          onExit={() => setConfirmingExit(true)}
-          onFinish={onFinish}
-        />
-      ) : (
-        <header className={cx(COLUMN, 'flex items-center gap-3 pt-2')}>
-          <ExitButton label="Sair da rodada" onClick={() => setConfirmingExit(true)} />
-          <ProgressBar
-            value={answers.length}
-            max={questions.length}
-            results={results}
-            current={index}
-            label="Progresso da rodada"
+      {header ??
+        (endless ? (
+          <EndlessHeader
+            className={cx(COLUMN, 'pt-2')}
+            position={index + 1}
+            correct={correctCount(answers)}
+            canFinish={answers.length > 0}
+            onExit={() => setConfirmingExit(true)}
+            onFinish={onFinish}
           />
-          <p className="shrink-0 font-bold tabular-nums">
-            <span className="sr-only">Pergunta </span>
-            {index + 1} de {questions.length}
-          </p>
-        </header>
-      )}
+        ) : (
+          <header className={cx(COLUMN, 'flex items-center gap-3 pt-2')}>
+            <ExitButton label="Sair da rodada" onClick={() => setConfirmingExit(true)} />
+            <ProgressBar
+              value={answers.length}
+              max={questions.length}
+              results={results}
+              current={index}
+              label="Progresso da rodada"
+            />
+            <p className="shrink-0 font-bold tabular-nums">
+              <span className="sr-only">Pergunta </span>
+              {index + 1} de {questions.length}
+            </p>
+          </header>
+        ))}
 
       <main className="flex min-h-0 flex-1 flex-col flat:contents">
         <Question ref={titleRef} name={target.name} code={target.code} prompt={prompt} />
@@ -179,7 +190,11 @@ export function GlobeRound({
               band
               variant={record.correct ? 'success' : 'error'}
               title={record.correct ? 'Mandou bem!' : 'Não foi dessa vez'}
-              message={feedbackMessage(record)}
+              message={
+                feedbackExtra
+                  ? `${feedbackMessage(record)} ${feedbackExtra}`
+                  : feedbackMessage(record)
+              }
               onContinue={onContinue}
             />
           </div>
@@ -187,7 +202,7 @@ export function GlobeRound({
       </main>
 
       <ConfirmDialog
-        open={confirmingExit}
+        open={confirmingExit && !header}
         title="Abandonar a rodada?"
         message="A rodada está em andamento, e o seu progresso nela será perdido."
         cancelLabel="Continuar jogando"

@@ -4,15 +4,19 @@ Tag Nx: `type:game-kit`. Pode importar `type:ui` (`@countries/ui`) e `type:data`
 (`@countries/countries`); só jogos (`type:feature`) e o app a importam. **Não conhece nenhum jogo**: o
 que muda de um para outro chega por parâmetro.
 
-## Duas entradas
+## Entradas
 
-| Entrada                        | O que traz                                         | Quem usa                                             |
-| ------------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
-| `@countries/game-kit/settings` | Só lógica pura, sem React, telas nem catálogo      | Lógica dos jogos e a entrada `difficulty` de cada um |
-| `@countries/game-kit`          | O mesmo, mais as telas e a busca (`matchesSearch`) | Telas dos jogos                                      |
+| Entrada                               | O que traz                                             | Quem usa                                             |
+| ------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| `@countries/game-kit/settings`        | Só lógica pura, sem React, telas nem catálogo          | Lógica dos jogos e a entrada `difficulty` de cada um |
+| `@countries/game-kit`                 | O mesmo, mais as telas e a busca (`matchesSearch`)     | Telas dos jogos                                      |
+| `@countries/game-kit/online/protocol` | Contrato comum do modo online: só tipos e constantes   | `online/protocol.ts` de cada jogo e a API            |
+| `@countries/game-kit/online`          | Modo online: `MatchClient`, `useMatch`, `OnlineMatch`… | Entrada `online` de cada jogo                        |
+| `@countries/game-kit/online/testing`  | API falsa (`FakeApi`, `memoryStorage`, `autoReply`)    | Testes e stories do modo online                      |
 
 A página inicial lê a dificuldade pela entrada leve. Importar dela algo com React ou `getCountries`
-faria a página inicial baixar tudo isso.
+faria a página inicial baixar tudo isso. Do mesmo jeito, só as páginas online importam
+`@countries/game-kit/online`: nem `@countries/game-kit` nem a tela do jogo sozinho a reexportam.
 
 ## Arquivos
 
@@ -81,10 +85,51 @@ const { loadSettings, loadDifficulty, saveSettings } = createSettingsStorage({
 `closeThen(next)` troca de tela, e `closeAndLeave(leave)` sai do jogo. Com movimento reduzido, tudo é
 imediato. A folha é centralizada pela altura mínima: quando o conteúdo cresce, ela só aumenta para baixo.
 
+## Modo online
+
+O que toda partida online tem, qualquer que seja o jogo: fila, conexão, contagem, cronômetro, andamento do
+adversário, espera pelo outro, avisos e resultado. Fica em `src/lib/online/`; cada jogo põe as próprias
+regras e a tela da pergunta no seu `src/lib/online/` e tem a sua entrada `@countries/<jogo>/online`.
+
+| Arquivo           | O que é                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `protocol.ts`     | Contrato comum: fila, erros, sinal de vida, prazos e `MatchView` genérico. Só tipos e constantes                       |
+| `match-client.ts` | `MatchClient`: busca, entrada na partida, reconexão e ações pendentes. Sem React; relógio e WebSocket injetáveis       |
+| `useMatch.ts`     | `useMatch` (liga o `MatchClient` à tela) e `useNow` (relógio que redesenha)                                            |
+| `OnlineMatch.tsx` | `OnlineMatch` genérico e as peças do cabeçalho: `MatchHeader`, `MatchCountdown`, `MatchStanding`, `ReconnectingNotice` |
+| `messages.ts`     | Textos comuns (`ONLINE_TEXTS`, `formatPoints`, resultado e avisos)                                                     |
+| `fake-api.ts`     | API falsa, pela entrada `/online/testing`                                                                              |
+| `test-game.tsx`   | Jogo de mentira dos testes e stories daqui; não é exportado                                                            |
+
+- **O que cada jogo dá** (`MatchGame`): `queuePath` (a fila dele na API), `ticketKey` (a chave do
+  `sessionStorage`, uma por jogo, para um não retomar a partida do outro), `applyLocally` e, se precisar,
+  `prepareAction` (ex.: cortar um texto no tamanho que a API aceita). Os tipos do jogo entram nos genéricos
+  `<Current, Question, Mistake, Action>`; `Current` precisa ter `answer` (`null` antes da resposta).
+- **`OnlineMatch`** recebe, além do `game`: `rules` (resumo das regras na busca), `renderQuestion` (a tela
+  da pergunta atual), `mistakeItem` (a linha de cada erro na revisão), `reviewEmptyMessage` e `codeLabel`.
+  `renderQuestion` recebe a visão do jogador, `header` (o `MatchHeader` pronto), `paused`, `onAction`,
+  `onContinue` e `onExit` (abre a confirmação de abandonar).
+  - `layout="sheet"` (padrão): a pergunta fica numa `GameSheet` com a faixa de código; a tela põe o `header`
+    onde quiser (ex.: no topo, com `headerClassName` para as margens).
+  - `layout="full"`: sem folha, para uma pergunta em tela cheia (ex.: o globo). A tela monta o cabeçalho com
+    `header` ou com as peças exportadas, e cuida da própria subida e descida com `closing` e `onClosed`: sem
+    chamar `onClosed`, sair não acontece. Depois da última pergunta, a espera pelo outro volta à folha.
+  - `preparing` é montado durante a contagem, para adiantar o que demora a carregar.
+- **A tela responde na hora; o servidor decide.** Toda ação do jogador aparece sem esperar a rede
+  (`applyLocally`, com o mesmo reducer que a API usa) e fica pendente até o `handled` da API passar do `id`
+  dela. A tela é sempre o último estado confirmado mais as pendentes. Pontos, acerto e tempo vêm só da API.
+  Ação nova segue o mesmo caminho: nunca espere a resposta para mudar a tela.
+- **A credencial da partida é secreta:** vai só na mensagem `join` e fica no `sessionStorage`, na chave do
+  jogo. Nunca a ponha num endereço nem num registro.
+- **A API copia `protocol.ts`** (`@countries/game-kit/online/protocol`, lista em `tools/sync-game.mjs`, no
+  `countries-api`). Mudou? Rode `npm run sync:game` e `npm run check` lá. Mudança que a página antiga não
+  entende: suba `PROTOCOL_VERSION` e publique a API antes do site.
+- Nos testes, use `FakeApi` e `memoryStorage` de `/online/testing`; nas stories, `autoReply(view)`.
+
 ## Comandos
 
 ```bash
 npx nx test game-kit
 npx nx lint game-kit
-npx nx storybook ui   # stories em "Jogos/Comum"
+npx nx storybook ui   # stories em "Jogos/Comum" e "Jogos/Online"
 ```

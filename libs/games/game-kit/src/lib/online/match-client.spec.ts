@@ -1,38 +1,50 @@
-import type { AnswerRecord } from '../round-state';
-import { FakeApi, memoryStorage, playingView, questionOf, TICKET } from './fake-api';
+import { FakeApi, memoryStorage, TICKET } from './fake-api';
 import {
   CONFIRM_MS,
   GIVE_UP_MS,
   MatchClient,
+  type MatchClientOptions,
   MAX_PENDING,
   MAX_SEARCH_MS,
   SLOW_SEARCH_MS,
   socketUrl,
-  TICKET_KEY,
 } from './match-client';
 import { PROTOCOL_VERSION } from './protocol';
+import {
+  MAX_OPTION_LENGTH,
+  QUESTIONS,
+  TEST_GAME,
+  TEST_TICKET_KEY as TICKET_KEY,
+  type TestAction,
+  type TestCurrent,
+  type TestMistake,
+  type TestQuestion,
+  type TestView,
+  testPlayingView as playingView,
+} from './test-game';
 
-const question = questionOf('flag-to-name');
-const following = questionOf('name-to-flag');
-const right = { type: 'select', code: question.answer.code } as const;
-const record: AnswerRecord = {
-  question,
-  correct: true,
-  response: { selectedCode: question.answer.code },
-  review: [],
-};
-const finished = {
+type Client = MatchClient<TestCurrent, TestQuestion, TestMistake, TestAction>;
+
+const [question, following] = QUESTIONS;
+const right: TestAction = { type: 'choose', option: question.correct };
+const record = { choice: question.correct, correct: true };
+const finished: Extract<TestView, { phase: 'finished' }> = {
   phase: 'finished',
   reason: 'completed',
   outcome: 'win',
   you: { points: 500, correct: 5, mistakes: [] },
   opponent: { points: 100, correct: 1 },
-} as const;
+};
+
+const newClient = (
+  options: Partial<MatchClientOptions<TestCurrent, TestQuestion, TestAction>> = {},
+): Client =>
+  new MatchClient<TestCurrent, TestQuestion, TestMistake, TestAction>({ ...TEST_GAME, ...options });
 
 function setup({ saved = false } = {}) {
   const api = new FakeApi();
   const storage = memoryStorage(saved ? { [TICKET_KEY]: JSON.stringify(TICKET) } : {});
-  const client = new MatchClient({
+  const client = newClient({
     apiUrl: 'https://api.test',
     storage,
     createSocket: api.createSocket,
@@ -55,7 +67,7 @@ describe('endereço', () => {
 describe('busca', () => {
   it('entra na fila ao começar e, com a dupla formada, na partida', () => {
     const { api, client, storage } = setup();
-    expect(api.last.url).toBe('wss://api.test/queue');
+    expect(api.last.url).toBe('wss://api.test/queue/test');
     api.last.open();
     expect(api.last.sent).toEqual([{ type: 'search', version: PROTOCOL_VERSION }]);
     api.last.receive({ type: 'matched', ...TICKET });
@@ -128,7 +140,7 @@ describe('busca', () => {
 
 describe('API indisponível', () => {
   it('sem endereço configurado, avisa na hora', () => {
-    const client = new MatchClient({ createSocket: new FakeApi().createSocket });
+    const client = newClient({ createSocket: new FakeApi().createSocket });
     client.start();
     expect(client.getState()).toEqual({ screen: 'unavailable', reason: 'unavailable' });
   });
@@ -185,7 +197,7 @@ describe('partida', () => {
       current: { answer: record, points: 180 },
       you: { points: 180, results: [true], next: following, handled },
     });
-  const you = (client: MatchClient) => {
+  const you = (client: Client) => {
     const state = client.getState();
     if (state.screen !== 'playing') throw new Error(state.screen);
     return state.view.you;
@@ -208,7 +220,7 @@ describe('partida', () => {
     expect(you(client)).toMatchObject({
       index: 1,
       results: [true],
-      current: { question: following, answer: null, attemptsLeft: 2 },
+      current: { question: following, answer: null, taps: 0 },
     });
     expect(socket.sent.slice(1)).toEqual([
       { type: 'answer', question: 0, action: right, id: 1 },
@@ -264,18 +276,19 @@ describe('partida', () => {
     const socket = api.match();
     socket.show(playingView(question));
     client.next();
-    client.answer({ type: 'give-up' });
     client.answer(right);
     client.answer(right);
     expect(socket.sent).toHaveLength(2);
   });
 
-  it('corta o texto no tamanho que a API aceita', () => {
+  it('ajusta a ação do jogo antes de aplicar e enviar', () => {
     const { api, client } = setup();
     const socket = api.match();
-    socket.show(playingView(questionOf('type-name')));
-    client.answer({ type: 'submit-text', text: 'x'.repeat(500) });
-    expect(socket.sent.at(-1)).toMatchObject({ action: { text: 'x'.repeat(100) } });
+    socket.show(playingView(question));
+    client.answer({ type: 'choose', option: 'x'.repeat(500) });
+    expect(socket.sent.at(-1)).toMatchObject({
+      action: { option: 'x'.repeat(MAX_OPTION_LENGTH) },
+    });
   });
 
   it('guarda a resposta dada numa queda e a envia na volta, com a mesma credencial', () => {
@@ -329,15 +342,13 @@ describe('partida', () => {
   });
 
   it('numa queda longa, para de acumular ações', () => {
-    const pairs = questionOf('match-pairs');
     const { api, client } = setup();
-    api.match().show(playingView(pairs));
+    api.match().show(playingView(question));
     api.last.drop();
-    for (let i = 0; i < 40; i++)
-      client.answer({ type: 'pick', side: 'flag', code: pairs.answer.code });
+    for (let i = 0; i < 40; i++) client.answer({ type: 'tap' });
     vi.advanceTimersByTime(500);
     api.last.open();
-    api.last.show(playingView(pairs));
+    api.last.show(playingView(question));
     expect(api.last.sent).toHaveLength(1 + MAX_PENDING);
   });
 
@@ -363,13 +374,13 @@ describe('partida', () => {
     api.last.open();
     api.last.receive({ type: 'error', code: 'match-not-found' });
     expect(client.getState().screen).toBe('searching');
-    expect(api.last.url).toContain('/queue');
+    expect(api.last.url).toContain('/queue/test');
     expect(storage.getItem(TICKET_KEY)).toBeNull();
   });
 
   it('ignora dados estranhos no armazenamento', () => {
     const api = new FakeApi();
-    new MatchClient({
+    newClient({
       apiUrl: 'https://api.test',
       storage: memoryStorage({ [TICKET_KEY]: '{"matchId":1}' }),
       createSocket: api.createSocket,
@@ -405,5 +416,39 @@ describe('partida', () => {
     expect(storage.getItem(TICKET_KEY)).toBeNull();
     client.searchAgain();
     expect(api.last.url).toContain('/queue');
+  });
+});
+
+describe('um jogo por chave', () => {
+  it('não retoma a partida guardada por outro jogo', () => {
+    const api = new FakeApi();
+    const storage = memoryStorage({ 'countries:outro-jogo:match': JSON.stringify(TICKET) });
+    const client = newClient({
+      apiUrl: 'https://api.test',
+      storage,
+      createSocket: api.createSocket,
+    });
+    client.start();
+    expect(client.getState().screen).toBe('searching');
+    expect(api.last.url).toBe('wss://api.test/queue/test');
+    // A partida do outro jogo continua guardada para ele.
+    expect(storage.getItem('countries:outro-jogo:match')).toBe(JSON.stringify(TICKET));
+  });
+
+  it('guarda e esquece só na própria chave', () => {
+    const api = new FakeApi();
+    const other = JSON.stringify({ matchId: 'c'.repeat(64), credential: 'd'.repeat(32) });
+    const storage = memoryStorage({ 'countries:outro-jogo:match': other });
+    const client = newClient({
+      apiUrl: 'https://api.test',
+      storage,
+      createSocket: api.createSocket,
+    });
+    client.start();
+    api.match();
+    expect(JSON.parse(storage.getItem(TICKET_KEY) ?? '')).toEqual(TICKET);
+    client.leave();
+    expect(storage.getItem(TICKET_KEY)).toBeNull();
+    expect(storage.getItem('countries:outro-jogo:match')).toBe(other);
   });
 });

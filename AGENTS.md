@@ -3,6 +3,7 @@
 Site em pt-BR com jogos curtos no estilo Duolingo para aprender sobre os países do
 mundo. O primeiro jogo é **Bandeiras do mundo**: rodadas que misturam escolher o país, escolher a
 bandeira, escrever o nome e ligar os pares. O segundo é **Países no mapa**: encontrar cada país num globo 3D.
+Os dois também têm modo online: duas pessoas respondem às mesmas perguntas, em até 2 minutos.
 
 Este arquivo é a fonte das convenções para agentes e pessoas. Cada projeto tem o
 seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
@@ -19,15 +20,22 @@ seu `AGENTS.md` com os detalhes; leia o do projeto antes de mexer nele.
 | `flag-quiz` | `libs/games/flag-quiz` | `type:feature`  | Lógica pura + tela do jogo de bandeiras (modelo para novos jogos)            | [libs/games/flag-quiz/AGENTS.md](libs/games/flag-quiz/AGENTS.md) |
 | `map-globe` | `libs/games/map-globe` | `type:feature`  | Lógica pura + tela do jogo do globo 3D (three.js)                            | [libs/games/map-globe/AGENTS.md](libs/games/map-globe/AGENTS.md) |
 
-O modo online de **Bandeiras do mundo** usa uma API que fica em outro repositório, `countries-api`, na pasta ao
-lado, com o próprio `AGENTS.md`. Ela copia daqui as regras do jogo e o contrato das mensagens (veja "Modo
-online" em `libs/games/flag-quiz/AGENTS.md`).
+O modo online dos dois jogos usa uma API que fica em outro repositório, `countries-api`, na pasta ao lado
+(`../countries-api`), com o próprio `AGENTS.md`. Cada jogo tem a sua fila (`/queue/flags` e `/queue/map`). A
+API copia daqui, com `npm run sync:game` (lista em `tools/sync-game.mjs`, lá), o catálogo, as regras de
+cada jogo e o contrato das mensagens: o comum (`game-kit/src/lib/online/protocol.ts`) e o de cada jogo. O
+que é comum a todas as partidas está em "Modo online" de `libs/games/game-kit/AGENTS.md`; o que cada jogo
+copia, na mesma seção de `libs/games/flag-quiz/AGENTS.md` e de `libs/games/map-globe/AGENTS.md`. Mudou um
+arquivo copiado? Rode `npm run sync:game` e `npm run check` no `countries-api`.
 
 Outras pastas: `tools/scripts/` (geradores do catálogo e dos mapas), `openspec/` (specs e mudanças).
 
 Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
 `@countries/countries`, `@countries/game-kit`, `@countries/flag-quiz` e `@countries/map-globe`. Sem as
-telas, para a página inicial: `@countries/game-kit/settings` e `/difficulty` de cada jogo.
+telas, para a página inicial: `@countries/game-kit/settings` e `/difficulty` de cada jogo. Do modo online,
+em entradas próprias para o jogo sozinho não o carregar: `@countries/game-kit/online` (o comum),
+`@countries/game-kit/online/protocol` (só o contrato), `@countries/game-kit/online/testing` (a API falsa,
+para testes e stories), `@countries/flag-quiz/online` e `@countries/map-globe/online`.
 
 ## Regras de dependência
 
@@ -104,6 +112,12 @@ Mudanças de comportamento passam pelo OpenSpec (`openspec/`):
    concluir. Skill: `openspec-apply-change`.
 3. **archive:** com tudo pronto e verificado, arquiva a mudança e incorpora os
    deltas em `openspec/specs/`. Skill: `openspec-archive-change`.
+
+**Tech lead e subagentes.** Todo `tasks.md` começa com a seção "Execução": ondas de frentes paralelas,
+cada uma com as suas tarefas e os arquivos que só ela muda. Quem aplica a mudança é o tech lead: roda cada
+onda disparando juntos um subagente `openspec-worker` (`.claude/agents/`) por frente, integra, verifica e
+só então marca as tarefas. Publicar, arquivar e o que depende do usuário ficam com o tech lead. As regras
+estão em `openspec/config.yaml` (`rules.tasks` e `operations.apply`).
 
 ```bash
 openspec list                         # mudanças ativas

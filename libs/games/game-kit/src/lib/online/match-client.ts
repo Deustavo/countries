@@ -1,12 +1,10 @@
-import type { AnswerAction } from '../round-state';
-import { applyLocally } from './optimistic';
 import {
   type ErrorCode,
   type MatchClientMessage,
   type MatchServerMessage,
   type MatchTicket,
   type MatchView,
-  MAX_TEXT_LENGTH,
+  type OwnProgress,
   PING,
   PING_INTERVAL_MS,
   type PlayerMessage,
@@ -17,13 +15,29 @@ import {
   SILENCE_LIMIT_MS,
 } from './protocol';
 
-type ViewIn<P extends MatchView['phase']> = Extract<MatchView, { phase: P }>;
+/**
+ * O mínimo que o cliente precisa saber da pergunta atual de um jogo: se já foi respondida, para
+ * "Continuar" valer. Nos jogos, `answer` é a resposta corrigida, ou `null` antes dela.
+ */
+export type AnsweredQuestion = { answer: unknown };
+
+type PlayingViewOf<Current, Question, Mistake> = Extract<
+  MatchView<Current, Question, Mistake>,
+  { phase: 'playing' }
+>;
+type FinishedViewOf<Current, Question, Mistake> = Extract<
+  MatchView<Current, Question, Mistake>,
+  { phase: 'finished' }
+>;
 
 /** Por que não há partida. */
 export type StateReason = Exclude<ErrorCode, 'match-not-found' | 'invalid-message'>;
 
-/** Horários no relógio de `now`: servem para contar tempo, e não para saber que horas são. */
-export type OnlineState =
+/**
+ * O que a tela mostra. Horários no relógio de `now`: servem para contar tempo, e não para saber que
+ * horas são. Os parâmetros são os da visão da partida de cada jogo (`MatchView`).
+ */
+export type OnlineState<Current = unknown, Question = unknown, Mistake = unknown> =
   /** `slow`: já passou de `SLOW_SEARCH_MS`. */
   | { screen: 'searching'; since: number; slow: boolean }
   /** Ninguém apareceu até `MAX_SEARCH_MS`. */
@@ -33,11 +47,11 @@ export type OnlineState =
   | {
       screen: 'playing';
       /** Já com as ações que a API ainda não confirmou. */
-      view: ViewIn<'playing'>;
+      view: PlayingViewOf<Current, Question, Mistake>;
       endsAt: number;
       reconnecting: boolean;
     }
-  | { screen: 'finished'; view: ViewIn<'finished'> }
+  | { screen: 'finished'; view: FinishedViewOf<Current, Question, Mistake> }
   | { screen: 'unavailable'; reason: StateReason };
 
 /** O que o cliente usa de um `WebSocket`; injete um falso em testes e stories. */
@@ -48,7 +62,25 @@ export type MatchSocket = Pick<
 
 export type TicketStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-export type MatchClientOptions = {
+/** O que muda de um jogo para outro; cada jogo tem o seu, fixo. */
+export type MatchGame<Current, Question, Action> = {
+  /** Caminho da fila do jogo na API (ex.: `/queue/map`). */
+  queuePath: string;
+  /** Chave do `sessionStorage` com o acesso à partida: uma por jogo, para um não retomar a do outro. */
+  ticketKey: string;
+  /**
+   * O efeito de uma ação na tela antes da confirmação da API, com as mesmas regras dela. O que não se
+   * aplica devolve o mesmo objeto: aí a ação nem é enviada.
+   */
+  applyLocally: (
+    you: OwnProgress<Current, Question>,
+    message: PlayerMessage<Action>,
+  ) => OwnProgress<Current, Question>;
+  /** Ajusta a ação ao que a API aceita antes de aplicá-la (ex.: corta um texto longo). */
+  prepareAction?: (action: Action) => Action;
+};
+
+export type MatchClientOptions<Current, Question, Action> = MatchGame<Current, Question, Action> & {
   /** Endereço da API (`https://…`). Sem ele, o modo online fica indisponível. */
   apiUrl?: string;
   /** Onde guardar o acesso à partida, para voltar a ela ao recarregar; é secreto e vale só na aba. */
@@ -57,7 +89,6 @@ export type MatchClientOptions = {
   now?: () => number;
 };
 
-export const TICKET_KEY = 'countries:flag-quiz:match';
 export const SLOW_SEARCH_MS = 60_000;
 export const MAX_SEARCH_MS = 5 * 60_000;
 /** Por quanto tempo tenta falar com a API antes de desistir. */
@@ -80,9 +111,9 @@ export function socketUrl(apiUrl: string, path: string): string {
   return url.href;
 }
 
-function readTicket(storage: TicketStorage | undefined): MatchTicket | undefined {
+function readTicket(storage: TicketStorage | undefined, key: string): MatchTicket | undefined {
   try {
-    const saved = JSON.parse(storage?.getItem(TICKET_KEY) ?? 'null') as Partial<MatchTicket> | null;
+    const saved = JSON.parse(storage?.getItem(key) ?? 'null') as Partial<MatchTicket> | null;
     return typeof saved?.matchId === 'string' && typeof saved.credential === 'string'
       ? { matchId: saved.matchId, credential: saved.credential }
       : undefined;
@@ -91,21 +122,28 @@ function readTicket(storage: TicketStorage | undefined): MatchTicket | undefined
   }
 }
 
-function writeTicket(storage: TicketStorage | undefined, ticket: MatchTicket | undefined) {
+function writeTicket(
+  storage: TicketStorage | undefined,
+  key: string,
+  ticket: MatchTicket | undefined,
+) {
   try {
-    if (ticket) storage?.setItem(TICKET_KEY, JSON.stringify(ticket));
-    else storage?.removeItem(TICKET_KEY);
+    if (ticket) storage?.setItem(key, JSON.stringify(ticket));
+    else storage?.removeItem(key);
   } catch {
     // Sem armazenamento, só se perde a volta ao recarregar.
   }
 }
 
+type TimerName = 'attempt' | 'retry' | 'giveUp' | 'ping' | 'confirm' | 'slow' | 'exhausted';
+
 /**
  * Conversa com a API: procura adversário, entra na partida e volta a ela depois de uma queda. Não sabe
- * nada de React; a tela acompanha por `subscribe` e `getState`.
+ * nada de React nem de jogo: o que é de cada um chega em `options` (`MatchGame`). A tela acompanha por
+ * `subscribe` e `getState`.
  */
-export class MatchClient {
-  private state: OnlineState;
+export class MatchClient<Current extends AnsweredQuestion, Question, Mistake, Action> {
+  private state: OnlineState<Current, Question, Mistake>;
   private readonly listeners = new Set<() => void>();
   private readonly now: () => number;
   private socket: MatchSocket | undefined;
@@ -114,16 +152,13 @@ export class MatchClient {
   private reconnect: (() => void) | undefined;
   private attempts = 0;
   /** Último estado que a API mandou, sem as ações pendentes. */
-  private confirmed: ViewIn<'playing'> | undefined;
+  private confirmed: PlayingViewOf<Current, Question, Mistake> | undefined;
   /** Ações já na tela que a API ainda não confirmou, em ordem. */
-  private pending: (PlayerMessage & { id: number })[] = [];
+  private pending: (PlayerMessage<Action> & { id: number })[] = [];
   private lastId = 0;
   /** Se a conexão atual já trouxe o estado: antes dele, as ações só entram na lista. */
   private synced = false;
-  private readonly timers: Record<
-    'attempt' | 'retry' | 'giveUp' | 'ping' | 'confirm' | 'slow' | 'exhausted',
-    ReturnType<typeof setTimeout> | undefined
-  > = {
+  private readonly timers: Record<TimerName, ReturnType<typeof setTimeout> | undefined> = {
     attempt: undefined,
     retry: undefined,
     giveUp: undefined,
@@ -133,7 +168,7 @@ export class MatchClient {
     exhausted: undefined,
   };
 
-  constructor(private readonly options: MatchClientOptions) {
+  constructor(private readonly options: MatchClientOptions<Current, Question, Action>) {
     this.now = options.now ?? (() => performance.now());
     this.state = { screen: 'searching', since: this.now(), slow: false };
   }
@@ -143,12 +178,12 @@ export class MatchClient {
     return () => void this.listeners.delete(listener);
   };
 
-  readonly getState = (): OnlineState => this.state;
+  readonly getState = (): OnlineState<Current, Question, Mistake> => this.state;
 
   /** Volta à partida guardada nesta aba ou, sem uma, procura adversário. */
   start(): void {
     this.stop();
-    this.ticket = readTicket(this.options.storage);
+    this.ticket = readTicket(this.options.storage, this.options.ticketKey);
     if (!this.ticket) return this.search();
     this.set({ screen: 'found', startsAt: null, resuming: true });
     this.enterMatch(this.ticket);
@@ -174,14 +209,15 @@ export class MatchClient {
   }
 
   /** Responde à pergunta atual: aparece na hora e vai para a API em seguida, ou quando ela voltar. */
-  readonly answer = (action: AnswerAction): void => {
+  readonly answer = (action: Action): void => {
     if (this.state.screen !== 'playing' || this.pending.length >= MAX_PENDING) return;
     const { you } = this.state.view;
-    const sendable =
-      action.type === 'submit-text'
-        ? { ...action, text: action.text.slice(0, MAX_TEXT_LENGTH) }
-        : action;
-    const message = { type: 'answer', question: you.index, action: sendable } as const;
+    const { applyLocally, prepareAction } = this.options;
+    const message: PlayerMessage<Action> = {
+      type: 'answer',
+      question: you.index,
+      action: prepareAction ? prepareAction(action) : action,
+    };
     // Sem efeito na tela, também não teria na API: as regras são as mesmas.
     if (applyLocally(you, message) !== you) this.act(message);
   };
@@ -193,12 +229,12 @@ export class MatchClient {
   readonly next = (): void => {
     if (this.state.screen !== 'playing' || this.state.reconnecting) return;
     const { index, current } = this.state.view.you;
-    if (!current?.answer) return;
+    if (current?.answer == null) return;
     if (this.pending.some((m) => m.type === 'continue' && m.question === index)) return;
     this.act({ type: 'continue', question: index });
   };
 
-  private act(message: PlayerMessage): void {
+  private act(message: PlayerMessage<Action>): void {
     const numbered = { ...message, id: ++this.lastId };
     this.pending.push(numbered);
     if (this.synced) {
@@ -211,7 +247,7 @@ export class MatchClient {
   /** Redesenha a partida: o que a API confirmou, mais as ações pendentes. */
   private showPending(): void {
     if (this.state.screen !== 'playing' || !this.confirmed) return;
-    const you = this.pending.reduce(applyLocally, this.confirmed.you);
+    const you = this.pending.reduce(this.options.applyLocally, this.confirmed.you);
     this.set({ ...this.state, view: { ...this.confirmed, you } });
   }
 
@@ -220,7 +256,7 @@ export class MatchClient {
     if (socket) this.timers.confirm ??= setTimeout(() => this.lost(socket), CONFIRM_MS);
   }
 
-  private confirm(view: ViewIn<'playing'>): void {
+  private confirm(view: PlayingViewOf<Current, Question, Mistake>): void {
     const { handled } = view.you;
     this.confirmed = view;
     this.lastId = Math.max(this.lastId, handled);
@@ -255,7 +291,7 @@ export class MatchClient {
       version: PROTOCOL_VERSION,
       ...(returning && { returning }),
     };
-    this.connect('/queue', hello, (message: QueueServerMessage) => {
+    this.connect(this.options.queuePath, hello, (message: QueueServerMessage) => {
       if (message.type === 'error') return this.failed(message.code);
       if (message.type !== 'matched') return;
       const ticket = { matchId: message.matchId, credential: message.credential };
@@ -268,18 +304,22 @@ export class MatchClient {
 
   private enterMatch(ticket: MatchTicket): void {
     this.forgetActions();
-    const hello: MatchClientMessage = {
+    const hello: MatchClientMessage<Action> = {
       type: 'join',
       version: PROTOCOL_VERSION,
       credential: ticket.credential,
     };
-    this.connect(`/matches/${ticket.matchId}`, hello, (message: MatchServerMessage) => {
-      if (message.type === 'error') return this.failed(message.code);
-      if (message.type === 'state') this.show(message.view, ticket);
-    });
+    this.connect(
+      `/matches/${ticket.matchId}`,
+      hello,
+      (message: MatchServerMessage<Current, Question, Mistake>) => {
+        if (message.type === 'error') return this.failed(message.code);
+        if (message.type === 'state') this.show(message.view, ticket);
+      },
+    );
   }
 
-  private show(view: MatchView, ticket: MatchTicket): void {
+  private show(view: MatchView<Current, Question, Mistake>, ticket: MatchTicket): void {
     switch (view.phase) {
       case 'connecting':
         return this.set({ screen: 'found', startsAt: null, resuming: false });
@@ -291,7 +331,7 @@ export class MatchClient {
         });
       case 'playing': {
         this.confirm(view);
-        const you = this.pending.reduce(applyLocally, view.you);
+        const you = this.pending.reduce(this.options.applyLocally, view.you);
         return this.set({
           screen: 'playing',
           view: { ...view, you },
@@ -383,7 +423,7 @@ export class MatchClient {
     this.timers.retry = setTimeout(() => this.reconnect?.(), delay);
   }
 
-  private send(message: MatchClientMessage): boolean {
+  private send(message: MatchClientMessage<Action>): boolean {
     if (this.socket?.readyState !== OPEN) return false;
     this.socket.send(JSON.stringify(message));
     return true;
@@ -391,7 +431,7 @@ export class MatchClient {
 
   private keepTicket(ticket: MatchTicket | undefined): void {
     this.ticket = ticket;
-    writeTicket(this.options.storage, ticket);
+    writeTicket(this.options.storage, this.options.ticketKey, ticket);
   }
 
   private closeSocket(): void {
@@ -410,14 +450,14 @@ export class MatchClient {
     this.clear('retry', 'giveUp');
   }
 
-  private clear(...names: (keyof MatchClient['timers'])[]): void {
+  private clear(...names: TimerName[]): void {
     for (const name of names) {
       clearTimeout(this.timers[name]);
       this.timers[name] = undefined;
     }
   }
 
-  private set(state: OnlineState): void {
+  private set(state: OnlineState<Current, Question, Mistake>): void {
     this.state = state;
     for (const listener of [...this.listeners]) listener();
   }

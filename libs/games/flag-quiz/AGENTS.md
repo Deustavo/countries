@@ -298,30 +298,27 @@ const round = createRound(getCountries(), seededRng(42)); // sempre a mesma roda
 
 ## Modo online
 
-Duas pessoas respondem às mesmas perguntas, cada uma no próprio ritmo, em até 2 minutos. Entrada própria,
-`@countries/flag-quiz/online`, para o jogo sozinho não a carregar. Fica em `src/lib/online/`:
+Duas pessoas respondem às mesmas perguntas, cada uma no próprio ritmo, em até 2 minutos: 10 perguntas de
+países soberanos do nível médio. Entrada própria, `@countries/flag-quiz/online`, para o jogo sozinho não a
+carregar. O que não é das bandeiras (conexão, fila, contagem, cronômetro, espera, avisos, resultado) está no
+[`game-kit`](../game-kit/AGENTS.md#modo-online); aqui, em `src/lib/online/`, fica só o que é do jogo:
 
-| Arquivo           | O que é                                                                                        |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| `protocol.ts`     | Contrato com a API: mensagens, erros, prazos e `PROTOCOL_VERSION`. Só tipos e constantes       |
-| `match-client.ts` | `MatchClient`: busca, entrada na partida, reconexão. Sem React; relógio e WebSocket injetáveis |
-| `optimistic.ts`   | O efeito de uma ação na tela antes da confirmação da API                                       |
-| `useMatch.ts`     | Liga o `MatchClient` à tela                                                                    |
-| `OnlineMatch.tsx` | Telas: busca, contagem, pergunta, espera pelo outro, resultado e avisos                        |
-| `messages.ts`     | Textos do resultado e dos avisos                                                               |
-| `fake-api.ts`     | API de mentira, para testes e stories                                                          |
+| Arquivo           | O que é                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `protocol.ts`     | Ações e pergunta atual das bandeiras (`CurrentQuestion`, `MAX_TEXT_LENGTH`); reexporta o contrato comum             |
+| `optimistic.ts`   | `applyLocally`: o efeito de uma ação na tela antes da confirmação da API, com o `roundReducer`                      |
+| `game.ts`         | `FLAG_MATCH`: fila (`/queue`), chave da credencial (`countries:flag-quiz:match`), `applyLocally` e o corte do texto |
+| `OnlineMatch.tsx` | O `OnlineMatch` do `game-kit` com a pergunta das bandeiras (`QuestionStage`) e a revisão por bandeira               |
+| `messages.ts`     | Textos só das bandeiras: resumo das regras, revisão vazia e faixa de código                                         |
+| `fake-api.ts`     | A API falsa do `game-kit`, mais `questionOf` e `playingView` das bandeiras                                          |
 
-- **A tela responde na hora; o servidor decide.** Toda ação do jogador aparece sem esperar a rede
-  (`applyLocally`, com o mesmo `roundReducer` da API) e fica pendente até o `handled` da API passar do `id` dela.
-  A tela é sempre o último estado confirmado mais as pendentes. Os pontos vêm só da API. Ação nova segue o
-  mesmo caminho: nunca espere a resposta para mudar a tela.
+- A tela responde na hora e o servidor decide, e a credencial é secreta: as regras estão no `game-kit`.
 - `QuestionStage` é a pergunta com o feedback, o foco e os atalhos, igual nos dois modos: mude nela, e não
   em uma das telas.
-- A credencial da partida é secreta: vai só na mensagem `join` e fica no `sessionStorage`. Nunca a ponha num
-  endereço nem num registro.
 - **A API copia arquivos daqui:** `protocol.ts`, `round.ts`, `round-state.ts`, `answer-text.ts`, `lookalikes.ts`,
-  `config.ts` e `difficulty.ts`, além do catálogo e do `game-kit/settings` (lista em `tools/sync-game.mjs`, no
-  `countries-api`). Mudou um deles? Rode `npm run sync:game` e `npm run check` lá.
+  `config.ts` e `difficulty.ts`, além do catálogo, do `game-kit/settings` e do `game-kit/online/protocol`
+  (lista em `tools/sync-game.mjs`, no `countries-api`). Mudou um deles? Rode `npm run sync:game` e
+  `npm run check` lá.
 - Mudou o contrato de um jeito que a página antiga não entende? Suba `PROTOCOL_VERSION` e publique a API antes do
   site.
 
@@ -332,5 +329,5 @@ Para jogar em desenvolvimento, rode `npm run dev` nos dois repositórios e abra 
 ```bash
 npx nx test flag-quiz
 npx nx lint flag-quiz
-npx nx storybook ui   # stories em "Jogos/Bandeiras"
+npx nx storybook ui   # stories em "Jogos/Bandeiras" (o online comum, em "Jogos/Online")
 ```

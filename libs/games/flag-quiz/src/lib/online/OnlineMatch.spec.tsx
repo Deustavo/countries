@@ -65,7 +65,9 @@ describe('espera', () => {
   it('abre procurando, com o tempo, as regras e "Cancelar"', async () => {
     const { api, navigate } = setup();
     expect(heading('Procurando adversário')).toHaveFocus();
-    expect(screen.getByText(/10 perguntas do nível médio, em até 2 minutos/)).toBeVisible();
+    expect(
+      screen.getByText(/10 perguntas de países soberanos do nível médio, em até 2 minutos/),
+    ).toBeVisible();
     act(() => {
       api.last.open();
       api.last.receive({ type: 'searching' });

@@ -9,6 +9,9 @@ import {
   levelConfig,
   loadDifficulty,
   loadSettings,
+  MATCH_MAX_ATTEMPTS,
+  matchConfig,
+  matchPool,
   type MapConfig,
   parseStoredSettings,
   saveSettings,
@@ -63,6 +66,43 @@ describe('configuração do globo', () => {
 
   it('precisa de 4 países', () => {
     expect([3, 4].map(canStart)).toEqual([false, true]);
+  });
+});
+
+describe('partida online do mapa', () => {
+  const countries = getCountries();
+  const codes = matchPool(countries).map((c) => c.code);
+
+  it('tem mais de 10 países, todos soberanos', () => {
+    expect(codes.length).toBeGreaterThan(10);
+    expect(matchPool(countries).every((c) => c.sovereign)).toBe(true);
+  });
+
+  it('não tem nações do Reino Unido nem territórios', () => {
+    for (const code of ['GB-ENG', 'GB-SCT', 'GB-WLS', 'GL', 'PR', 'HK'])
+      expect(codes).not.toContain(code);
+    expect(codes).toEqual(expect.arrayContaining(['BR', 'GB', 'JP']));
+  });
+
+  it('é o médio soberano, com bandeira e nome e 3 tentativas', () => {
+    const medium = levelConfig('medium', catalog);
+    expect(matchConfig(countries)).toEqual({
+      ...medium,
+      sovereignOnly: true,
+      prompt: 'both',
+      maxAttempts: 3,
+    });
+    expect(codes).toEqual(pool({ ...medium, sovereignOnly: true }));
+    expect(MATCH_MAX_ATTEMPTS).toBe(3);
+  });
+
+  it('depende só do catálogo, não da configuração guardada', () => {
+    const storage = memoryStorage();
+    const custom: MapConfig = { ...DEFAULT_CONFIG, prompt: 'name', regions: ['Europa'], size: 5 };
+    saveSettings(storage, { difficulty: 'hard', custom });
+    expect(matchPool(countries).map((c) => c.code)).toEqual(codes);
+    expect(matchConfig(countries).prompt).toBe('both');
+    expect(loadSettings(storage, known)).toEqual({ difficulty: 'hard', custom });
   });
 });
 

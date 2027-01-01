@@ -13,6 +13,9 @@ const baseURL = process.env['BASE_URL'] ?? 'http://127.0.0.1:3000';
 
 export default defineConfig({
   testDir: './online',
+  // A fila é uma só para todo mundo: dois arquivos ao mesmo tempo formariam dupla entre si.
+  workers: 1,
+  fullyParallel: false,
   outputDir: '../../dist/.playwright/apps/web-e2e/online',
   // Uma partida inteira até o tempo acabar.
   timeout: 170_000,
