@@ -21,6 +21,7 @@
       "@countries/game-kit": ["./libs/games/game-kit/src/index.ts"],
       "@countries/game-kit/settings": ["./libs/games/game-kit/src/settings.ts"],
       "@countries/game-kit/online": ["./libs/games/game-kit/src/online.ts"],
+      "@countries/game-kit/online/players": ["./libs/games/game-kit/src/lib/online/players.ts"],
       "@countries/game-kit/online/protocol": ["./libs/games/game-kit/src/lib/online/protocol.ts"],
       "@countries/game-kit/online/testing": ["./libs/games/game-kit/src/online-testing.ts"],
       "@countries/flag-quiz": ["./libs/games/flag-quiz/src/index.ts"],

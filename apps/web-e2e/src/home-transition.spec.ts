@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
 import { homeOpened } from './home-screen';
+import { mockPlayers } from './match-api';
 
 type Sample = { title: number; lastCard: number; overflow: number };
 
@@ -36,6 +37,7 @@ const play = (page: Page) => page.getByRole('link', { name: 'Jogar sozinho Bande
 test.beforeEach(async ({ page }) => {
   await storeGameConfig(page);
   await recordHome(page);
+  await mockPlayers(page);
   await page.goto('/');
   await homeOpened(page);
 });

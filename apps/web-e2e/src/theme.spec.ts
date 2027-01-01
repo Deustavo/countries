@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { mockPlayers } from './match-api';
 
 const DARK = 'rgb(32, 44, 76)';
 const LIGHT = 'rgb(211, 219, 232)';
@@ -79,6 +80,8 @@ test.describe('tema do site', () => {
       if (message.type() === 'error') errors.push(message.text());
     });
     page.on('pageerror', (error) => errors.push(error.message));
+    // Sem a API, a consulta que falha também apareceria no console.
+    await mockPlayers(page);
 
     await page.goto('/');
     await switchDark(page, false);

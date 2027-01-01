@@ -11,12 +11,15 @@ que muda de um para outro chega por parâmetro.
 | `@countries/game-kit/settings`        | Só lógica pura, sem React, telas nem catálogo          | Lógica dos jogos e a entrada `difficulty` de cada um |
 | `@countries/game-kit`                 | O mesmo, mais as telas e a busca (`matchesSearch`)     | Telas dos jogos                                      |
 | `@countries/game-kit/online/protocol` | Contrato comum do modo online: só tipos e constantes   | `online/protocol.ts` de cada jogo e a API            |
+| `@countries/game-kit/online/players`  | Quantas pessoas há em cada jogo e se a API está no ar  | Página inicial                                       |
 | `@countries/game-kit/online`          | Modo online: `MatchClient`, `useMatch`, `OnlineMatch`… | Entrada `online` de cada jogo                        |
 | `@countries/game-kit/online/testing`  | API falsa (`FakeApi`, `memoryStorage`, `autoReply`)    | Testes e stories do modo online                      |
 
 A página inicial lê a dificuldade pela entrada leve. Importar dela algo com React ou `getCountries`
 faria a página inicial baixar tudo isso. Do mesmo jeito, só as páginas online importam
-`@countries/game-kit/online`: nem `@countries/game-kit` nem a tela do jogo sozinho a reexportam.
+`@countries/game-kit/online`: nem `@countries/game-kit` nem a tela do jogo sozinho a reexportam. Para
+saber quem está online, a página inicial usa `@countries/game-kit/online/players`, que não traz as telas:
+não importe nela nada além do contrato.
 
 ## Arquivos
 
@@ -94,6 +97,7 @@ regras e a tela da pergunta no seu `src/lib/online/` e tem a sua entrada `@count
 | Arquivo           | O que é                                                                                                                |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `protocol.ts`     | Contrato comum: fila, erros, sinal de vida, prazos e `MatchView` genérico. Só tipos e constantes                       |
+| `players.ts`      | `createPlayersStore` (consulta `/players`) e `playersLabel`. Sem React; só importa o contrato                          |
 | `match-client.ts` | `MatchClient`: busca, entrada na partida, reconexão e ações pendentes. Sem React; relógio e WebSocket injetáveis       |
 | `useMatch.ts`     | `useMatch` (liga o `MatchClient` à tela) e `useNow` (relógio que redesenha)                                            |
 | `OnlineMatch.tsx` | `OnlineMatch` genérico e as peças do cabeçalho: `MatchHeader`, `MatchCountdown`, `MatchStanding`, `ReconnectingNotice` |
@@ -119,6 +123,12 @@ regras e a tela da pergunta no seu `src/lib/online/` e tem a sua entrada `@count
   (`applyLocally`, com o mesmo reducer que a API usa) e fica pendente até o `handled` da API passar do `id`
   dela. A tela é sempre o último estado confirmado mais as pendentes. Pontos, acerto e tempo vêm só da API.
   Ação nova segue o mesmo caminho: nunca espere a resposta para mudar a tela.
+- **Jogadores online** (`createPlayersStore({ apiUrl })`): um store por página, para `useSyncExternalStore`
+  (`subscribe`, `getSnapshot`, `getServerSnapshot`). O estado é `checking` (ainda sem resposta), `online`,
+  com `players` por jogo, ou `offline`. Consulta do primeiro ao último assinante, só com a página visível:
+  ao começar, ao voltar a ser vista, 60 s depois de cada resposta e, offline, a cada 20 s. Falha, mais de
+  5 s, resposta fora do contrato ou falta de `apiUrl` é `offline`; 429 mantém o estado. Um jogo que falta
+  em `players` está disponível, sem número.
 - **A credencial da partida é secreta:** vai só na mensagem `join` e fica no `sessionStorage`, na chave do
   jogo. Nunca a ponha num endereço nem num registro.
 - **A API copia `protocol.ts`** (`@countries/game-kit/online/protocol`, lista em `tools/sync-game.mjs`, no

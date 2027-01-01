@@ -77,8 +77,8 @@ Fica com o tech lead: arquivar a mudança anterior, a sincronização site → A
 ## 6. Integração
 
 - [x] 6.1 `npx nx run-many -t lint test build`, `npx nx e2e web-e2e`, `npx nx test-storybook ui`, `npm run test:storybook:light` e `npm run e2e:online` passam
-- [ ] 6.2 `openspec validate add-online-map-match --strict` passa
-- [ ] 6.3 Publicar na ordem do Migration Plan: API com filas por jogo, site das bandeiras, API com o mapa, site com o mapa
+- [x] 6.2 `openspec validate add-online-map-match --strict` passa
+- [x] 6.3 Publicar na ordem do Migration Plan: API com filas por jogo, site das bandeiras, API com o mapa, site com o mapa
 - [ ] 6.4 Com o usuário, jogar uma partida do mapa entre um computador e um celular; verificar tempo, andamento do adversário, tentativas e resultado nos dois
 
 ## Workflow follow-up

@@ -24,6 +24,12 @@ export const SILENCE_LIMIT_MS = 25_000;
 /** O que dá acesso ao lugar de um jogador. A credencial é secreta: nunca a ponha num endereço. */
 export type MatchTicket = { matchId: string; credential: string };
 
+/** Consulta de quantas pessoas procuram ou jogam uma partida agora (`GET`, pública). */
+export const PLAYERS_PATH = '/players';
+
+/** Resposta de `PLAYERS_PATH`: pessoas por jogo, pelo nome do jogo na API (ex.: `flags`, `map`). */
+export type PlayersResponse = { players: Record<string, number> };
+
 export type ErrorCode =
   | 'match-not-found'
   | 'rate-limited'

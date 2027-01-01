@@ -42,6 +42,20 @@ export const ComLegendaSecondary: Story = { args: { ...ComLegenda.args, variant:
 export const ComLegendaDesabilitado: Story = {
   args: { ...ComLegenda.args, 'aria-disabled': true },
 };
+/** A legenda diz por que o botão não está disponível. */
+export const ComLegendaSecondaryDesabilitado: Story = {
+  args: {
+    variant: 'secondary',
+    shape: 'stacked',
+    'aria-disabled': true,
+    children: (
+      <>
+        Jogar online
+        <ButtonCaption>Servidor offline</ButtonCaption>
+      </>
+    ),
+  },
+};
 /** Mais baixo, com 44 px: cabe em cabeçalhos. */
 export const Compacto: Story = {
   args: { variant: 'secondary', size: 'compact', children: 'Encerrar' },
@@ -66,6 +80,10 @@ export const SuccessNaCapa: Story = { ...Success, parameters: { surface: 'cover'
 export const DangerNaCapa: Story = { ...Danger, parameters: { surface: 'cover' } };
 export const QuadradoNaCapa: Story = { ...Quadrado, parameters: { surface: 'cover' } };
 export const ComLegendaNaCapa: Story = { ...ComLegenda, parameters: { surface: 'cover' } };
+export const ComLegendaSecondaryDesabilitadoNaCapa: Story = {
+  ...ComLegendaSecondaryDesabilitado,
+  parameters: { surface: 'cover' },
+};
 export const FullWidth: Story = {
   args: { fullWidth: true },
   decorators: [(Story) => <div className="w-80">{Story()}</div>],

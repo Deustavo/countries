@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
+import { mockPlayers } from './match-api';
 
 const FONT = 'Fredoka Variable';
 
@@ -38,6 +39,7 @@ test('todos os textos usam a Fredoka, que vem do próprio site', async ({ page, 
     if (request.resourceType() === 'font') fonts.push(request.url());
   });
   await storeGameConfig(page, { questionTypes: ['type-name'], size: 5 });
+  await mockPlayers(page);
 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

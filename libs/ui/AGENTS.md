@@ -83,6 +83,8 @@ src/
   ícone de `src/lib/icons/` (ex.: `GearIcon`). Tem a mesma altura do botão comum.
 - Botão com um detalhe da ação (ex.: "Jogar" e "Fácil"): `shape: 'stacked'`, com o texto seguido de
   uma `ButtonCaption`. Tem a altura do botão comum, também com a legenda vazia.
+  - Indisponível, a legenda diz por quê (ex.: "Jogar online" e "Servidor offline"), e o texto da ação não
+    muda. Use `aria-disabled`, e não `disabled`, para o motivo continuar alcançável pelo teclado.
 - Botão em cabeçalho: `size: 'compact'` em `Button`/`buttonClasses()`, com 44 px de altura (o
   comum tem 52) e menos margem lateral.
 - Barra de rolagem: `html` usa `scrollbar-gutter: stable`, que reserva o espaço dela em

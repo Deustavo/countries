@@ -34,8 +34,9 @@ Imports entre projetos usam os aliases do `tsconfig.base.json`: `@countries/ui`,
 `@countries/countries`, `@countries/game-kit`, `@countries/flag-quiz` e `@countries/map-globe`. Sem as
 telas, para a página inicial: `@countries/game-kit/settings` e `/difficulty` de cada jogo. Do modo online,
 em entradas próprias para o jogo sozinho não o carregar: `@countries/game-kit/online` (o comum),
-`@countries/game-kit/online/protocol` (só o contrato), `@countries/game-kit/online/testing` (a API falsa,
-para testes e stories), `@countries/flag-quiz/online` e `@countries/map-globe/online`.
+`@countries/game-kit/online/protocol` (só o contrato), `@countries/game-kit/online/players` (quantos estão
+online, leve, para a página inicial), `@countries/game-kit/online/testing` (a API falsa, para testes e
+stories), `@countries/flag-quiz/online` e `@countries/map-globe/online`.
 
 ## Regras de dependência
 

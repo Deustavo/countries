@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
 import { homeOpened } from './home-screen';
+import { mockPlayers } from './match-api';
 
 /** Altura da base, que é também quanto a tecla desce. */
 const DEPTH = 4;
@@ -45,6 +46,7 @@ for (const edge of ['top', 'bottom'] as const) {
     page,
   }) => {
     await storeGameConfig(page, { questionTypes: ['type-name'], size: 5 });
+    await mockPlayers(page);
     await page.goto('/');
     await homeOpened(page);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

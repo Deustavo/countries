@@ -11,7 +11,7 @@ A página inicial SHALL exibir um cartão para cada jogo disponível, com nome e
 
 #### Scenario: Usuário abre a página inicial
 - **WHEN** o usuário acessa a raiz do site (`/`)
-- **THEN** a página exibe os cartões "Bandeiras do mundo" e "Países no mapa", o primeiro com "Jogar sozinho" e "Jogar online", o segundo com "Jogar", e os dois sem texto de apoio
+- **THEN** a página exibe os cartões "Bandeiras do mundo" e "Países no mapa", os dois com "Jogar sozinho" e "Jogar online", e sem texto de apoio
 
 ### Requirement: Navegação para o jogo
 Acionar a ação de jogar sozinho de um cartão ("Jogar sozinho" ou, nos jogos sem modo online, "Jogar") SHALL levar o usuário à página do jogo correspondente. A página de cada jogo MUST começar direto uma rodada, sem passar pela tela de configuração.
@@ -21,7 +21,7 @@ Acionar a ação de jogar sozinho de um cartão ("Jogar sozinho" ou, nos jogos s
 - **THEN** o site navega para `/jogos/bandeiras` e mostra a primeira pergunta de uma rodada com a última configuração salva
 
 #### Scenario: Usuário escolhe o jogo do mapa
-- **WHEN** o usuário aciona "Jogar" no cartão "Países no mapa"
+- **WHEN** o usuário aciona "Jogar sozinho" no cartão "Países no mapa"
 - **THEN** o site navega para `/jogos/mapa` e mostra a primeira pergunta de uma rodada com a última configuração salva desse jogo
 
 ### Requirement: Idioma da interface
@@ -123,20 +123,40 @@ A ilustração do cartão "Países no mapa" SHALL ser um mapa-múndi com os cont
 - **THEN** ele não anuncia a ilustração
 
 ### Requirement: Jogar online no cartão
-O cartão de um jogo com modo online SHALL ter o botão "Jogar online" abaixo de "Jogar sozinho", na largura toda, que leva à página do modo online. Nesta versão, só "Bandeiras do mundo" MUST ter modo online.
+O cartão de um jogo com modo online SHALL ter o botão "Jogar online" abaixo de "Jogar sozinho", na largura toda, que leva à página do modo online daquele jogo. O botão MUST ter uma segunda linha, com fonte menor, que mostra os jogadores online daquele jogo ou "Servidor offline". Com o servidor offline, ele MUST ficar desabilitado. "Bandeiras do mundo" e "Países no mapa" MUST ter modo online.
 
 #### Scenario: Botões do cartão de bandeiras
 - **WHEN** o usuário abre a página inicial
 - **THEN** o cartão "Bandeiras do mundo" mostra "Jogar sozinho" com a engrenagem e, abaixo, "Jogar online"
 
+#### Scenario: Botões do cartão do mapa
+- **WHEN** o usuário abre a página inicial
+- **THEN** o cartão "Países no mapa" mostra "Jogar sozinho" com a engrenagem e, abaixo, "Jogar online"
+
 #### Scenario: Abrir o modo online
-- **WHEN** o usuário aciona "Jogar online"
-- **THEN** o site navega para `/jogos/bandeiras/online`
+- **WHEN** o usuário aciona "Jogar online" com o servidor no ar
+- **THEN** o site navega para `/jogos/bandeiras/online`, no cartão de bandeiras, ou para `/jogos/mapa/online`, no do mapa
+
+#### Scenario: Jogadores online
+- **WHEN** o servidor responde que há 12 pessoas nas bandeiras e 1 no mapa
+- **THEN** a segunda linha é "12 jogadores online" no cartão de bandeiras e "1 jogador online" no do mapa
+
+#### Scenario: Servidor offline
+- **WHEN** o servidor não responde
+- **THEN** os dois botões mostram "Jogar online" e, embaixo, "Servidor offline", com aparência de desabilitado, e acioná-los por toque, clique ou teclado não faz nada
 
 #### Scenario: Leitor de tela
-- **WHEN** um leitor de tela chega ao botão
-- **THEN** ele anuncia "Jogar online Bandeiras do mundo", sem dificuldade
+- **WHEN** um leitor de tela chega ao botão com 12 pessoas online nas bandeiras
+- **THEN** ele anuncia "Jogar online Bandeiras do mundo" e a descrição "12 jogadores online"
+
+#### Scenario: Leitor de tela com o servidor offline
+- **WHEN** um leitor de tela chega ao botão com o servidor offline
+- **THEN** ele anuncia "Jogar online Bandeiras do mundo", que está desabilitado, e a descrição "Servidor offline"
+
+#### Scenario: Nada se move
+- **WHEN** a segunda linha aparece ou muda
+- **THEN** o botão mantém o tamanho, e nenhum outro elemento do cartão muda de lugar
 
 #### Scenario: Cabe no cartão
 - **WHEN** a página inicial é exibida em 320, 412 ou 1280 px de largura
-- **THEN** os botões e a ilustração ficam inteiros no cartão, sem rolagem horizontal
+- **THEN** os botões e a ilustração de cada cartão ficam inteiros, sem rolagem horizontal, com a segunda linha numa linha só

@@ -1,4 +1,5 @@
 import { expect, type Page, test, type WebSocketRoute } from '@playwright/test';
+import { mockPlayers } from './match-api';
 
 /** O modo online com uma API de mentira. Com a de verdade: `npm run e2e:online`. */
 
@@ -87,6 +88,7 @@ test('"Jogar online" abre procurando adversário, e "Cancelar" volta ao início'
   page,
 }) => {
   await fakeApi(page, { pair: false });
+  await mockPlayers(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Jogar online Bandeiras do mundo' }).click();
   await expect(page).toHaveURL(url);

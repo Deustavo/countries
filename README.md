@@ -18,7 +18,8 @@ npm run dev          # http://localhost:3000
 Para jogar online em desenvolvimento, rode também a API, do repositório `countries-api`, na pasta ao lado
 (`../countries-api`: `npm ci`, `cp .dev.vars.example .dev.vars` e `npm run dev`), e abra "Jogar online" do
 mesmo jogo em duas abas. O site procura a API em `http://localhost:8787` (`.env.development`). Cada jogo tem
-a sua fila: uma busca de "Bandeiras do mundo" não encontra uma de "Países no mapa".
+a sua fila: uma busca de "Bandeiras do mundo" não encontra uma de "Países no mapa". Sem a API rodando, o botão
+"Jogar online" fica desabilitado, com "Servidor offline"; quando ela volta, ele se reativa em uns 20 segundos.
 
 ## Scripts
 

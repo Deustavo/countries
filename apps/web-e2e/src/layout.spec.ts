@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { openAdvanced, storeGameConfig } from './game-config';
 import { sheetOpened } from './game-sheet';
+import { mockPlayers } from './match-api';
 
 // O Chromium sem interface esconde as barras de rolagem; sem isto o teste passaria sem
 // testar nada. Roda só no projeto `chromium` (veja playwright.config.mts): em celulares
@@ -59,6 +60,7 @@ test.describe('tela de 320 px', () => {
 
   for (const path of ['/', '/jogos/bandeiras/configurar']) {
     test(`nada é cortado nem rola na horizontal em ${path}`, async ({ page }) => {
+      await mockPlayers(page);
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await horizontalOverflow(page)).toEqual(fits);
@@ -108,6 +110,7 @@ test.describe('espaço da barra de rolagem', () => {
   test.use({ viewport: { width: 1000, height: 1000 } });
 
   test.beforeEach(async ({ page }) => {
+    await mockPlayers(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     // Confere que este navegador desenha barras que ocupam espaço.

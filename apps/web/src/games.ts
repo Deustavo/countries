@@ -10,14 +10,20 @@ type GameInfo = {
   description: string;
 };
 
+/** Jogos com partidas online, pelo nome na API: as chaves da resposta de `/players`. */
+export type OnlineGame = 'flags' | 'map';
+
 export type PlayableGame = GameInfo & {
   comingSoon?: false;
   /** Ilustração do cartão: 4 bandeiras, pelos códigos, ou uma imagem de `public/`. */
   preview: { flags: string[] } | { image: string };
   /** Se tem tela de configuração em /jogos/<slug>/configurar; o cartão mostra a engrenagem. */
   configurable?: boolean;
-  /** Se tem partidas online em /jogos/<slug>/online: o cartão mostra "Jogar sozinho" e "Jogar online". */
-  online?: boolean;
+  /**
+   * Nome do jogo na API, se ele tem partidas online em /jogos/<slug>/online: o cartão mostra "Jogar
+   * sozinho" e "Jogar online", este com os jogadores online desse jogo.
+   */
+  online?: OnlineGame;
   /** Se o botão "Jogar" mostra, numa segunda linha, a dificuldade guardada do jogo (`difficulty.tsx`). */
   showsDifficulty?: boolean;
 };
@@ -34,7 +40,7 @@ export const games: GameEntry[] = [
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
-    online: true,
+    online: 'flags',
     configurable: true,
     showsDifficulty: true,
   },
@@ -43,7 +49,7 @@ export const games: GameEntry[] = [
     title: 'Países no mapa',
     description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
     preview: { image: '/globe/world-map.svg' },
-    online: true,
+    online: 'map',
     configurable: true,
     showsDifficulty: true,
   },

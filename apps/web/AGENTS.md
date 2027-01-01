@@ -27,8 +27,9 @@ componentes visuais e dados ficam nas libs.
 - As páginas online passam `apiUrl` e `soloHref` (`gameHref(game)`, para "Jogar sozinho" na espera); a das
   bandeiras passa também o catálogo (`getFlagQuizCatalog()`). As perguntas vêm da API.
 - **API de partidas:** o endereço vem de `NEXT_PUBLIC_MATCH_API_URL`, lido no build. Em desenvolvimento, é o de
-  `.env.development` (`http://localhost:8787`); em produção, o da Vercel. Sem ele, a página diz que o modo
-  online está indisponível, e o resto do site funciona.
+  `.env.development` (`http://localhost:8787`); em produção, o da Vercel. Sem ele, ou com a API fora
+  do ar, "Jogar online" fica desabilitado, com "Servidor offline", a página online diz que o modo está
+  indisponível, e o resto do site funciona.
 - As duas rotas de cada jogo usam o mesmo Client Component (`src/flag-quiz-screen.tsx` e
   `src/map-globe-screen.tsx`). "Começar" e "Mudar configuração" trocam de tela sem carregar outra
   página, e `showGameRoute` (`src/game-routes.ts`) põe no navegador o endereço e o título da rota da
@@ -48,8 +49,8 @@ componentes visuais e dados ficam nas libs.
   `npx nx run map-globe:generate`: não edite à mão.
 - A página inicial não baixa o three.js, o mapa do globo nem o catálogo, nem ao adiantar as páginas
   dos jogos. `apps/web-e2e/src/map-globe-setup.spec.ts` confere; no build, é onde isso importa.
-- Ela também não baixa o modo online: o link "Jogar online" tem `prefetch={false}`
-  (`home.spec.ts` confere).
+- Ela também não baixa o modo online: o link "Jogar online" tem `prefetch={false}`, e a contagem de
+  jogadores vem da entrada leve `@countries/game-kit/online/players` (`home.spec.ts` confere).
 
 ## Capa e papel
 
@@ -95,7 +96,7 @@ export const games: GameEntry[] = [
     description:
       'Reconheça bandeiras, escreva nomes e ligue os pares. Escolha os tipos de pergunta e os continentes.',
     preview: { flags: ['br', 'jp', 'ke', 'gb-sct'] },
-    online: true,
+    online: 'flags',
     configurable: true,
     showsDifficulty: true,
   },
@@ -104,7 +105,7 @@ export const games: GameEntry[] = [
     title: 'Países no mapa',
     description: 'Gire o globo e encontre cada país pela bandeira e pelo nome.',
     preview: { image: '/globe/world-map.svg' },
-    online: true,
+    online: 'map',
     configurable: true,
     showsDifficulty: true,
   },
@@ -118,9 +119,21 @@ Com `showsDifficulty: true`, o botão "Jogar" mostra, numa segunda linha menor, 
 daquele jogo, lida pela função do `slug` em `loaders` (`src/difficulty.tsx`). Ela só é conhecida no
 cliente: o HTML do servidor reserva a linha vazia. Importe da entrada `/difficulty` do jogo (ex.:
 `@countries/flag-quiz/difficulty`), e não da principal, que traria o jogo para a página inicial.
-Com `online: true`, o cartão troca "Jogar" por "Jogar sozinho" e ganha, embaixo, "Jogar online", que leva a
-`gameOnlineHref(game)` (`/jogos/<slug>/online`). Hoje os dois jogos têm. O link "Jogar online" tem
-`prefetch={false}`, para a página inicial não baixar o modo online.
+Com `online`, o cartão troca "Jogar" por "Jogar sozinho" e ganha, embaixo, "Jogar online", que leva a
+`gameOnlineHref(game)` (`/jogos/<slug>/online`). O valor é o nome do jogo na API (`'flags'` ou `'map'`, tipo
+`OnlineGame`), a chave dele na resposta de `/players`. Hoje os dois jogos têm.
+O botão (`OnlineButton`, em `src/online-button.tsx`) tem duas linhas, e a segunda segue o estado da consulta,
+uma só para todos os cartões:
+
+| Estado     | Segunda linha                               | Elemento                        |
+| ---------- | ------------------------------------------- | ------------------------------- |
+| `checking` | Vazia (HTML do servidor, antes da resposta) | `LeaveLink`                     |
+| `online`   | "X jogadores online", os daquele jogo       | `LeaveLink`                     |
+| `offline`  | "Servidor offline"                          | `<button aria-disabled="true">` |
+
+O botão desabilitado continua alcançável pelo teclado, e o foco se mantém quando o link vira botão ou volta.
+Os e2e comuns rodam sem a API: se o teste aciona ou mede "Jogar online", chame `mockPlayers(page)`
+(`apps/web-e2e/src/match-api.ts`) antes de abrir a página inicial.
 Um jogo com `comingSoon: true` ainda não existe: o cartão fica inativo, com "Em breve" no lugar
 dos botões, e não tem rota nem `preview` (a ilustração é o `MapIcon`). Hoje nenhum jogo está assim.
 `getGame(slug)` fornece título e descrição aos metadados da rota. O cartão só mostra a descrição dos
@@ -133,7 +146,8 @@ jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustra
 2. Adicione a entrada em `games` (`src/games.ts`) com `slug`, `title`,
    `description` e `preview` (4 bandeiras ou uma imagem). Se o jogo tiver tela de configuração, use
    também `configurable: true`. Se tiver dificuldade guardada, use `showsDifficulty: true` e
-   acrescente a leitura dela a `loaders`, em `src/difficulty.tsx`. Se o jogo já estava anunciado,
+   acrescente a leitura dela a `loaders`, em `src/difficulty.tsx`. Se tiver partidas online, use
+   `online: '<nome na API>'`, com o nome em `OnlineGame`. Se o jogo já estava anunciado,
    troque `comingSoon` por `preview`.
 3. Crie a rota `src/app/jogos/<slug>/page.tsx`:
 
@@ -158,8 +172,11 @@ jogos com `comingSoon`; nos outros, a ilustração ocupa esse espaço (`illustra
    título próprio nos metadados (`settingsTitle`), e um Client Component que chame
    `showGameRoute` ao trocar de tela, como `src/map-globe-screen.tsx`.
 
+   Com `online`, crie também `src/app/jogos/<slug>/online/page.tsx`. A API precisa aceitar o jogo e
+   contá-lo em `/players` ("Acrescentar um jogo", no `AGENTS.md` do `countries-api`): publique-a antes.
+
 4. Escreva os testes e2e em `apps/web-e2e/src/<slug>.spec.ts` (home → jogo → fim
-   da rodada).
+   da rodada). Com `online`, acrescente o jogo ao `mockPlayers`.
 5. Verifique: `npx nx build web` e `npx nx e2e web-e2e`.
 
 ## Estilo

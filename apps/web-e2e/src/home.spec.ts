@@ -1,5 +1,6 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { storeGameConfig } from './game-config';
+import { mockPlayers, refusePlayers } from './match-api';
 
 async function box(locator: Locator) {
   const rect = await locator.boundingBox();
@@ -10,6 +11,8 @@ async function box(locator: Locator) {
 test.describe('página inicial', () => {
   // As medidas são da página parada; a subida e a descida estão em home-transition.spec.ts.
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test.beforeEach(({ page }) => mockPlayers(page));
 
   test('lista o jogo "Bandeiras do mundo" com os dois modos e sem descrição', async ({ page }) => {
     await page.goto('/');
@@ -188,16 +191,16 @@ test.describe('página inicial', () => {
     const online = page.getByRole('link', { name: /^Jogar online/ });
     await expect(online).toHaveCount(2);
 
-    for (const [title, href] of [
-      ['Bandeiras do mundo', '/jogos/bandeiras/online'],
-      ['Países no mapa', '/jogos/mapa/online'],
+    for (const [title, href, players] of [
+      ['Bandeiras do mundo', '/jogos/bandeiras/online', '12 jogadores online'],
+      ['Países no mapa', '/jogos/mapa/online', '1 jogador online'],
     ] as const) {
       const card = page
         .getByRole('article')
         .filter({ has: page.getByRole('heading', { name: title }) });
       const link = card.getByRole('link', { name: /^Jogar online/ });
       await expect(link).toHaveAccessibleName(`Jogar online ${title}`);
-      await expect(link).toHaveAccessibleDescription('');
+      await expect(link).toHaveAccessibleDescription(players);
       await expect(link).toHaveAttribute('href', href);
 
       for (const width of [1280, 768, 412, 320]) {
@@ -341,5 +344,291 @@ test.describe('página inicial', () => {
       expect(titleBox.x).toBeCloseTo(listBox.x, 0);
       expect(iconBox.x + iconBox.width).toBeCloseTo(listBox.x + listBox.width, 0);
     }
+  });
+});
+
+test.describe('jogadores online no botão "Jogar online"', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  const FLAGS = 'Jogar online Bandeiras do mundo';
+  const MAP = 'Jogar online Países no mapa';
+  const MINUTE = 60_000;
+  /** Intervalo das consultas com o servidor offline. */
+  const OFFLINE_INTERVAL = 20_000;
+
+  const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true });
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  // O relógio anda normalmente; os testes só o adiantam até a próxima consulta.
+  test.beforeEach(({ page }) => page.clock.install());
+
+  async function expectPlayers(page: Page, flags: string, map: string) {
+    await expect(link(page, FLAGS)).toHaveAccessibleDescription(flags);
+    await expect(link(page, MAP)).toHaveAccessibleDescription(map);
+    await expect(page.getByText('Servidor offline')).toHaveCount(0);
+  }
+
+  async function expectOffline(page: Page) {
+    for (const name of [FLAGS, MAP]) {
+      await expect(button(page, name)).toHaveAccessibleDescription('Servidor offline');
+      await expect(button(page, name)).toBeDisabled();
+      await expect(link(page, name)).toHaveCount(0);
+    }
+  }
+
+  /** Tempo para a página tratar uma resposta que não muda nada na tela. */
+  const settled = (page: Page) =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
+
+  /** Adianta o relógio até a próxima consulta e espera a página tratar a resposta. */
+  async function nextAnswer(page: Page, interval: number) {
+    const response = page.waitForResponse('**/players');
+    await page.clock.fastForward(interval);
+    await (await response).finished();
+    await settled(page);
+  }
+
+  async function setVisibility(page: Page, state: DocumentVisibilityState) {
+    await page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  }
+
+  test('cada cartão mostra os jogadores do seu jogo, e o número se atualiza a cada minuto', async ({
+    page,
+  }) => {
+    await mockPlayers(page, { flags: 12, map: 1 });
+    await page.goto('/');
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+    await expect(link(page, FLAGS)).toHaveAccessibleName(FLAGS);
+    await expect(link(page, FLAGS)).toHaveText('Jogar online12 jogadores online');
+
+    await mockPlayers(page, { flags: 0, map: 1234 });
+    await page.clock.fastForward(MINUTE);
+    await expectPlayers(page, '0 jogadores online', '1.234 jogadores online');
+
+    // O leitor de tela não anuncia a mudança sozinho.
+    await expect(
+      link(page, FLAGS).locator(
+        'xpath=(ancestor-or-self::* | descendant::*)[@aria-live or @role="status" or @role="alert"]',
+      ),
+    ).toHaveCount(0);
+  });
+
+  test('até a primeira resposta, o botão é um link sem número; em 5 s sem resposta, fica offline', async ({
+    page,
+  }) => {
+    // Nunca responde.
+    await page.route('**/players', () => undefined);
+    const asked = page.waitForRequest('**/players');
+    await page.goto('/');
+    await asked;
+    await expectPlayers(page, '', '');
+    await expect(link(page, FLAGS)).toHaveAttribute('href', '/jogos/bandeiras/online');
+
+    await page.clock.fastForward(5_000);
+    await expectOffline(page);
+  });
+
+  test('offline, clique, toque e teclado não fazem nada; o servidor volta, e o botão também', async ({
+    page,
+    hasTouch,
+  }) => {
+    const opened: string[] = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (/^\/jogos\/\w+\/online$/.test(pathname)) opened.push(pathname);
+    });
+    await mockPlayers(page, 'offline');
+    await page.goto('/');
+    await expectOffline(page);
+
+    for (const name of [FLAGS, MAP]) {
+      await expect(button(page, name)).toHaveAccessibleName(name);
+      await button(page, name).scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await box(button(page, name));
+      const center = [x + width / 2, y + height / 2] as const;
+      await page.mouse.click(...center);
+      if (hasTouch) await page.touchscreen.tap(...center);
+      // O teclado ainda chega ao botão, para o leitor de tela dizer por que não funciona.
+      const title = name.replace('Jogar online ', '');
+      await page.getByRole('link', { name: `Configurar ${title}` }).focus();
+      await page.keyboard.press('Tab');
+      await expect(button(page, name)).toBeFocused();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Space');
+    }
+    await settled(page);
+    await expect(page).toHaveURL('/');
+
+    await mockPlayers(page, { flags: 3, map: 2 });
+    await page.clock.fastForward(OFFLINE_INTERVAL);
+    await expectPlayers(page, '3 jogadores online', '2 jogadores online');
+    expect(opened).toEqual([]);
+
+    // O mesmo clique agora abre: a lista acima procurava a coisa certa.
+    await link(page, FLAGS).click();
+    await expect(page).toHaveURL('/jogos/bandeiras/online');
+    expect(opened).toContain('/jogos/bandeiras/online');
+  });
+
+  test('o servidor cai e volta, e o foco continua onde estava', async ({ page }) => {
+    await mockPlayers(page);
+    await page.goto('/');
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+    await link(page, MAP).focus();
+
+    await mockPlayers(page, 'offline');
+    await page.clock.fastForward(MINUTE);
+    await expectOffline(page);
+    await expect(button(page, MAP)).toBeFocused();
+
+    await mockPlayers(page);
+    await page.clock.fastForward(OFFLINE_INTERVAL);
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+    await expect(link(page, MAP)).toBeFocused();
+
+    // Com o foco em outro lugar, o botão não o toma.
+    const settings = page.getByRole('link', { name: 'Configurar Países no mapa' });
+    await settings.focus();
+    await mockPlayers(page, 'offline');
+    await page.clock.fastForward(MINUTE);
+    await expectOffline(page);
+    await expect(settings).toBeFocused();
+  });
+
+  test('a recusa por excesso de consultas mantém o que já aparecia', async ({ page }) => {
+    await mockPlayers(page);
+    await page.goto('/');
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+    await refusePlayers(page, 429);
+    await nextAnswer(page, MINUTE);
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+
+    await mockPlayers(page, 'offline');
+    await page.clock.fastForward(MINUTE);
+    await expectOffline(page);
+    await refusePlayers(page, 429);
+    await nextAnswer(page, OFFLINE_INTERVAL);
+    await expectOffline(page);
+  });
+
+  test('com erro do servidor, só o modo online fica offline', async ({ page }) => {
+    await refusePlayers(page, 503);
+    await page.goto('/');
+    await expectOffline(page);
+    await page.getByRole('link', { name: 'Jogar sozinho Bandeiras do mundo' }).click();
+    await expect(page).toHaveURL('/jogos/bandeiras');
+    await expect(page.getByText('1 de 10')).toBeVisible();
+  });
+
+  test('com a aba oculta não há consultas; ao voltar, há uma na hora', async ({ page }) => {
+    await mockPlayers(page);
+    await page.goto('/');
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+
+    // Só daqui em diante: em desenvolvimento, a primeira consulta pode sair duas vezes.
+    let asked = 0;
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/players') asked++;
+    });
+    await setVisibility(page, 'hidden');
+    await mockPlayers(page, { flags: 5, map: 0 });
+    for (let minute = 0; minute < 10; minute++) await page.clock.fastForward(MINUTE);
+    await settled(page);
+    expect(asked).toBe(0);
+    await expectPlayers(page, '12 jogadores online', '1 jogador online');
+
+    await setVisibility(page, 'visible');
+    await expectPlayers(page, '5 jogadores online', '0 jogadores online');
+    expect(asked).toBe(1);
+
+    // E as consultas de minuto em minuto recomeçam.
+    await mockPlayers(page, { flags: 6, map: 0 });
+    await page.clock.fastForward(MINUTE);
+    await expectPlayers(page, '6 jogadores online', '0 jogadores online');
+    expect(asked).toBe(2);
+  });
+
+  test('nada muda de tamanho nem de lugar entre os três estados, e a segunda linha é uma só', async ({
+    page,
+  }) => {
+    /** Posição e tamanho de tudo nos cartões, em cada largura. */
+    async function measure() {
+      const layouts = [];
+      for (const width of [320, 412, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const layout = await page.evaluate(() => {
+          const rect = (el: Element | Range) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return { x, y: y + window.scrollY, width, height };
+          };
+          const cards = [...document.querySelectorAll('article')];
+          const inside = (inner: DOMRect, outer: DOMRect) =>
+            inner.left >= outer.left &&
+            inner.right <= outer.right &&
+            inner.top >= outer.top &&
+            inner.bottom <= outer.bottom;
+          return {
+            boxes: cards.map((card) =>
+              [card, ...card.querySelectorAll('h2, h3, img, a, button')].map(rect),
+            ),
+            captions: cards.map((card) => {
+              const online = card.querySelector('[aria-label^="Jogar online"]');
+              const caption = document.getElementById(
+                online?.getAttribute('aria-describedby') ?? '',
+              );
+              if (!online || !caption) throw new Error('botão sem a segunda linha');
+              const text = document.createRange();
+              text.selectNodeContents(caption);
+              const size = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+              return {
+                lines: new Set([...text.getClientRects()].map(({ top }) => top)).size,
+                fits: inside(text.getBoundingClientRect(), online.getBoundingClientRect()),
+                smaller: size(caption) < size(online),
+                insideCard: inside(online.getBoundingClientRect(), card.getBoundingClientRect()),
+              };
+            }),
+            scrollWidth: document.documentElement.scrollWidth,
+          };
+        });
+        expect(layout.scrollWidth).toBeLessThanOrEqual(width);
+        layouts.push(layout);
+      }
+      return layouts;
+    }
+    const oneLine = { lines: 1, fits: true, smaller: true, insideCard: true };
+
+    // Recusada, a primeira consulta deixa o botão como antes de qualquer resposta.
+    await refusePlayers(page, 429);
+    const refused = page.waitForResponse('**/players');
+    await page.goto('/');
+    await (await refused).finished();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await settled(page);
+    await expectPlayers(page, '', '');
+    const checking = await measure();
+
+    await mockPlayers(page, { flags: 1234, map: 1 });
+    await page.clock.fastForward(MINUTE);
+    await expectPlayers(page, '1.234 jogadores online', '1 jogador online');
+    const online = await measure();
+
+    await mockPlayers(page, 'offline');
+    await page.clock.fastForward(MINUTE);
+    await expectOffline(page);
+    const offline = await measure();
+
+    const boxes = (layouts: typeof checking) => layouts.map((layout) => layout.boxes);
+    expect(boxes(online)).toEqual(boxes(checking));
+    expect(boxes(offline)).toEqual(boxes(checking));
+    for (const { captions } of [...online, ...offline])
+      expect(captions).toEqual([oneLine, oneLine]);
   });
 });

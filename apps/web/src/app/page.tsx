@@ -19,6 +19,7 @@ import {
   type PlayableGame,
 } from '../games';
 import { HomeScreen, LeaveLink } from '../home-screen';
+import { OnlineButton } from '../online-button';
 import { ThemeSwitcher } from '../theme';
 
 /** O cabeçalho e o conteúdo usam a mesma largura e as mesmas margens laterais. */
@@ -138,15 +139,7 @@ function PlayActions({ game }: { game: PlayableGame }) {
         )}
       </div>
       {game.online && (
-        <LeaveLink
-          href={gameOnlineHref(game)}
-          // Quem joga sozinho não baixa o modo online.
-          prefetch={false}
-          className={buttonClasses({ variant: 'secondary', fullWidth: true })}
-          aria-label={`Jogar online ${game.title}`}
-        >
-          Jogar online
-        </LeaveLink>
+        <OnlineButton game={game.online} title={game.title} href={gameOnlineHref(game)} />
       )}
     </div>
   );
